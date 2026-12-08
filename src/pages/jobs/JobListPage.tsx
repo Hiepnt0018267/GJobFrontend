@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom'
 import QueryFetchFeedback from '../../components/feedback/QueryFetchFeedback'
 import JobCard from '../../components/job/JobCard'
 import JobFilters, { type JobFilterValues } from '../../components/job/JobFilters'
+import DeepTealHeroBackdrop from '../../components/brand/DeepTealHeroBackdrop'
 import { jobFilterLabel, jobSortLabels, SALARY_FILTER_VALUES } from '../../config/jobSearchFilters'
 import JobSearchBar from '../../components/job/JobSearchBar'
 import { useDataRefreshVersion } from '../../hooks/useDataRefreshVersion'
@@ -32,14 +33,14 @@ const messageFor = (error: unknown) =>
   !axios.isAxiosError(error) || !error.response
     ? 'Không thể kết nối tới máy chủ.'
     : ({
-        400: 'Yêu cầu không hợp lệ.',
-        401: 'Phiên đăng nhập không hợp lệ.',
-        403: 'Bạn không có quyền thực hiện thao tác này.',
-        404: 'Không tìm thấy việc làm.',
-        409: 'Dữ liệu đang có xung đột. Vui lòng thử lại.',
-        422: 'Thông tin tìm kiếm không hợp lệ.',
-        500: 'Máy chủ đang gặp sự cố. Vui lòng thử lại.',
-      }[error.response.status] ?? 'Không thể tải danh sách việc làm. Vui lòng thử lại.')
+      400: 'Yêu cầu không hợp lệ.',
+      401: 'Phiên đăng nhập không hợp lệ.',
+      403: 'Bạn không có quyền thực hiện thao tác này.',
+      404: 'Không tìm thấy việc làm.',
+      409: 'Dữ liệu đang có xung đột. Vui lòng thử lại.',
+      422: 'Thông tin tìm kiếm không hợp lệ.',
+      500: 'Máy chủ đang gặp sự cố. Vui lòng thử lại.',
+    }[error.response.status] ?? 'Không thể tải danh sách việc làm. Vui lòng thử lại.')
 
 function Skeleton() {
   return (
@@ -84,7 +85,7 @@ export default function JobListPage() {
     jobTaxonomyService
       .getActive(controller.signal)
       .then(setTaxonomy)
-      .catch(() => {})
+      .catch(() => { })
     return () => controller.abort()
   }, [])
 
@@ -202,30 +203,25 @@ export default function JobListPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/50">
-      {/* Figma Branded Header with integrated Search Bar */}
+      {/* Bright Layered Teal Branded Header with Integrated Search Bar */}
       <section
-        className="relative overflow-hidden py-10 sm:py-14 text-white rounded-b-3xl sm:rounded-b-[48px] shadow-lg shadow-teal-900/10"
-        style={{
-          background: 'linear-gradient(135deg, #49BBBD 0%, #49BBBD 50%, #49BBBD 100%)',
-        }}
+        className="relative overflow-hidden bg-[#188488] py-10 sm:py-14 text-white rounded-b-3xl sm:rounded-b-[48px] shadow-lg shadow-teal-900/15"
       >
-        <div
-          className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-white/10 blur-3xl"
-          aria-hidden="true"
-        />
+        <DeepTealHeroBackdrop variant="jobs" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-bold uppercase tracking-wider mb-2 backdrop-blur-md">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white mb-3 backdrop-blur-md">
+              <span className="h-1.5 w-1.5 rounded-full bg-teal-100" aria-hidden="true" />
               Cơ hội nghề nghiệp xác thực
             </span>
-            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
+            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white drop-shadow-xs">
               Khám phá việc làm lý tưởng
             </h1>
-            <p className="mt-2 text-xs sm:text-sm text-teal-50/90 max-w-xl leading-relaxed">
+            <p className="mt-2.5 text-xs sm:text-sm text-teal-50/95 max-w-xl leading-relaxed">
               Tìm kiếm và ứng tuyển trực tiếp vào các vị trí phù hợp với năng lực chuyên môn của bạn.
             </p>
           </div>
-          <div className="mt-6 max-w-4xl">
+          <div className="mt-6 max-w-4xl rounded-2xl shadow-xl shadow-teal-950/15">
             <JobSearchBar
               key={`${search}-${location}`}
               keyword={search}
@@ -389,11 +385,10 @@ export default function JobListPage() {
                         <button
                           type="button"
                           onClick={() => updateParams({ page: String(value) }, false)}
-                          className={`btn-press min-h-10 min-w-10 rounded-xl px-3 py-2 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] ${
-                            value === data.page
-                              ? 'bg-[#49BBBD] text-white shadow-sm shadow-[#49BBBD]/30 font-extrabold'
-                              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                          }`}
+                          className={`btn-press min-h-10 min-w-10 rounded-xl px-3 py-2 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] ${value === data.page
+                            ? 'bg-[#49BBBD] text-white shadow-sm shadow-[#49BBBD]/30 font-extrabold'
+                            : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            }`}
                         >
                           {value}
                         </button>

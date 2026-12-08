@@ -9,8 +9,10 @@ export default function CandidateScrollManager() {
 
   useEffect(() => {
     const currentLocationKey = location.key
+    const preserveScroll = Boolean((location.state as { preserveScroll?: boolean } | null)?.preserveScroll)
 
     const frame = window.requestAnimationFrame(() => {
+      if (preserveScroll) return
       if (location.hash) {
         document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: 'start' })
         return
@@ -23,7 +25,7 @@ export default function CandidateScrollManager() {
       window.cancelAnimationFrame(frame)
       scrollPositions.set(currentLocationKey, window.scrollY)
     }
-  }, [location.hash, location.key, navigationType])
+  }, [location.hash, location.key, location.state, navigationType])
 
   return null
 }

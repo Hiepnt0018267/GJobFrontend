@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { authService } from '../services/authService'
 import { userService } from '../services/userService'
 import { tokenStorage } from '../services/api'
+import { broadcastAuthEvent, subscribeAuthSync } from '../utils/authSync'
 import type {
   AuthContextType,
   RegisterRequest,
@@ -45,10 +46,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  // ── Multi-tab auth synchronization ─────────────────────────────────────────
+  useEffect(() => {
+    return subscribeAuthSync((msg) => {
+      if (msg.type === 'AUTH_LOGOUT') {
+        setUser(null)
+        setToken(null)
+      } else if (msg.type === 'AUTH_REFRESH_SUCCESS') {
+        setToken(msg.accessToken)
+      }
+    })
+  }, [])
+
   // ── login ─────────────────────────────────────────────────────────────────
   const login = useCallback(async (email: string, password: string) => {
     const res = await authService.login({ email, password })
-    tokenStorage.save(res.access_token)
+    tokenStorage.saveTokens(res.access_token, res.refresh_token)
     setToken(res.access_token)
     setUser(res.user)
   }, [])
@@ -64,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // ── logout ────────────────────────────────────────────────────────────────
   const logout = useCallback(() => {
     tokenStorage.remove()
+    broadcastAuthEvent({ type: 'AUTH_LOGOUT' })
     setUser(null)
     setToken(null)
   }, [])
@@ -79,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const acceptAuthSession = useCallback((response: LoginResponse) => {
-    tokenStorage.save(response.access_token)
+    tokenStorage.saveTokens(response.access_token, response.refresh_token)
     setToken(response.access_token)
     setUser(response.user)
   }, [])

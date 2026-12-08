@@ -44,4 +44,8 @@ export interface NotificationListParams {
   page?: number
   page_size?: number
   unread_only?: boolean
+  read_status?: 'all' | 'unread' | 'read'
+  types?: string[]
+  created_from?: string
+  created_to?: string
 }

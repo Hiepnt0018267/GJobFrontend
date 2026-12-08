@@ -157,17 +157,18 @@ test('14. Hệ thống thông báo Admin hỗ trợ phân loại FEEDBACK_RECEIV
     null
   )
 
-  // NotificationBell loads admin feedbacks when admin is active
-  assert.match(bellSource, /feedbackService[\s\S]*?getFeedbacksAdmin/)
-  assert.match(bellSource, /FEEDBACK_RECEIVED/)
-  assert.match(bellSource, /setAdminFeedbackItems/)
+  // NotificationBell uses NotificationContext as single source of truth (no duplicate admin feedback polling or double-counting)
+  assert.doesNotMatch(bellSource, /getFeedbacksAdmin/)
+  assert.match(bellSource, /notifications\.unreadCount/)
+  assert.match(bellSource, /notifications\.previewItems/)
 
-  // AdminFeedbacksPage supports ?id= auto-opening
+  // AdminFeedbacksPage supports ?id= auto-opening and syncs unread count with backend DB
   assert.match(freshAdminPageSource, /params\.get\('id'\)/)
   assert.match(freshAdminPageSource, /feedbackService[\s\S]*?getFeedbackDetailAdmin/)
+  assert.match(freshAdminPageSource, /refreshCount\(\)/)
 })
 
-test('15. AdminFeedbacksPage quản lý dismissedIdRef để chống race-condition mở lại khi đóng modal, và NotificationBell lưu trữ persistent read IDs', () => {
+test('15. AdminFeedbacksPage quản lý dismissedIdRef để chống race-condition mở lại khi đóng modal và đồng bộ trạng thái đọc với Backend', () => {
   const freshAdminPageSource = readFileSync(new URL('../src/pages/admin/AdminFeedbacksPage.tsx', import.meta.url), 'utf8')
   const bellSource = readFileSync(new URL('../src/components/notification/NotificationBell.tsx', import.meta.url), 'utf8')
 
@@ -176,8 +177,61 @@ test('15. AdminFeedbacksPage quản lý dismissedIdRef để chống race-condit
   assert.match(freshAdminPageSource, /if \(dismissedIdRef\.current === targetId\) return/)
   assert.match(freshAdminPageSource, /dismissedIdRef\.current = currentTargetId/)
 
-  // NotificationBell persists read IDs to localStorage and plays sound on new unread arrival
-  assert.match(bellSource, /STORAGE_KEY_READ_FEEDBACKS = 'gjob_admin_read_feedback_ids'/)
-  assert.match(bellSource, /saveStoredReadFeedbackId/)
-  assert.match(bellSource, /playNotificationSound/)
+  // Single source of truth: no localStorage feedback read workaround
+  assert.doesNotMatch(bellSource, /STORAGE_KEY_READ_FEEDBACKS/)
+  assert.doesNotMatch(bellSource, /saveStoredReadFeedbackId/)
+  assert.doesNotMatch(freshAdminPageSource, /saveStoredReadFeedbackId/)
+})
+
+test('16. Hệ thống âm thanh thông báo tập trung duy nhất ở NotificationContext, mở khóa AudioContext an toàn và không phát chuông trễ', () => {
+  const bellSource = readFileSync(new URL('../src/components/notification/NotificationBell.tsx', import.meta.url), 'utf8')
+  const contextSource = readFileSync(new URL('../src/contexts/NotificationContext.tsx', import.meta.url), 'utf8')
+  const soundSource = readFileSync(new URL('../src/utils/notificationSound.ts', import.meta.url), 'utf8')
+
+  // NotificationBell does not duplicate audio chime logic
+  assert.doesNotMatch(bellSource, /playNotificationSound/)
+  assert.doesNotMatch(bellSource, /queueMicrotask/)
+
+  // NotificationContext owns sound playback, waits for unlocked=true before removing listeners, and refreshes on visibilitychange
+  assert.match(contextSource, /shouldPlayNotificationSound\(lastUnreadCountRef\.current, unreadCount\)/)
+  assert.match(contextSource, /enableNotificationSound\(\)\.then\(\(unlocked\)/)
+  assert.match(contextSource, /visibilitychange/)
+
+  // Sound helper only plays on actively running AudioContext (never queues stale resume callbacks)
+  assert.match(soundSource, /if \(!context \|\| context\.state !== 'running'\) return/)
+  assert.match(soundSource, /context\.state[\s\S]*?=== 'running'/)
+  assert.doesNotMatch(soundSource, /context\.resume\(\)\.then/)
+})
+
+test('17. RecruiterLayout tích hợp RecruiterQuickDock (Góp ý & Tư vấn), chủ đề riêng cho NTD và AdminFeedbacksPage hiển thị nhãn vai trò tiếng Việt', () => {
+  const recruiterLayoutSource = readFileSync(new URL('../src/layouts/RecruiterLayout.tsx', import.meta.url), 'utf8')
+  const recruiterDockSource = readFileSync(new URL('../src/components/recruiter/layout/RecruiterQuickDock.tsx', import.meta.url), 'utf8')
+  const supportSource = readFileSync(new URL('../src/components/support/SupportPopover.tsx', import.meta.url), 'utf8')
+  const freshAdminPageSource = readFileSync(new URL('../src/pages/admin/AdminFeedbacksPage.tsx', import.meta.url), 'utf8')
+
+  // Recruiter topics exist in types
+  assert.match(typesSource, /'JOB_POSTING'/)
+  assert.match(typesSource, /'CANDIDATE_MANAGEMENT'/)
+  assert.match(typesSource, /'SUBSCRIPTION_PAYMENT'/)
+  assert.match(typesSource, /RECRUITER_FEEDBACK_TOPICS/)
+
+  // RecruiterLayout mounts RecruiterQuickDock + recruiter-scoped modals
+  assert.match(recruiterLayoutSource, /RecruiterQuickDock/)
+  assert.match(recruiterLayoutSource, /FeedbackIntentModal[\s\S]*?audience="recruiter"/)
+  assert.match(recruiterLayoutSource, /FeedbackModal[\s\S]*?audience="recruiter"/)
+
+  // RecruiterQuickDock supports expandable TopCV-style dock + recruiter SupportPopover
+  assert.match(recruiterDockSource, /Góp ý sản phẩm/)
+  assert.match(recruiterDockSource, /Tư vấn/)
+  assert.match(recruiterDockSource, /SupportPopover[\s\S]*?audience="recruiter"/)
+  assert.match(supportSource, /Hướng dẫn đăng tin & duyệt hồ sơ/)
+
+  // Recruiter privacy notice does not say "Nhà tuyển dụng không thể xem"
+  assert.match(modalSource, /isRecruiter[\s\S]*?Góp ý của bạn được bảo mật và chỉ gửi trực tiếp tới Ban quản trị GJob\./)
+  assert.match(intentModalSource, /isRecruiter[\s\S]*?Mọi thông tin doanh nghiệp và phản hồi đều được bảo mật\./)
+
+  // AdminFeedbacksPage maps roles to Vietnamese badges
+  assert.match(freshAdminPageSource, /getSenderRoleBadge/)
+  assert.match(freshAdminPageSource, /Nhà tuyển dụng/)
+  assert.match(freshAdminPageSource, /Ứng viên/)
 })

@@ -4,33 +4,31 @@ import { useEffect, useRef, useState } from 'react'
 import { useToast } from '../../hooks/useToast'
 import { feedbackService } from '../../services/feedbackService'
 import {
+  CANDIDATE_FEEDBACK_TOPICS,
   FEEDBACK_RATING_OPTIONS,
   FEEDBACK_TOPIC_LABELS,
+  RECRUITER_FEEDBACK_TOPICS,
+  type FeedbackAudience,
   type FeedbackRatingOption,
   type FeedbackTopic,
 } from '../../types/feedback'
-
-const TOPICS: FeedbackTopic[] = [
-  'CV_TOOL',
-  'AI_MATCHING',
-  'JOB_SEARCH',
-  'JOB_NOTIFICATION',
-  'WEBSITE_UI_UX',
-  'OTHER',
-]
 
 const MAX_CONTENT_LENGTH = 1000
 
 export type FeedbackModalProps = {
   open: boolean
   onClose: () => void
+  audience?: FeedbackAudience
 }
 
-export default function FeedbackModal({ open, onClose }: FeedbackModalProps) {
+export default function FeedbackModal({ open, onClose, audience = 'candidate' }: FeedbackModalProps) {
   const toast = useToast()
   const modalRef = useRef<HTMLDivElement>(null)
+  const isRecruiter = audience === 'recruiter'
+  const topics = isRecruiter ? RECRUITER_FEEDBACK_TOPICS : CANDIDATE_FEEDBACK_TOPICS
+  const defaultTopic: FeedbackTopic = isRecruiter ? 'JOB_POSTING' : 'WEBSITE_UI_UX'
 
-  const [topic, setTopic] = useState<FeedbackTopic>('WEBSITE_UI_UX')
+  const [topic, setTopic] = useState<FeedbackTopic>(defaultTopic)
   const [content, setContent] = useState('')
   const [rating, setRating] = useState<number>(5)
   const [submitting, setSubmitting] = useState(false)
@@ -98,7 +96,7 @@ export default function FeedbackModal({ open, onClose }: FeedbackModalProps) {
       toast.success('Cảm ơn bạn đã đóng góp ý kiến! GJob sẽ ghi nhận và cải tiến sản phẩm.')
       // Reset form on success
       setContent('')
-      setTopic('WEBSITE_UI_UX')
+      setTopic(defaultTopic)
       setRating(5)
       onClose()
     } catch (err: unknown) {
@@ -130,7 +128,11 @@ export default function FeedbackModal({ open, onClose }: FeedbackModalProps) {
         {/* Header */}
         <header className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#15999B]">
+            <span
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                isRecruiter ? 'bg-slate-100 text-[#1C1C1C]' : 'bg-teal-50 text-[#15999B]'
+              }`}
+            >
               <MessageSquarePlus size={22} aria-hidden="true" />
             </span>
             <div>
@@ -176,7 +178,7 @@ export default function FeedbackModal({ open, onClose }: FeedbackModalProps) {
               aria-labelledby="feedback-topic-label"
               className="flex flex-wrap gap-2"
             >
-              {TOPICS.map((t) => {
+              {topics.map((t) => {
                 const isSelected = topic === t
                 return (
                   <button
@@ -187,7 +189,9 @@ export default function FeedbackModal({ open, onClose }: FeedbackModalProps) {
                     onClick={() => setTopic(t)}
                     className={`btn-press rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
                       isSelected
-                        ? 'bg-[#15999B] text-white shadow-xs'
+                        ? isRecruiter
+                          ? 'bg-[#1C1C1C] text-white shadow-xs'
+                          : 'bg-[#15999B] text-white shadow-xs'
                         : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100'
                     }`}
                   >
@@ -219,7 +223,11 @@ export default function FeedbackModal({ open, onClose }: FeedbackModalProps) {
               value={content}
               onChange={handleContentChange}
               placeholder="Chia sẻ chi tiết vấn đề bạn gặp phải, hoặc tính năng bạn muốn GJob có thêm..."
-              className="w-full resize-y rounded-xl border border-slate-200 p-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#49BBBD] focus:outline-none focus:ring-2 focus:ring-[#49BBBD]/20"
+              className={`w-full resize-y rounded-xl border border-slate-200 p-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+                isRecruiter
+                  ? 'focus:border-[#1C1C1C] focus:ring-[#1C1C1C]/15'
+                  : 'focus:border-[#49BBBD] focus:ring-[#49BBBD]/20'
+              }`}
             />
           </div>
 
@@ -244,7 +252,9 @@ export default function FeedbackModal({ open, onClose }: FeedbackModalProps) {
                     onClick={() => setRating(opt.value)}
                     className={`btn-press flex flex-col items-center justify-center rounded-xl p-2.5 transition-all ${
                       isSelected
-                        ? 'border-2 border-[#15999B] bg-teal-50/70 shadow-xs'
+                        ? isRecruiter
+                          ? 'border-2 border-[#1C1C1C] bg-slate-100/80 shadow-xs'
+                          : 'border-2 border-[#15999B] bg-teal-50/70 shadow-xs'
                         : 'border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
                     }`}
                   >
@@ -253,7 +263,11 @@ export default function FeedbackModal({ open, onClose }: FeedbackModalProps) {
                     </span>
                     <span
                       className={`mt-1.5 text-[11px] font-semibold ${
-                        isSelected ? 'text-[#15999B]' : 'text-slate-600'
+                        isSelected
+                          ? isRecruiter
+                            ? 'text-[#1C1C1C]'
+                            : 'text-[#15999B]'
+                          : 'text-slate-600'
                       }`}
                     >
                       {opt.label}
@@ -267,11 +281,21 @@ export default function FeedbackModal({ open, onClose }: FeedbackModalProps) {
           {/* Privacy Assurance Note */}
           <div
             role="note"
-            className="mb-4 flex items-start gap-2 rounded-xl border border-teal-200/80 bg-teal-50/60 p-3 text-xs text-teal-900 leading-relaxed"
+            className={`mb-4 flex items-start gap-2 rounded-xl border p-3 text-xs leading-relaxed ${
+              isRecruiter
+                ? 'border-slate-200 bg-slate-50 text-slate-700'
+                : 'border-teal-200/80 bg-teal-50/60 text-teal-900'
+            }`}
           >
-            <ShieldCheck size={16} className="mt-0.5 shrink-0 text-teal-600" aria-hidden="true" />
+            <ShieldCheck
+              size={16}
+              className={`mt-0.5 shrink-0 ${isRecruiter ? 'text-slate-600' : 'text-teal-600'}`}
+              aria-hidden="true"
+            />
             <span>
-              Góp ý của bạn được bảo mật và chỉ gửi tới Ban quản trị GJob. Nhà tuyển dụng không thể xem được phản hồi này.
+              {isRecruiter
+                ? 'Góp ý của bạn được bảo mật và chỉ gửi trực tiếp tới Ban quản trị GJob.'
+                : 'Góp ý của bạn được bảo mật và chỉ gửi tới Ban quản trị GJob. Nhà tuyển dụng không thể xem được phản hồi này.'}
             </span>
           </div>
 
@@ -288,7 +312,11 @@ export default function FeedbackModal({ open, onClose }: FeedbackModalProps) {
             <button
               type="submit"
               disabled={submitting || !content.trim()}
-              className="btn-press inline-flex items-center justify-center gap-2 rounded-xl bg-[#15999B] px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#128284] disabled:cursor-not-allowed disabled:opacity-50"
+              className={`btn-press inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-xs disabled:cursor-not-allowed disabled:opacity-50 ${
+                isRecruiter
+                  ? 'bg-[#1C1C1C] hover:bg-black'
+                  : 'bg-[#15999B] hover:bg-[#128284]'
+              }`}
             >
               {submitting ? (
                 <>

@@ -335,10 +335,11 @@ test('CV selection panel exposes one explicit AI action and never fabricates a p
   assert.equal(html.includes('90%'), false)
 })
 
-test('recommendation entry belongs to Tools, not jobs or account navigation', () => {
+test('recommendation entry belongs to Việc làm navigation, not account or Tools', () => {
   const route = '/candidate/job-recommendations'
-  assert.equal(navigation.candidateNavigationGroups.flatMap((group) => group.items).some((item) => item.to === route), false)
+  const jobsGroup = navigation.candidateNavigationGroups.find((group) => group.label === 'Việc làm')
+  assert.ok(jobsGroup)
+  assert.equal(jobsGroup.items.filter((item) => item.to === route).length, 1)
   assert.equal(navigation.candidateAccountItems.some((item) => item.to === route), false)
-  assert.equal(navigation.candidateToolsGroup.label, 'Công cụ')
-  assert.equal(navigation.candidateToolsGroup.items.filter((item) => item.to === route).length, 1)
+  assert.equal(navigation.candidateToolsGroup.items.some((item) => item.to === route), false)
 })

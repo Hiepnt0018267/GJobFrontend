@@ -1,3 +1,5 @@
+export type HelpAudience = 'candidate' | 'recruiter'
+
 export interface HelpArticle {
   id: string
   slug: string
@@ -22,6 +24,12 @@ export interface HelpCategory {
   description?: string
   badgeText?: string
   articles: HelpArticle[]
+}
+
+export interface HelpSearchResult {
+  article: HelpArticle
+  category: HelpCategory
+  audience: HelpAudience
 }
 
 export const HELP_CATEGORIES: HelpCategory[] = [
@@ -521,21 +529,296 @@ export const HELP_CATEGORIES: HelpCategory[] = [
   },
 ]
 
-export function getAllHelpArticles(): { article: HelpArticle; category: HelpCategory }[] {
-  const result: { article: HelpArticle; category: HelpCategory }[] = []
-  for (const cat of HELP_CATEGORIES) {
-    for (const art of cat.articles) {
-      result.push({ article: art, category: cat })
+export const RECRUITER_HELP_CATEGORIES: HelpCategory[] = [
+  {
+    id: 'recruiter-jobs',
+    slug: 'recruiter-jobs',
+    title: 'Đăng tin & Kiểm duyệt',
+    shortTitle: 'Đăng tin & Kiểm duyệt',
+    badgeText: 'Quan trọng',
+    articles: [
+      {
+        id: 'rec-job-create',
+        slug: 'huong-dan-dang-tin-tuyen-dung',
+        title: 'Làm thế nào để tạo và đăng tin tuyển dụng mới trên GJob?',
+        content:
+          'Nhà tuyển dụng có thể đăng tin tuyển dụng nhanh chóng trong Recruiter Center sau khi hoàn thiện thông tin hồ sơ doanh nghiệp cơ bản:',
+        bullets: [
+          'Bước 1: Truy cập Recruiter Center > Quản lý tin đăng và nhấn nút "Đăng tin mới".',
+          'Bước 2: Nhập tiêu đề công việc, chọn đúng Nhóm ngành và Vị trí chuyên môn theo danh mục chuẩn để ứng viên dễ lọc.',
+          'Bước 3: Điền đầy đủ Mô tả công việc (JD), Yêu cầu ứng viên, Kỹ năng trọng tâm, Mức lương, Cấp bậc và Hình thức làm việc.',
+          'Bước 4: Kiểm tra lại hạn mức tin đăng hiện có của gói dịch vụ và nhấn "Đăng tin" để gửi tới hệ thống kiểm duyệt.',
+        ],
+        note: 'Mẹo: Liệt kê rõ các từ khóa kỹ năng chuyên môn trong JD sẽ giúp thuật toán AI Matching gợi ý ứng viên sát nhu cầu tuyển dụng nhất.',
+        actionLink: {
+          text: 'Đăng tin tuyển dụng ngay',
+          url: '/recruiter/jobs/create',
+        },
+        keywords: ['đăng tin', 'tạo tin tuyển dụng', 'đăng tin mới', 'jd', 'mô tả công việc', 'nhà tuyển dụng'],
+      },
+      {
+        id: 'rec-job-moderation',
+        slug: 'quy-trinh-kiem-duyet-va-trang-thai-tin',
+        title: 'Ý nghĩa các trạng thái kiểm duyệt tin tuyển dụng trên GJob',
+        content:
+          'Mọi tin tuyển dụng trên GJob đều trải qua quy trình kiểm duyệt nhằm bảo đảm môi trường tuyển dụng minh bạch và uy tín cho cả doanh nghiệp lẫn ứng viên:',
+        bullets: [
+          'Chờ duyệt (PENDING): Tin vừa tạo hoặc vừa cập nhật nội dung trọng yếu, đang chờ Ban quản trị GJob xem xét.',
+          'Đang hiển thị (APPROVED): Tin đã được duyệt thành công, xuất hiện công khai trên trang Việc làm và bắt đầu tiếp nhận CV ứng tuyển.',
+          'Từ chối (REJECTED): Tin chưa đáp ứng quy chuẩn nội dung. Bạn có thể xem rõ lý do từ chối, chỉnh sửa lại tin và gửi duyệt lại.',
+          'Đã đóng (CLOSED): Tin đã hết hạn nhận hồ sơ hoặc được nhà tuyển dụng chủ động đóng khi đã tuyển đủ nhân sự.',
+        ],
+        actionLink: {
+          text: 'Quản lý danh sách tin đăng',
+          url: '/recruiter/jobs',
+        },
+        keywords: ['kiểm duyệt', 'duyệt tin', 'chờ duyệt', 'từ chối tin', 'trạng thái tin', 'đóng tin'],
+      },
+      {
+        id: 'rec-job-standards',
+        slug: 'quy-dinh-noi-dung-tin-dang-hop-le',
+        title: 'Quy chuẩn nội dung giúp tin tuyển dụng được duyệt nhanh chóng',
+        content:
+          'Để tin tuyển dụng được Ban quản trị phê duyệt ngay từ lần đầu và tạo dựng uy tín thương hiệu tuyển dụng, doanh nghiệp cần lưu ý:',
+        bullets: [
+          'Thông tin chức danh, địa điểm làm việc thực tế và quyền lợi thu nhập phải rõ ràng, đồng nhất với hồ sơ công ty.',
+          'Nghiêm cấm tuyệt đối mọi nội dung yêu cầu ứng viên nộp phí dự tuyển, đặt cọc giữ chỗ, mua đồng phục hay nạp tiền làm nhiệm vụ.',
+          'Không sử dụng ngôn từ phân biệt đối xử hoặc yêu cầu cung cấp dữ liệu tài chính nhạy cảm của ứng viên.',
+          'Không đăng trùng lặp nhiều tin có cùng nội dung công việc trong cùng một thời điểm.',
+        ],
+        keywords: ['quy định đăng tin', 'tiêu chuẩn duyệt tin', 'duyệt nhanh', 'vi phạm đăng tin'],
+      },
+    ],
+  },
+  {
+    id: 'recruiter-company',
+    slug: 'recruiter-company',
+    title: 'Hồ sơ công ty & Thương hiệu',
+    shortTitle: 'Hồ sơ công ty',
+    articles: [
+      {
+        id: 'rec-comp-complete',
+        slug: 'hoan-thien-ho-so-cong-ty',
+        title: 'Vì sao cần hoàn thiện Hồ sơ công ty trước khi đăng tin tuyển dụng?',
+        content:
+          'Hồ sơ doanh nghiệp đầy đủ vừa là điều kiện bắt buộc để kích hoạt quyền đăng tin trên GJob, vừa giúp tăng tỷ lệ ứng viên tin tưởng nộp CV:',
+        bullets: [
+          'Cung cấp đầy đủ Tên doanh nghiệp chính thức, Lĩnh vực hoạt động, Quy mô nhân sự và Địa chỉ trụ sở.',
+          'Bổ sung phần Giới thiệu doanh nghiệp, văn hóa làm việc, chế độ đãi ngộ và đường dẫn Website chính thức.',
+          'Thông tin doanh nghiệp sẽ được gắn trực tiếp vào mọi tin tuyển dụng mà công ty đăng tải.',
+        ],
+        actionLink: {
+          text: 'Cập nhật hồ sơ công ty',
+          url: '/recruiter/profile/edit',
+        },
+        keywords: ['hồ sơ công ty', 'thông tin doanh nghiệp', 'quy mô', 'địa chỉ công ty', 'thương hiệu tuyển dụng'],
+      },
+      {
+        id: 'rec-comp-logo-vs-avatar',
+        slug: 'phan-biet-logo-cong-ty-va-avatar-ca-nhan',
+        title: 'Phân biệt Logo công ty và Ảnh đại diện tài khoản Nhà tuyển dụng',
+        content:
+          'Trên GJob, hình ảnh nhận diện của tài khoản Nhà tuyển dụng được tách bạch rõ ràng theo đúng chuẩn nền tảng tuyển dụng chuyên nghiệp:',
+        bullets: [
+          'Logo công ty: Đại diện cho thương hiệu doanh nghiệp, hiển thị công khai trên thẻ việc làm, trang chi tiết JD và Trang công ty.',
+          'Ảnh đại diện cá nhân (HR Avatar): Đại diện cho người phụ trách tuyển dụng đang đăng nhập, hiển thị ở thanh menu tài khoản góc trên bên phải.',
+          'Cả hai hình ảnh đều có thể cập nhật trực tiếp tại trang Chỉnh sửa hồ sơ công ty và xem trước ngay lập tức.',
+        ],
+        keywords: ['logo công ty', 'ảnh đại diện', 'avatar nhà tuyển dụng', 'thay logo'],
+      },
+      {
+        id: 'rec-comp-public-page',
+        slug: 'xem-trang-cong-ty-cong-khai',
+        title: 'Làm sao để xem Trang công ty công khai dưới góc nhìn của ứng viên?',
+        content:
+          'Nhà tuyển dụng có thể kiểm tra giao diện Trang thương hiệu doanh nghiệp bất cứ lúc nào mà không cần đăng xuất tài khoản:',
+        bullets: [
+          'Truy cập mục Hồ sơ công ty trong Recruiter Center và nhấn nút "Xem trang công ty".',
+          'Hệ thống sẽ tự động mở Trang công ty ở một tab trình duyệt mới để không làm gián đoạn công việc quản trị của bạn.',
+          'Tại đây, ứng viên có thể tìm hiểu tổng quan doanh nghiệp, xem toàn bộ tin tuyển dụng đang mở và nhấn "Theo dõi công ty".',
+        ],
+        keywords: ['xem trang công ty', 'trang doanh nghiệp', 'theo dõi công ty', 'góc nhìn ứng viên'],
+      },
+    ],
+  },
+  {
+    id: 'recruiter-applications',
+    slug: 'recruiter-applications',
+    title: 'Quản lý ứng viên & AI Matching',
+    shortTitle: 'Quản lý ứng viên',
+    badgeText: 'Độc quyền GJob',
+    articles: [
+      {
+        id: 'rec-app-ai-matching',
+        slug: 'doc-diem-ai-matching-danh-cho-ntd',
+        title: 'Cách sử dụng điểm tương thích AI Matching để sàng lọc hồ sơ hiệu quả',
+        content:
+          'Khi ứng viên nộp CV vào tin tuyển dụng, hệ thống AI của GJob hỗ trợ phân tích mức độ phù hợp giữa năng lực ứng viên và yêu cầu công việc (JD):',
+        bullets: [
+          'Điểm % tương thích phản ánh mức độ khớp về kỹ năng chuyên môn, kinh nghiệm thực tế và nền tảng học vấn.',
+          'Nhà tuyển dụng có thể ưu tiên xem trước các hồ sơ có độ phù hợp cao để rút ngắn thời gian sàng lọc ban đầu.',
+          'Nhấn vào từng hồ sơ ứng tuyển để xem bản CV chi tiết chuẩn A4, thư giới thiệu (Cover Letter) và phân tích chuyên sâu.',
+        ],
+        actionLink: {
+          text: 'Xem danh sách hồ sơ ứng tuyển',
+          url: '/recruiter/applications',
+        },
+        keywords: ['sàng lọc cv', 'ai matching nhà tuyển dụng', 'điểm phù hợp', 'chấm điểm cv', 'hồ sơ ứng tuyển'],
+      },
+      {
+        id: 'rec-app-blind-recruitment',
+        slug: 'nguyen-tac-tuyen-dung-cong-bang-blind-recruitment',
+        title: 'Nguyên tắc Tuyển dụng công bằng (Blind Recruitment) trên GJob hoạt động thế nào?',
+        content:
+          'GJob áp dụng triết lý Tuyển dụng công bằng (Blind Recruitment) nhằm hỗ trợ doanh nghiệp đánh giá nhân tài khách quan nhất:',
+        bullets: [
+          'Trong danh sách quản lý ứng viên, hệ thống hiển thị chữ cái viết tắt tên thay vì ảnh chân dung cá nhân của ứng viên.',
+          'Cơ chế này giúp loại bỏ thiên kiến vô thức về ngoại hình trong vòng sàng lọc hồ sơ ban đầu.',
+          'Nhà tuyển dụng tập trung hoàn toàn vào kỹ năng chuyên môn, kinh nghiệm dự án, học vấn và mức độ phù hợp với vị trí.',
+        ],
+        note: 'Thông tin liên hệ và toàn bộ nội dung chuyên môn trên CV của ứng viên vẫn được hiển thị đầy đủ để phục vụ liên hệ phỏng vấn.',
+        keywords: ['blind recruitment', 'tuyển dụng công bằng', 'ẩn ảnh ứng viên', 'khách quan', 'sàng lọc công bằng'],
+      },
+      {
+        id: 'rec-app-status-workflow',
+        slug: 'cap-nhat-trang-thai-ho-so-ung-vien',
+        title: 'Quy trình cập nhật trạng thái xét duyệt hồ sơ ứng viên',
+        content:
+          'Việc cập nhật trạng thái hồ sơ kịp thời giúp quy trình tuyển dụng của doanh nghiệp khoa học hơn và nâng cao trải nghiệm ứng viên:',
+        bullets: [
+          'Chờ xem xét (PENDING) -> Đang xem xét (REVIEWING): Đánh dấu bộ phận HR đã tiếp nhận và đang thẩm định CV.',
+          'Vào vòng tiếp (SHORTLISTED): Hồ sơ đạt yêu cầu sàng lọc và được mời tham gia phỏng vấn / làm bài test.',
+          'Trúng tuyển (HIRED) hoặc Từ chối (REJECTED): Chốt kết quả cuối cùng sau phỏng vấn.',
+          'Mỗi khi bạn cập nhật trạng thái, hệ thống sẽ tự động gửi thông báo thời gian thực tới tài khoản của ứng viên.',
+        ],
+        keywords: ['duyệt hồ sơ', 'trạng thái ứng viên', 'shortlisted', 'trúng tuyển', 'từ chối hồ sơ', 'phỏng vấn'],
+      },
+    ],
+  },
+  {
+    id: 'recruiter-plans',
+    slug: 'recruiter-plans',
+    title: 'Gói dịch vụ & Thanh toán',
+    shortTitle: 'Gói dịch vụ',
+    articles: [
+      {
+        id: 'rec-plan-quotas',
+        slug: 'quyen-loi-va-han-muc-goi-dich-vu-ntd',
+        title: 'Tìm hiểu hạn mức tin đăng và quyền lợi các Gói dịch vụ tuyển dụng',
+        content:
+          'GJob thiết kế các gói dịch vụ linh hoạt đáp ứng nhu cầu tuyển dụng từ startup đến doanh nghiệp quy mô lớn:',
+        bullets: [
+          'Mỗi gói dịch vụ quy định rõ số lượng tin tuyển dụng tối đa được mở đồng thời và thời hạn sử dụng gói.',
+          'Mở khóa hạn mức phân tích chuyên sâu AI Matching giúp đội ngũ HR đánh giá nhanh hàng trăm CV ứng tuyển.',
+          'Bạn có thể theo dõi trực quan số lượng tin đã dùng / còn lại ngay trên Bảng điều khiển (Dashboard) và trang Gói dịch vụ.',
+        ],
+        actionLink: {
+          text: 'Xem các gói dịch vụ tuyển dụng',
+          url: '/recruiter/plans',
+        },
+        keywords: ['gói dịch vụ', 'bảng giá tuyển dụng', 'hạn mức đăng tin', 'nâng cấp gói ntd', 'quota'],
+      },
+      {
+        id: 'rec-plan-payment',
+        slug: 'huong-dan-thanh-toan-goi-dich-vu-qr',
+        title: 'Hướng dẫn đăng ký gói dịch vụ và thanh toán chuyển khoản mã QR',
+        content:
+          'Quy trình nâng cấp gói tuyển dụng trên GJob được tự động hóa an toàn và minh bạch:',
+        bullets: [
+          'Bước 1: Vào mục Gói dịch vụ (/recruiter/plans) và chọn gói phù hợp với nhu cầu tuyển dụng của doanh nghiệp.',
+          'Bước 2: Mở ứng dụng ngân hàng và quét mã VietQR hiển thị trên màn hình thanh toán (giữ nguyên nội dung chuyển khoản tự động).',
+          'Bước 3: Sau khi giao dịch được xác nhận, hạn mức gói mới sẽ được cộng ngay vào tài khoản doanh nghiệp của bạn.',
+          'Nếu cần hỗ trợ đối soát giao dịch hoặc xuất thông tin đơn hàng, hãy liên hệ trực tiếp Zalo CSKH từ nút Tư vấn góc phải.',
+        ],
+        keywords: ['thanh toán', 'chuyển khoản', 'vietqr', 'mã qr', 'mua gói', 'đối soát đơn hàng'],
+      },
+    ],
+  },
+  {
+    id: 'recruiter-account',
+    slug: 'recruiter-account',
+    title: 'Tài khoản, Thông báo & Hỗ trợ NTD',
+    shortTitle: 'Tài khoản & Hỗ trợ',
+    articles: [
+      {
+        id: 'rec-acc-notifications',
+        slug: 'thong-bao-va-am-thanh-ho-so-moi',
+        title: 'Cách nhận thông báo và âm báo ngay khi có ứng viên nộp hồ sơ mới',
+        content:
+          'Hệ thống thông báo thời gian thực trong Recruiter Center giúp bạn không bỏ lỡ bất kỳ ứng viên tiềm năng nào:',
+        bullets: [
+          'Biểu tượng Chuông thông báo ở thanh trên cùng hiển thị số lượng thông báo chưa đọc kèm âm báo nhẹ khi có biến động mới.',
+          'Bạn sẽ nhận được thông báo tức thì khi có ứng viên nộp CV mới, hoặc khi Ban quản trị duyệt / phản hồi tin tuyển dụng.',
+          'Nhấp vào từng thông báo để chuyển thẳng tới trang chi tiết hồ sơ ứng tuyển hoặc tin đăng tương ứng.',
+        ],
+        keywords: ['thông báo nhà tuyển dụng', 'âm thanh thông báo', 'chuông báo', 'ứng viên mới nộp'],
+      },
+      {
+        id: 'rec-acc-support-feedback',
+        slug: 'gop-y-va-lien-he-ho-tro-danh-cho-ntd',
+        title: 'Gửi Góp ý sản phẩm hoặc liên hệ Tư vấn dành riêng cho Nhà tuyển dụng',
+        content:
+          'Tại mọi màn hình của Recruiter Center, bạn luôn có thanh công cụ hỗ trợ nhanh cố định ở góc dưới bên phải màn hình:',
+        bullets: [
+          'Nút "Góp ý": Mở biểu mẫu góp ý chuyên biệt cho Nhà tuyển dụng (về đăng tin, quản lý ứng viên, AI Matching, gói dịch vụ...) gửi thẳng tới Ban quản trị GJob.',
+          'Nút "Tư vấn": Mở nhanh hộp thoại Trung tâm hỗ trợ để chat trực tiếp qua Zalo CSKH doanh nghiệp hoặc gửi email hỗ trợ.',
+          'Mọi liên kết tra cứu Trung tâm trợ giúp hoặc xem trang công khai đều tự động mở ở tab mới để bảo toàn dữ liệu đang nhập của bạn.',
+        ],
+        keywords: ['tư vấn nhà tuyển dụng', 'góp ý ntd', 'hỗ trợ doanh nghiệp', 'zalo doanh nghiệp', 'quick dock'],
+      },
+    ],
+  },
+]
+
+export function getHelpCategoriesByAudience(audience: HelpAudience): HelpCategory[] {
+  return audience === 'recruiter' ? RECRUITER_HELP_CATEGORIES : HELP_CATEGORIES
+}
+
+export function getDefaultCategorySlug(audience: HelpAudience): string {
+  return audience === 'recruiter' ? 'recruiter-jobs' : 'safety'
+}
+
+export function inferHelpAudienceFromCategory(categorySlug: string | null | undefined): HelpAudience | null {
+  if (!categorySlug) return null
+  if (RECRUITER_HELP_CATEGORIES.some((cat) => cat.slug === categorySlug)) {
+    return 'recruiter'
+  }
+  if (HELP_CATEGORIES.some((cat) => cat.slug === categorySlug)) {
+    return 'candidate'
+  }
+  return null
+}
+
+export function getAllHelpArticles(audienceFilter: HelpAudience | 'all' = 'all'): HelpSearchResult[] {
+  const result: HelpSearchResult[] = []
+
+  if (audienceFilter === 'all' || audienceFilter === 'candidate') {
+    for (const cat of HELP_CATEGORIES) {
+      for (const art of cat.articles) {
+        result.push({ article: art, category: cat, audience: 'candidate' })
+      }
     }
   }
+
+  if (audienceFilter === 'all' || audienceFilter === 'recruiter') {
+    for (const cat of RECRUITER_HELP_CATEGORIES) {
+      for (const art of cat.articles) {
+        result.push({ article: art, category: cat, audience: 'recruiter' })
+      }
+    }
+  }
+
   return result
 }
 
-export function searchHelpArticles(query: string): { article: HelpArticle; category: HelpCategory }[] {
+export function searchHelpArticles(
+  query: string,
+  audienceFilter: HelpAudience | 'all' = 'all'
+): HelpSearchResult[] {
   const cleanQuery = query.trim().toLowerCase()
   if (!cleanQuery) return []
 
-  const all = getAllHelpArticles()
+  const all = getAllHelpArticles(audienceFilter)
   return all.filter(({ article, category }) => {
     const titleMatch = article.title.toLowerCase().includes(cleanQuery)
     const summaryMatch = article.summary?.toLowerCase().includes(cleanQuery) ?? false

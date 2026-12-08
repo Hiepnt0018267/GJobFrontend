@@ -59,28 +59,68 @@ test('closed recommendation entry is accessible and does not mutate editor state
 })
 
 test('preference UI covers taxonomy, style, three-level priority and top-three actions', () => {
-  const source = readFileSync(new URL('../src/components/cv/CVTemplateRecommendation.tsx', import.meta.url), 'utf8')
-  for (const copy of ['Vị trí mục tiêu', 'Ngành nghề', 'Phong cách', 'Ưu tiên ATS', 'Cân bằng', 'Ưu tiên thiết kế', 'Xem trước', 'Chọn mẫu', 'Thử lại với tiêu chí khác']) assert.match(source, new RegExp(copy))
-  assert.match(source, /recommendation_priority: priority/)
-  assert.match(source, /current_template_id: currentTemplateId/)
-  assert.match(source, /ATS: Cần lưu ý/)
-  assert.match(source, /aria-label="Điểm phù hợp"/)
-  assert.match(source, /item\.strengths\.map/)
-  assert.doesNotMatch(source, /dangerouslySetInnerHTML/)
+  const wizardSource = readFileSync(new URL('../src/components/cv/CVTemplateRecommendWizard.tsx', import.meta.url), 'utf8')
+  const wrapperSource = readFileSync(new URL('../src/components/cv/CVTemplateRecommendation.tsx', import.meta.url), 'utf8')
+  for (const copy of ['Vị trí mục tiêu', 'Ngành nghề', 'Phong cách', 'Ưu tiên ATS', 'Cân bằng', 'Ưu tiên thiết kế', 'Xem trước', 'Chọn mẫu', 'Thử lại với tiêu chí khác']) assert.match(wizardSource, new RegExp(copy))
+  assert.match(wizardSource, /recommendation_priority: priority/)
+  assert.match(wizardSource, /current_template_id: currentTemplateId/)
+  assert.match(wizardSource, /ATS: Cần lưu ý/)
+  assert.match(wizardSource, /aria-label="Điểm phù hợp"/)
+  assert.match(wizardSource, /item\.strengths\.map/)
+  assert.doesNotMatch(wizardSource, /dangerouslySetInnerHTML/)
+  assert.doesNotMatch(wrapperSource, /dangerouslySetInnerHTML/)
+  assert.match(wrapperSource, /CVTemplateRecommendWizard/)
 })
 
 test('recommended apply reuses local changeTemplate and preview does not apply', () => {
   const workspace = readFileSync(new URL('../src/components/cv/CVWorkspaceEditor.tsx', import.meta.url), 'utf8')
   assert.match(workspace, /onSelect=\{changeTemplate\}/)
-  assert.match(workspace, /onPreview=\{\(templateId\) => \{ setRecommendedPreviewTemplateId\(templateId\); setPreviewOpen\(true\) \}\}/)
+  assert.match(workspace, /onPreview=\{\(templateId\) => \{[^}]*setRecommendedPreviewTemplateId\(templateId\); setPreviewOpen\(true\) \}\}/)
   assert.match(workspace, /applyTemplateSwitch\(\{ current: presentationDraft, nextTemplate: recommendedPreviewTemplate/)
   assert.match(workspace, /setContentDraft\(\(current\) => \(\{ \.\.\.current, template_id: templateId \}\)\)/)
 })
 
 test('frontend request construction sends no raw CV prose or PII', () => {
-  const source = readFileSync(new URL('../src/components/cv/CVTemplateRecommendation.tsx', import.meta.url), 'utf8')
+  const wizardSource = readFileSync(new URL('../src/components/cv/CVTemplateRecommendWizard.tsx', import.meta.url), 'utf8')
   const contextSource = readFileSync(new URL('../src/components/cv/cvRecommendationContext.ts', import.meta.url), 'utf8')
-  const requestBlock = source.slice(source.indexOf('cvService.recommendTemplates'), source.indexOf('setResults(response.recommendations)'))
+  const requestBlock = wizardSource.slice(wizardSource.indexOf('cvService.recommendTemplates'), wizardSource.indexOf('setResults(response.recommendations)'))
   for (const forbidden of ['personal_info', 'career_objective', 'educations', 'certificates', 'languages']) assert.doesNotMatch(requestBlock, new RegExp(forbidden))
   for (const allowed of ['experience_count', 'project_count', 'skill_count', 'content_density', 'experience_level']) assert.match(contextSource, new RegExp(allowed))
+})
+
+test('standalone AI CV template wizard has neutral copy, topbar entry, dedicated 4-card results page, and returnTo preservation', () => {
+  const wizardPageSource = readFileSync(new URL('../src/pages/candidate/CandidateCVTemplateWizardPage.tsx', import.meta.url), 'utf8')
+  const resultsPageSource = readFileSync(new URL('../src/pages/candidate/CandidateCVTemplateRecommendResultsPage.tsx', import.meta.url), 'utf8')
+  const wizardSource = readFileSync(new URL('../src/components/cv/CVTemplateRecommendWizard.tsx', import.meta.url), 'utf8')
+  const navSource = readFileSync(new URL('../src/config/candidateNavigation.ts', import.meta.url), 'utf8')
+  const authPageSource = readFileSync(new URL('../src/pages/auth/AuthPage.tsx', import.meta.url), 'utf8')
+  const appSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+
+  // Topbar Tạo CV right column includes Gợi ý mẫu CV bằng AI
+  assert.match(navSource, /to:\s*'\/candidate\/cvs\/ai-recommend'/)
+  assert.match(navSource, /Gợi ý mẫu CV bằng AI/)
+
+  // Standalone wizard + dedicated results routes are registered
+  assert.match(appSource, /path="\/candidate\/cvs\/ai-recommend"/)
+  assert.match(appSource, /path="\/candidate\/cvs\/ai-recommend\/results"/)
+
+  // Wizard requests 4 templates and navigates to dedicated results page
+  assert.match(wizardPageSource, /resultLimit=\{4\}/)
+  assert.match(wizardPageSource, /\/candidate\/cvs\/ai-recommend\/results\?/)
+  assert.match(wizardPageSource, /Thư viện mẫu CV/)
+  assert.match(wizardPageSource, /CV của tôi/)
+
+  // Dedicated results page renders 4-column A4 live preview grid
+  assert.match(resultsPageSource, /limit:\s*4/)
+  assert.match(resultsPageSource, /xl:grid-cols-4/)
+  assert.match(resultsPageSource, /<CVPreview/)
+  assert.match(resultsPageSource, /\/candidate\/cvs\/create\?templateId=/)
+
+  // Neutral layout-only wording, optional skip paths
+  assert.match(wizardSource, /Tôi sẽ tự chọn trong thư viện/)
+  assert.match(wizardSource, /Chưa xác định vị trí cụ thể/)
+  assert.match(wizardSource, /không đánh giá hồ sơ của bạn/)
+
+  // AuthPage preserves location.state when switching between Login & Register
+  assert.match(authPageSource, /state:\s*location\.state/)
 })

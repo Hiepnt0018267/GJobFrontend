@@ -1,21 +1,25 @@
 import { ExternalLink, Info, Mail, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { getSupportConfig } from '../../config/supportConfig'
+import type { FeedbackAudience } from '../../types/feedback'
 
 export type FeedbackIntentModalProps = {
   open: boolean
   onClose: () => void
   onSelectFeedback: () => void
+  audience?: FeedbackAudience
 }
 
 export default function FeedbackIntentModal({
   open,
   onClose,
   onSelectFeedback,
+  audience = 'candidate',
 }: FeedbackIntentModalProps) {
   const modalRef = useRef<HTMLDivElement>(null)
   const config = getSupportConfig()
   const zaloUrl = config.zaloUrl || 'https://zalo.me/0325368492'
+  const isRecruiter = audience === 'recruiter'
 
   // Handle Escape key
   useEffect(() => {
@@ -76,17 +80,31 @@ export default function FeedbackIntentModal({
               onClose()
               onSelectFeedback()
             }}
-            className="btn-press group flex w-full items-start gap-4 rounded-2xl border-2 border-emerald-500/80 bg-emerald-50/40 p-4 text-left transition-all hover:border-emerald-600 hover:bg-emerald-50/70 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            className={`btn-press group flex w-full items-start gap-4 rounded-2xl border-2 p-4 text-left transition-all hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 ${
+              isRecruiter
+                ? 'border-[#1C1C1C]/80 bg-slate-50 hover:border-[#1C1C1C] hover:bg-slate-100/80 focus-visible:ring-[#1C1C1C]'
+                : 'border-emerald-500/80 bg-emerald-50/40 hover:border-emerald-600 hover:bg-emerald-50/70 focus-visible:ring-emerald-500'
+            }`}
           >
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-xs group-hover:scale-105 transition-transform">
+            <span
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white shadow-xs group-hover:scale-105 transition-transform ${
+                isRecruiter ? 'bg-[#1C1C1C]' : 'bg-emerald-500'
+              }`}
+            >
               <Mail size={24} aria-hidden="true" />
             </span>
             <div className="flex-1">
-              <h3 className="text-base font-bold text-slate-950 group-hover:text-emerald-700 transition-colors">
+              <h3
+                className={`text-base font-bold text-slate-950 transition-colors ${
+                  isRecruiter ? 'group-hover:text-black' : 'group-hover:text-emerald-700'
+                }`}
+              >
                 Góp ý sản phẩm
               </h3>
               <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-                Chia sẻ ý kiến, đề xuất và nhận xét về sản phẩm giúp GJob ngày càng hoàn thiện hơn.
+                {isRecruiter
+                  ? 'Chia sẻ ý kiến về đăng tin, quản lý ứng viên, AI xếp hạng hoặc gói dịch vụ giúp GJob hoàn thiện hơn.'
+                  : 'Chia sẻ ý kiến, đề xuất và nhận xét về sản phẩm giúp GJob ngày càng hoàn thiện hơn.'}
               </p>
             </div>
           </button>
@@ -124,11 +142,21 @@ export default function FeedbackIntentModal({
           {/* Privacy Assurance Notice */}
           <div
             role="note"
-            className="flex items-start gap-2.5 rounded-xl border border-teal-200 bg-teal-50/70 p-3.5 text-xs text-teal-900 leading-relaxed"
+            className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-xs leading-relaxed ${
+              isRecruiter
+                ? 'border-slate-200 bg-slate-50 text-slate-700'
+                : 'border-teal-200 bg-teal-50/70 text-teal-900'
+            }`}
           >
-            <Info size={18} className="mt-0.5 shrink-0 text-teal-600" aria-hidden="true" />
+            <Info
+              size={18}
+              className={`mt-0.5 shrink-0 ${isRecruiter ? 'text-slate-600' : 'text-teal-600'}`}
+              aria-hidden="true"
+            />
             <span>
-              Bạn đang gửi góp ý/yêu cầu hỗ trợ tới Ban quản trị GJob. Nhà tuyển dụng sẽ không đọc được nội dung này.
+              {isRecruiter
+                ? 'Bạn đang gửi góp ý/yêu cầu hỗ trợ trực tiếp tới Ban quản trị GJob. Mọi thông tin doanh nghiệp và phản hồi đều được bảo mật.'
+                : 'Bạn đang gửi góp ý/yêu cầu hỗ trợ tới Ban quản trị GJob. Nhà tuyển dụng sẽ không đọc được nội dung này.'}
             </span>
           </div>
         </div>

@@ -11,7 +11,8 @@ export default function AdminUserAvatar({ name, url, size = 'sm' }: AdminUserAva
   const [imageFailed, setImageFailed] = useState(false)
   const initial = name.trim().charAt(0).toUpperCase() || '?'
   const dimensions = size === 'lg' ? 'h-16 w-16 text-xl' : 'h-10 w-10 text-sm'
-  const usableUrl = Boolean(url?.trim()) && !imageFailed
+  const isSelfOnlyUrl = Boolean(url?.includes('/users/me/avatar'))
+  const usableUrl = Boolean(url?.trim()) && !imageFailed && !isSelfOnlyUrl
 
   return (
     <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-black/[0.04] font-bold text-[#1C1C1C] ring-1 ring-black/10 ${dimensions}`} aria-label={`Ảnh đại diện của ${name}`}>

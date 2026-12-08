@@ -1,11 +1,21 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { HELP_CATEGORIES, searchHelpArticles } from '../src/data/helpCenterData.ts'
+import {
+  HELP_CATEGORIES,
+  RECRUITER_HELP_CATEGORIES,
+  getDefaultCategorySlug,
+  getHelpCategoriesByAudience,
+  inferHelpAudienceFromCategory,
+  searchHelpArticles,
+} from '../src/data/helpCenterData.ts'
 
 const helpPageSource = readFileSync(new URL('../src/pages/help/HelpCenterPage.tsx', import.meta.url), 'utf8')
 const appSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const routeModuleSource = readFileSync(new URL('../src/config/candidateRouteModules.ts', import.meta.url), 'utf8')
+const footerSource = readFileSync(new URL('../src/components/layout/Footer.tsx', import.meta.url), 'utf8')
+const supportPopoverSource = readFileSync(new URL('../src/components/support/SupportPopover.tsx', import.meta.url), 'utf8')
+const recruiterDockSource = readFileSync(new URL('../src/components/recruiter/layout/RecruiterQuickDock.tsx', import.meta.url), 'utf8')
 
 test('1. Kho dữ liệu Help Center định nghĩa đủ 10 chuyên mục chuẩn TopCV/GJob', () => {
   const categoryIds = HELP_CATEGORIES.map((c) => c.id)
@@ -88,8 +98,67 @@ test('7. HelpCenterPage hỗ trợ điều hướng trên thiết bị di độn
   assert.match(helpPageSource, /overflow-x-auto/)
 })
 
-test('8. Tuyến đường /help được đăng ký đầy đủ trong App.tsx và candidateRouteModules.ts', () => {
-  assert.match(appSource, /path="\/help"/)
-  assert.match(appSource, /element=\{<HelpCenterPage \/>\}/)
+test('8. Hai tuyến đường /help (Ứng viên) và /help/recruiter (Nhà tuyển dụng) tách biệt độc lập ngoài MainLayout', () => {
+  assert.match(appSource, /path="\/help"\s+element=\{<HelpCenterPage \/>\}/)
+  assert.match(appSource, /path="\/help\/recruiter"\s+element=\{<HelpCenterPage audience="recruiter" \/>\}/)
   assert.match(routeModuleSource, /help:\s*\(\)\s*=>\s*import\('\.\.\/pages\/help\/HelpCenterPage'\)/)
+  // Đảm bảo /help nằm ngoài khối <Route element={<MainLayout />}>
+  const mainLayoutBlock = appSource.split('<Route element={<MainLayout />}>')[1]?.split('Standalone Help Centers')[0] || ''
+  assert.doesNotMatch(mainLayoutBlock, /path="\/help"/)
+  // HelpCenterPage dùng GJobLogo đổi palette theo audience
+  assert.match(helpPageSource, /<GJobLogo palette=\{isRecruiter \? 'monochrome' : 'brand'\}/)
+})
+
+test('9. Kho dữ liệu Nhà tuyển dụng định nghĩa đủ 5 chuyên mục thực tế (kèm Blind Recruitment & VietQR)', () => {
+  const recruiterIds = RECRUITER_HELP_CATEGORIES.map((c) => c.id)
+  assert.deepEqual(recruiterIds, [
+    'recruiter-jobs',
+    'recruiter-company',
+    'recruiter-applications',
+    'recruiter-plans',
+    'recruiter-account',
+  ])
+  assert.equal(getHelpCategoriesByAudience('recruiter').length, 5)
+  assert.equal(getHelpCategoriesByAudience('candidate').length, 10)
+  assert.equal(getDefaultCategorySlug('recruiter'), 'recruiter-jobs')
+  assert.equal(getDefaultCategorySlug('candidate'), 'safety')
+  assert.equal(inferHelpAudienceFromCategory('recruiter-applications'), 'recruiter')
+  assert.equal(inferHelpAudienceFromCategory('cv'), 'candidate')
+
+  const recruiterFullText = RECRUITER_HELP_CATEGORIES.flatMap((c) =>
+    c.articles.map((a) => `${a.title} ${a.content} ${(a.bullets || []).join(' ')}`)
+  ).join(' ')
+  assert.match(recruiterFullText, /Blind Recruitment/i)
+  assert.match(recruiterFullText, /chữ cái viết tắt/i)
+  assert.match(recruiterFullText, /VietQR/i)
+  assert.match(recruiterFullText, /PENDING|APPROVED|REJECTED/i)
+})
+
+test('10. Tìm kiếm trong từng trang Help Center lọc cô lập theo đúng đối tượng (Ứng viên vs Nhà tuyển dụng)', () => {
+  const candidateAiResults = searchHelpArticles('AI Matching', 'candidate')
+  assert.ok(candidateAiResults.length > 0)
+  assert.ok(candidateAiResults.every((r) => r.audience === 'candidate'))
+
+  const recruiterAiResults = searchHelpArticles('AI Matching', 'recruiter')
+  assert.ok(recruiterAiResults.length > 0)
+  assert.ok(recruiterAiResults.every((r) => r.audience === 'recruiter'))
+
+  const recruiterOnly = searchHelpArticles('đăng tin', 'recruiter')
+  assert.ok(recruiterOnly.length > 0)
+  assert.ok(recruiterOnly.every((r) => r.audience === 'recruiter'))
+})
+
+test('11. Giao diện HelpCenterPage sạch tuyệt đối (không nút chuyển tab đối tượng, không banner) và mở tab mới từ mọi điểm chạm', () => {
+  assert.match(helpPageSource, /audience = 'candidate'/)
+  assert.match(helpPageSource, /searchHelpArticles\(searchQuery, audience\)/)
+  assert.doesNotMatch(helpPageSource, /role="tablist"/)
+  assert.doesNotMatch(helpPageSource, /Cổng thông tin hỗ trợ tập trung/)
+
+  // Ứng viên mở /help, Nhà tuyển dụng mở /help/recruiter ở tab mới
+  assert.match(supportPopoverSource, /to="\/help\?category=safety"[\s\S]*?target="_blank"/)
+  assert.match(supportPopoverSource, /to="\/help\?category=cv"[\s\S]*?target="_blank"/)
+  assert.match(supportPopoverSource, /to="\/help\/recruiter\?category=recruiter-jobs"[\s\S]*?target="_blank"/)
+  assert.match(recruiterDockSource, /to="\/help\/recruiter\?category=recruiter-jobs"[\s\S]*?target="_blank"/)
+  assert.match(footerSource, /to:\s*'\/help',\s*newTab:\s*true/)
+  assert.match(footerSource, /to:\s*'\/help\/recruiter',\s*newTab:\s*true/)
 })

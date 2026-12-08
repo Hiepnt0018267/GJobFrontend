@@ -3,12 +3,16 @@ import { AlertCircle, ArrowLeft, ArrowRight, BriefcaseBusiness, FileText, Refres
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import QueryFetchFeedback from '../../components/feedback/QueryFetchFeedback'
+import DeepTealHeroBackdrop from '../../components/brand/DeepTealHeroBackdrop'
+import LucyAnalyzingCard from '../../components/brand/LucyAnalyzingCard'
+import { LucyBrandBadge, LucyMascot } from '../../components/brand/LucyMascot'
 import JobCard from '../../components/job/JobCard'
 import { useDataRefreshVersion } from '../../hooks/useDataRefreshVersion'
 import { cvService } from '../../services/cvService'
 import { jobRecommendationService } from '../../services/jobRecommendationService'
 import type { CVListItem } from '../../types/cv'
 import type { CandidateJobRecommendationListResponse, CandidateJobRecommendationParams } from '../../types/job'
+import { DEFAULT_AI_TRANSITION_MS, waitRemainingTransition } from '../../utils/aiTransitionDelay'
 import {
   candidateRecommendationQuery,
   compatibleRecommendationSnapshot,
@@ -19,39 +23,6 @@ import {
   updateCandidateRecommendationQuery,
   type RecommendationSnapshotSession,
 } from '../../utils/jobRecommendation'
-
-function RecommendationSkeleton() {
-  return (
-    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Đang tải gợi ý việc làm">
-      {Array.from({ length: 6 }, (_, index) => (
-        <div key={index} className="h-80 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
-          <div className="skeleton-shimmer h-7 w-36 rounded-lg" />
-          <div className="mt-5 flex gap-3">
-            <div className="skeleton-shimmer h-12 w-12 rounded-xl" />
-            <div className="flex-1 space-y-2">
-              <div className="skeleton-shimmer h-5 w-4/5 rounded-md" />
-              <div className="skeleton-shimmer h-3.5 w-2/5 rounded-md" />
-            </div>
-          </div>
-          <div className="mt-5 space-y-2.5">
-            <div className="skeleton-shimmer h-4 w-full rounded-md" />
-            <div className="skeleton-shimmer h-4 w-5/6 rounded-md" />
-            <div className="skeleton-shimmer h-16 w-full rounded-xl" />
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function statusSummary(data: CandidateJobRecommendationListResponse) {
-  return [
-    data.ranked_count > 0 && `${data.ranked_count} đã xếp hạng`,
-    data.pending_count > 0 && `${data.pending_count} đang chuẩn bị`,
-    data.unavailable_count > 0 && `${data.unavailable_count} chưa thể xếp hạng`,
-    data.error_count > 0 && `${data.error_count} tạm thời gặp lỗi`,
-  ].filter(Boolean).join(' · ')
-}
 
 export function RecommendationCvAvailability({
   data,
@@ -118,7 +89,17 @@ export function RecommendationEmptyState({
       {isUnavailable
         ? <AlertCircle className="mx-auto text-amber-600" size={34} aria-hidden="true" />
         : isPreparing
-          ? <RefreshCw className="mx-auto animate-spin text-[#49BBBD] motion-reduce:animate-none" size={34} aria-hidden="true" />
+          ? (
+            <div className="mx-auto flex flex-col items-center">
+              <div className="relative flex h-24 w-24 items-end justify-center rounded-full bg-teal-50/90 ring-1 ring-teal-200/70">
+                <LucyMascot variant="sparkle" size="lg" className="-mb-0.5" />
+                <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-teal-200">
+                  <RefreshCw className="animate-spin text-[#49BBBD] motion-reduce:animate-none" size={14} aria-hidden="true" />
+                </span>
+              </div>
+              <LucyBrandBadge size="xs" className="mt-3" />
+            </div>
+          )
           : <BriefcaseBusiness className="mx-auto text-[#49BBBD]" size={34} aria-hidden="true" />}
       <h3 className="mt-4 text-lg font-bold text-slate-950">{title}</h3>
       <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">{description}</p>
@@ -156,9 +137,13 @@ export function RecommendationStartPanel({
 }) {
   return (
     <section className="mx-auto max-w-5xl overflow-hidden rounded-2xl bg-white shadow-premium ring-1 ring-slate-200/80" aria-labelledby="recommendation-setup-title">
-      <div className="border-b border-slate-100 px-5 py-6 sm:px-8 sm:py-7">
-        <h2 id="recommendation-setup-title" className="text-2xl font-extrabold tracking-tight text-slate-950">Chọn CV để nhận gợi ý</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Chọn hồ sơ bạn muốn sử dụng. Hệ thống chỉ bắt đầu đối chiếu sau khi bạn bấm nút gợi ý.</p>
+      <div className="flex items-center justify-between gap-6 border-b border-slate-100 px-5 py-6 sm:px-8 sm:py-7">
+        <div className="min-w-0">
+          <LucyBrandBadge size="sm" className="mb-2" />
+          <h2 id="recommendation-setup-title" className="text-2xl font-extrabold tracking-tight text-slate-950">Chọn CV để nhận gợi ý</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Chọn hồ sơ bạn muốn sử dụng. Hệ thống chỉ bắt đầu đối chiếu sau khi bạn bấm nút gợi ý.</p>
+        </div>
+        <LucyMascot variant="confident" size="lg" className="hidden sm:block" />
       </div>
 
       <div className="px-5 py-6 sm:px-8 sm:py-7">
@@ -240,6 +225,7 @@ export default function CandidateJobRecommendationsPage() {
   const activeIdentityRef = useRef(publicQuery.identity)
   const requestIdRef = useRef(0)
   const startPendingRef = useRef(false)
+  const animateTransitionRef = useRef(false)
   const recoveredIdentityRef = useRef<string | null>(null)
   const previousRefreshVersion = useRef(refreshVersion)
 
@@ -264,7 +250,8 @@ export default function CandidateJobRecommendationsPage() {
     }, { replace: true })
   }, [setSearchParams])
 
-  const restartSession = useCallback((message?: string) => {
+  const restartSession = useCallback((message?: string, options?: { animate?: boolean }) => {
+    animateTransitionRef.current = Boolean(options?.animate)
     snapshotRef.current = null
     recoveredIdentityRef.current = null
     setData(null)
@@ -306,11 +293,17 @@ export default function CandidateJobRecommendationsPage() {
     const responseIdentity = `${publicQuery.identity}|${generation}|${publicQuery.page}|${requestId}`
     const request: CandidateJobRecommendationParams = { ...publicQuery.request }
     if (compatibleSnapshot) request.ranking_snapshot = compatibleSnapshot
+    const shouldHoldMinimumTransition = animateTransitionRef.current && !compatibleSnapshot && publicQuery.page === 1
+    animateTransitionRef.current = false
+    const startedAt = Date.now()
     setIsFetching(true)
     setError(null)
 
     jobRecommendationService.getRecommendations(request, controller.signal)
-      .then((response) => {
+      .then(async (response) => {
+        if (shouldHoldMinimumTransition) {
+          await waitRemainingTransition(startedAt, DEFAULT_AI_TRANSITION_MS, controller.signal)
+        }
         const activeResponseIdentity = `${activeIdentityRef.current}|${generation}|${publicQuery.page}|${requestIdRef.current}`
         if (controller.signal.aborted || !isCurrentRecommendationRequest(activeResponseIdentity, responseIdentity)) return
         snapshotRef.current = { identity: publicQuery.identity, generation, token: response.ranking_snapshot }
@@ -343,11 +336,13 @@ export default function CandidateJobRecommendationsPage() {
   const startRecommendations = useCallback(() => {
     if (!selectedCvId || isFetching || startPendingRef.current) return
     startPendingRef.current = true
+    animateTransitionRef.current = true
     snapshotRef.current = null
     recoveredIdentityRef.current = null
     setData(null)
     setError(null)
     setNotice(null)
+    setIsFetching(true)
     setStartedCvId(selectedCvId)
     setHasStarted(true)
     setGeneration((value) => value + 1)
@@ -357,12 +352,16 @@ export default function CandidateJobRecommendationsPage() {
       next.delete('page')
       next.delete('ranking_snapshot')
       return next
-    })
+    }, { replace: true })
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+    }
   }, [isFetching, selectedCvId, setSearchParams])
 
   const changeCv = useCallback(() => {
     requestIdRef.current += 1
     startPendingRef.current = false
+    animateTransitionRef.current = false
     snapshotRef.current = null
     recoveredIdentityRef.current = null
     setHasStarted(false)
@@ -381,28 +380,72 @@ export default function CandidateJobRecommendationsPage() {
   const activeCvId = data?.selected_cv_id ?? startedCvId ?? publicQuery.cvId
   const activeCv = cvs.find((cv) => cv.id === activeCvId)
   const currentReturnTo = `/candidate/job-recommendations${queryText ? `?${queryText}` : ''}`
-  const isInitialLoading = isFetching && !data
+  const isInitialLoading = !data && (isFetching || !error)
   const pages = Array.from({ length: data?.total_pages ?? 0 }, (_, index) => index + 1).filter(
     (value) => value === 1 || value === data?.total_pages || Math.abs(value - (data?.page ?? 1)) <= 1,
   )
 
+  const isAnalyzingStage = hasStarted && isInitialLoading
+
   return (
     <div className="min-h-screen bg-slate-50/70">
-      <section className="border-b border-teal-100 bg-[#eaf8f8]">
-        <div className="mx-auto max-w-6xl px-4 py-9 sm:px-6 sm:py-11 lg:px-8">
-          <div className="flex max-w-3xl items-start gap-4">
-            <div className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#49BBBD] text-white shadow-sm">
-              <Sparkles size={21} aria-hidden="true" />
+      {!isAnalyzingStage && (
+        <section className="relative overflow-hidden rounded-b-3xl bg-[#188488] text-white shadow-lg shadow-teal-900/15 sm:rounded-b-[48px]">
+          <DeepTealHeroBackdrop variant="jobs" />
+          <div className="relative mx-auto max-w-6xl px-4 py-9 sm:px-6 sm:py-11 lg:px-8">
+            <div className="flex max-w-3xl items-start gap-4">
+              <div className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-white shadow-xs backdrop-blur-md">
+                <Sparkles size={21} aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-white drop-shadow-xs sm:text-4xl">Gợi ý việc làm theo CV</h1>
+                <p className="mt-2.5 max-w-2xl text-sm leading-6 text-teal-50/95 sm:text-base">Chọn một CV để đối chiếu với các việc làm đang tuyển. Mỗi kết quả sẽ cho biết vì sao phù hợp, hoặc vì sao hệ thống chưa thể giải thích.</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-slate-950 sm:text-4xl">Gợi ý việc làm theo CV</h1>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">Chọn một CV để đối chiếu với các việc làm đang tuyển. Mỗi kết quả sẽ cho biết vì sao phù hợp, hoặc vì sao hệ thống chưa thể giải thích.</p>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+            {hasStarted && (
+              <div
+                className="mt-5 flex flex-wrap items-center justify-between gap-3 sm:pl-[3.75rem]"
+                aria-label="CV đang dùng để gợi ý"
+              >
+                <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-sm text-teal-50 backdrop-blur-md">
+                  <FileText size={15} className="shrink-0 text-white" aria-hidden="true" />
+                  <span className="shrink-0 text-teal-50/90">CV đang đối chiếu:</span>
+                  <span className="max-w-[16rem] truncate font-bold text-white sm:max-w-md">
+                    {activeCv?.title ?? 'CV đã chọn'}
+                  </span>
+                </div>
+
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={changeCv}
+                    className="btn-press inline-flex min-h-9 items-center rounded-full border border-white/30 bg-white/15 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/25 cursor-pointer"
+                  >
+                    Đổi CV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => restartSession(undefined, { animate: true })}
+                    disabled={isFetching}
+                    className="btn-press inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-[#15999B] shadow-sm transition-colors hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                  >
+                    <RefreshCw size={13} aria-hidden="true" />Tạo lại gợi ý
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      <main
+        className={
+          isAnalyzingStage
+            ? 'mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl items-center justify-center px-4 py-8 sm:px-6 lg:px-8'
+            : 'mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8'
+        }
+      >
         {!hasStarted ? (
           <RecommendationStartPanel
             cvs={cvs}
@@ -412,52 +455,37 @@ export default function CandidateJobRecommendationsPage() {
             onSelect={setSelectedCvId}
             onStart={startRecommendations}
           />
+        ) : isInitialLoading ? (
+          <LucyAnalyzingCard
+            cvTitle={activeCv?.title}
+            onCancel={changeCv}
+          />
         ) : (
-          <div className="min-w-0">
-            <section className="flex flex-col gap-5 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80 sm:flex-row sm:items-center sm:justify-between sm:p-6" aria-label="CV đang dùng để gợi ý">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#49BBBD]"><FileText size={19} aria-hidden="true" /></div>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-500">CV đang được đối chiếu</p>
-                  <p className="truncate text-base font-bold text-slate-950">{activeCv?.title ?? 'CV đã chọn'}</p>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={changeCv} className="btn-press inline-flex min-h-10 items-center rounded-xl bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200">Đổi CV</button>
-                <button type="button" onClick={() => restartSession()} disabled={isFetching} className="btn-press inline-flex min-h-10 items-center gap-2 rounded-xl bg-teal-50 px-4 py-2 text-xs font-bold text-[#49BBBD] ring-1 ring-teal-200 hover:bg-teal-100 disabled:cursor-not-allowed disabled:opacity-50">
-                  <RefreshCw size={14} aria-hidden="true" />Tạo lại gợi ý
-                </button>
-              </div>
-            </section>
+          <div className="motion-page-candidate min-w-0">
+            {notice && <p role="status" className="motion-page-candidate mb-5 rounded-xl bg-teal-50 px-4 py-3 text-sm font-semibold text-[#49BBBD] ring-1 ring-teal-100">{notice}</p>}
 
-            {notice && <p role="status" className="motion-page mt-5 rounded-xl bg-teal-50 px-4 py-3 text-sm font-semibold text-[#49BBBD] ring-1 ring-teal-100">{notice}</p>}
-
-            <section className="mt-8" aria-live="polite">
-              <div className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
-                <div>
-                  <h2 className="text-2xl font-extrabold tracking-tight text-slate-950">Kết quả đối chiếu</h2>
-                  {data && <p className="mt-1 text-xs leading-5 text-slate-500"><span className="font-bold tabular-nums text-slate-900">{data.total.toLocaleString('vi-VN')}</span> việc làm · {statusSummary(data)}</p>}
-                  <p className="mt-2 max-w-2xl text-xs leading-5 text-slate-500">Chỉ những công việc có nhãn xếp hạng mới là gợi ý đã hoàn tất. Mỗi thẻ sẽ hiển thị lý do phù hợp hoặc trạng thái giải thích hiện tại.</p>
-                </div>
+            <section aria-live="polite">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <h2 className="text-2xl font-extrabold tracking-tight text-slate-950">Kết quả đối chiếu</h2>
                 <QueryFetchFeedback isFetching={isFetching && Boolean(data)} errorMessage={data && error ? error : null} onRetry={() => setReload((value) => value + 1)} />
               </div>
 
               <RecommendationCvAvailability data={data} explicitCvId={publicQuery.cvId} />
 
-              {isInitialLoading ? <RecommendationSkeleton /> : !data && error ? (
+              {!data && error ? (
                 <div role="alert" className="rounded-2xl bg-white px-6 py-12 text-center shadow-xs ring-1 ring-slate-200">
                   <AlertCircle className="mx-auto text-rose-500" size={34} aria-hidden="true" />
                   <h3 className="mt-4 text-lg font-bold text-slate-950">Không thể tải gợi ý việc làm</h3>
                   <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">{error}</p>
                   <div className="mt-6 flex flex-wrap justify-center gap-3">
-                    <button type="button" onClick={() => restartSession()} className="btn-press inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#49BBBD] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#49BBBD]/90 active:bg-[#49BBBD]/80">
+                    <button type="button" onClick={() => restartSession(undefined, { animate: true })} className="btn-press inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#49BBBD] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#49BBBD]/90 active:bg-[#49BBBD]/80">
                       <RefreshCw size={16} aria-hidden="true" />Thử lại
                     </button>
                     <Link to="/jobs" className="inline-flex min-h-11 items-center rounded-xl bg-slate-100 px-5 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-200">Xem tất cả việc làm</Link>
                   </div>
                 </div>
               ) : data?.items.length === 0 ? (
-                <RecommendationEmptyState data={data} onRetry={() => restartSession()} onChangeCv={changeCv} />
+                <RecommendationEmptyState data={data} onRetry={() => restartSession(undefined, { animate: true })} onChangeCv={changeCv} />
               ) : data ? (
                 <>
                   <div className="grid gap-5 md:grid-cols-2">

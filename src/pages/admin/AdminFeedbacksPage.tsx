@@ -14,9 +14,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { AdminFilterPill, AdminFilterResetButton } from '../../components/admin/AdminFilterControls'
 import AdminHeader from '../../components/admin/AdminHeader'
 import AdminViewportPortal from '../../components/admin/AdminViewportPortal'
+import { useNotifications } from '../../hooks/useNotifications'
 import { useToast } from '../../hooks/useToast'
 import { feedbackService } from '../../services/feedbackService'
-import { saveStoredReadFeedbackId } from '../../utils/notification'
 import {
   FEEDBACK_RATING_OPTIONS,
   FEEDBACK_STATUS_LABELS,
@@ -34,8 +34,24 @@ const TOPIC_BADGE_COLORS: Record<FeedbackTopic, string> = {
   AI_MATCHING: 'bg-blue-50 text-blue-700 border-blue-200',
   JOB_SEARCH: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   JOB_NOTIFICATION: 'bg-amber-50 text-amber-700 border-amber-200',
+  JOB_POSTING: 'bg-slate-900 text-white border-slate-900',
+  CANDIDATE_MANAGEMENT: 'bg-cyan-50 text-cyan-800 border-cyan-200',
+  SUBSCRIPTION_PAYMENT: 'bg-rose-50 text-rose-700 border-rose-200',
   WEBSITE_UI_UX: 'bg-indigo-50 text-indigo-700 border-indigo-200',
   OTHER: 'bg-slate-100 text-slate-700 border-slate-200',
+}
+
+function getSenderRoleBadge(role: string | null | undefined): { label: string; className: string } {
+  if (role === 'RECRUITER') {
+    return { label: 'Nhà tuyển dụng', className: 'bg-[#1C1C1C] text-white' }
+  }
+  if (role === 'CANDIDATE') {
+    return { label: 'Ứng viên', className: 'bg-teal-50 text-teal-700 border border-teal-200' }
+  }
+  if (role === 'ADMIN') {
+    return { label: 'Quản trị viên', className: 'bg-slate-200 text-slate-800' }
+  }
+  return { label: 'Khách vãng lai', className: 'bg-slate-100 text-slate-600' }
 }
 
 const STATUS_BADGE_COLORS: Record<FeedbackStatus, string> = {
@@ -222,9 +238,14 @@ function FeedbackDetailDialog({
                   </div>
                   <div>
                     <span className="text-xs text-slate-500 block">Vai trò:</span>
-                    <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-800">
-                      {feedback.sender.role}
-                    </span>
+                    {(() => {
+                      const roleBadge = getSenderRoleBadge(feedback.sender.role)
+                      return (
+                        <span className={`mt-0.5 inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ${roleBadge.className}`}>
+                          {roleBadge.label}
+                        </span>
+                      )
+                    })()}
                   </div>
                 </div>
               ) : (
@@ -306,6 +327,7 @@ function FeedbackDetailDialog({
 
 export default function AdminFeedbacksPage() {
   const [params, setParams] = useSearchParams()
+  const { refreshCount } = useNotifications()
 
   const rawPage = Number(params.get('page') ?? '1')
   const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1
@@ -385,6 +407,18 @@ export default function AdminFeedbacksPage() {
     })
   }
 
+  const openFeedbackDetail = (feedback: FeedbackItem) => {
+    dismissedIdRef.current = null
+    setSelectedFeedback(feedback)
+    void feedbackService
+      .getFeedbackDetailAdmin(feedback.id)
+      .then((fresh) => {
+        setSelectedFeedback((current) => (current?.id === fresh.id ? fresh : current))
+        void refreshCount()
+      })
+      .catch(() => {})
+  }
+
   // Auto-open detail modal if navigated with ?id=... from notifications
   useEffect(() => {
     const targetId = params.get('id')
@@ -395,8 +429,6 @@ export default function AdminFeedbacksPage() {
     if (dismissedIdRef.current === targetId) return
     if (selectedFeedback?.id === targetId) return
 
-    saveStoredReadFeedbackId(targetId)
-
     let cancelled = false
     const found = data?.items.find((item) => item.id === targetId)
     if (found) {
@@ -405,9 +437,6 @@ export default function AdminFeedbacksPage() {
           setSelectedFeedback(found)
         }
       })
-      return () => {
-        cancelled = true
-      }
     }
 
     feedbackService
@@ -416,13 +445,16 @@ export default function AdminFeedbacksPage() {
         if (!cancelled && fb && dismissedIdRef.current !== targetId) {
           setSelectedFeedback(fb)
         }
+        if (!cancelled) {
+          void refreshCount()
+        }
       })
       .catch(() => {})
 
     return () => {
       cancelled = true
     }
-  }, [params, data?.items, selectedFeedback?.id])
+  }, [params, data?.items, selectedFeedback?.id, refreshCount])
 
   const handleCloseDetail = () => {
     const currentTargetId = params.get('id') || selectedFeedback?.id
@@ -622,15 +654,27 @@ export default function AdminFeedbacksPage() {
                         <td className="px-4 py-4">
                           {feedback.sender ? (
                             <div className="min-w-0">
-                              <span className="block truncate font-semibold text-slate-950 text-xs sm:text-sm">
-                                {feedback.sender.full_name}
-                              </span>
-                              <span className="block truncate text-xs text-slate-500">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="truncate font-semibold text-slate-950 text-xs sm:text-sm">
+                                  {feedback.sender.full_name}
+                                </span>
+                                {(() => {
+                                  const roleBadge = getSenderRoleBadge(feedback.sender.role)
+                                  return (
+                                    <span className={`inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${roleBadge.className}`}>
+                                      {roleBadge.label}
+                                    </span>
+                                  )
+                                })()}
+                              </div>
+                              <span className="mt-0.5 block truncate text-xs text-slate-500">
                                 {feedback.sender.email}
                               </span>
                             </div>
                           ) : (
-                            <span className="text-xs text-slate-400 italic">Khách vãng lai</span>
+                            <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 italic">
+                              Khách vãng lai
+                            </span>
                           )}
                         </td>
                         <td className="px-4 py-4">
@@ -648,11 +692,7 @@ export default function AdminFeedbacksPage() {
                         <td className="px-5 py-4 text-right">
                           <button
                             type="button"
-                            onClick={() => {
-                              dismissedIdRef.current = null
-                              saveStoredReadFeedbackId(feedback.id)
-                              setSelectedFeedback(feedback)
-                            }}
+                            onClick={() => openFeedbackDetail(feedback)}
                             className="btn-press inline-flex items-center gap-1 rounded-xl border border-black/[0.08] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1C1C1C] shadow-2xs transition-colors hover:bg-slate-50 cursor-pointer"
                           >
                             Xem chi tiết <Eye size={13} aria-hidden="true" />
@@ -690,17 +730,26 @@ export default function AdminFeedbacksPage() {
                     <p className="line-clamp-3 text-sm text-slate-800 leading-relaxed font-medium">
                       {feedback.content}
                     </p>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                      <span className="font-semibold text-slate-900">
+                        {feedback.sender ? feedback.sender.full_name : 'Khách vãng lai'}
+                      </span>
+                      {(() => {
+                        const roleBadge = getSenderRoleBadge(feedback.sender?.role)
+                        return (
+                          <span className={`inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${roleBadge.className}`}>
+                            {roleBadge.label}
+                          </span>
+                        )
+                      })()}
+                    </div>
                     <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-500">
                       <span>
                         {getRatingEmoji(feedback.rating)} {feedback.rating}/5 sao
                       </span>
                       <button
                         type="button"
-                        onClick={() => {
-                          dismissedIdRef.current = null
-                          saveStoredReadFeedbackId(feedback.id)
-                          setSelectedFeedback(feedback)
-                        }}
+                        onClick={() => openFeedbackDetail(feedback)}
                         className="inline-flex items-center gap-1 font-semibold text-[#1C1C1C] hover:underline cursor-pointer"
                       >
                         Xem chi tiết <ArrowRight size={14} />

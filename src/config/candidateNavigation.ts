@@ -7,7 +7,6 @@ import {
   Code2,
   FilePlus2,
   FileText,
-  ListOrdered,
   Megaphone,
   Settings,
   Sparkles,
@@ -49,6 +48,12 @@ export const candidateNavigationGroups: CandidateNavigationGroup[] = [
         description: 'Xem lại các cơ hội đang quan tâm',
         icon: Bookmark,
       },
+      {
+        to: '/candidate/job-recommendations',
+        label: 'Gợi ý việc làm theo CV',
+        description: 'Khám phá việc làm liên quan dựa trên CV đang dùng',
+        icon: Sparkles,
+      },
     ],
   },
   {
@@ -83,6 +88,12 @@ export const candidateNavigationGroups: CandidateNavigationGroup[] = [
         label: 'Tải CV lên',
         description: 'Thêm CV PDF hoặc DOCX có sẵn',
         icon: Upload,
+      },
+      {
+        to: '/candidate/cvs/ai-recommend',
+        label: 'Gợi ý mẫu CV bằng AI',
+        description: 'Trả lời nhanh để AI đề xuất bố cục mẫu phù hợp',
+        icon: Sparkles,
       },
     ],
   },
@@ -120,18 +131,12 @@ export const candidateCVPositionItems: CandidateNavigationItem[] = [
 export const candidateCVActionItems: CandidateNavigationItem[] = [
   candidateNavigationGroups[1].items[3],
   candidateNavigationGroups[1].items[4],
+  candidateNavigationGroups[1].items[5],
 ]
 
 export const candidateToolsGroup: CandidateNavigationGroup = {
   label: 'Công cụ',
-  items: [
-    {
-      to: '/candidate/job-recommendations',
-      label: 'Gợi ý việc làm theo CV',
-      description: 'Khám phá việc làm liên quan dựa trên CV đang dùng',
-      icon: ListOrdered,
-    },
-  ],
+  items: [],
 }
 
 export const candidateAccountItems: CandidateNavigationItem[] = [

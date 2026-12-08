@@ -32,10 +32,11 @@ test('2. Header popover hiển thị đúng logo, tiêu đề và mô tả', () 
   assert.doesNotMatch(popoverSource, /phản hồi trong 24\s*giờ/i)
 })
 
-test('3. Nút "Hướng dẫn tìm việc an toàn" điều hướng tới trang Help Center với category=safety', () => {
+test('3. Nút "Hướng dẫn tìm việc an toàn" mở tab mới tới trang Help Center Ứng viên (/help?category=safety)', () => {
   assert.match(popoverSource, /Hướng dẫn tìm việc an toàn/)
-  assert.match(popoverSource, /handleNavigateToHelp\('safety'\)/)
-  assert.match(popoverSource, /navigate\(`\/help\?category=\$\{categorySlug\}`\)/)
+  assert.match(popoverSource, /to="\/help\?category=safety"/)
+  assert.match(popoverSource, /target="_blank"/)
+  assert.match(popoverSource, /rel="noopener noreferrer"/)
 })
 
 test('4. Modal hướng dẫn an toàn độc lập có đủ 3 nhóm nội dung quan trọng và portaled an toàn', () => {
@@ -130,8 +131,11 @@ test('10. Popover dạng Quick Launcher siêu gọn nhẹ, hiển thị tốt tr
   assert.match(popoverSource, /divide-y divide-slate-100/)
 })
 
-test('11. Nút "Các câu hỏi thường gặp" điều hướng tới chuyên mục cv của Help Center', () => {
+test('11. Ứng viên và Nhà tuyển dụng mở tab mới tới 2 trang Help Center riêng biệt (/help và /help/recruiter)', () => {
+  const recruiterDockSource = readFileSync(new URL('../src/components/recruiter/layout/RecruiterQuickDock.tsx', import.meta.url), 'utf8')
   assert.match(popoverSource, /Các câu hỏi thường gặp/)
-  assert.match(popoverSource, /handleNavigateToHelp\('cv'\)/)
+  assert.match(popoverSource, /to="\/help\?category=cv"/)
+  assert.match(popoverSource, /to="\/help\/recruiter\?category=recruiter-jobs"/)
+  assert.match(recruiterDockSource, /to="\/help\/recruiter\?category=recruiter-jobs"/)
   assert.doesNotMatch(popoverSource, /<QrCode/)
 })

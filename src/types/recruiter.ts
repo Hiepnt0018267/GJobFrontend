@@ -1,8 +1,10 @@
 export type RecruiterProfile = {
   id: string
+  company_id: string
   email: string
   full_name: string
   phone: string | null
+  avatar_url?: string | null
   company_name: string | null
   company_website: string | null
   company_description: string | null

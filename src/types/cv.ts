@@ -35,6 +35,7 @@ export interface CVTemplateRecommendationRequest {
   cv_id?: string
   preference: { target_position?: string; industry?: string; preferred_style?: CVTemplateStyle; recommendation_priority: CVRecommendationPriority }
   cv_context: { experience_level?: CVTemplateExperienceLevel; locale: CVPresentationLocale; current_template_id?: string; experience_count: number; project_count: number; skill_count: number; content_density: CVContentDensity }
+  limit?: number
 }
 export interface CVTemplateRecommendationItem { template_id: string; name: string; thumbnail_url: string | null; styles: CVTemplateStyle[]; ats_status: CVATSStatus; qualification_version: string; rank: number; reason: string; strengths: string[]; is_current: boolean }
 export interface CVTemplateRecommendationResponse { recommendations: CVTemplateRecommendationItem[]; fallback_used: boolean; qualification_version: string }

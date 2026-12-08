@@ -34,4 +34,33 @@ export const userService = {
     const { data } = await api.patch<User>('/api/v1/users/me', safe)
     return data
   },
+
+  /**
+   * Upload or replace current user's personal avatar.
+   * Sends multipart/form-data with file.
+   */
+  uploadAvatar: async (file: File): Promise<User> => {
+    const formData = new FormData()
+    formData.append('file', file)
+    const { data } = await api.post<User>('/api/v1/users/me/avatar', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    return data
+  },
+
+  /**
+   * Delete current user's personal avatar (reverts to initials).
+   */
+  deleteAvatar: async (): Promise<User> => {
+    const { data } = await api.delete<User>('/api/v1/users/me/avatar')
+    return data
+  },
+
+  /**
+   * Fetch authenticated user's avatar image as a blob and return an Object URL.
+   */
+  fetchAvatarBlobUrl: async (avatarUrl: string): Promise<string> => {
+    const { data } = await api.get<Blob>(avatarUrl, { responseType: 'blob' })
+    return URL.createObjectURL(data)
+  },
 }

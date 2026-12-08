@@ -36,8 +36,15 @@ export interface RegisterRequest {
 // ─── API Response Shapes ──────────────────────────────────────────────────────
 export interface LoginResponse {
   access_token: string
+  refresh_token?: string | null
   token_type: 'bearer'
   user: User
+}
+
+export interface RefreshTokenResponse {
+  access_token: string
+  refresh_token: string
+  token_type: 'bearer'
 }
 
 export interface RegisterResponse {

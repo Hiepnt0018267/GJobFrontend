@@ -21,7 +21,7 @@ export default function RecruiterSidebar({ collapsed = false, hoverExpanded = fa
 
   return (
     <aside
-      className={mobile ? 'flex h-full w-72 flex-col bg-white' : 'sticky top-0 hidden h-screen min-w-0 flex-col border-r border-slate-200/80 bg-white lg:flex'}
+      className={mobile ? 'flex h-full w-72 flex-col bg-white' : `sticky top-0 hidden h-screen min-w-0 flex-col border-r border-slate-200/80 bg-white lg:flex ${accountOpen ? 'z-40' : ''}`}
       aria-label="Điều hướng nhà tuyển dụng"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
@@ -79,6 +79,7 @@ export default function RecruiterSidebar({ collapsed = false, hoverExpanded = fa
           <RecruiterAccountMenu
             name={user.full_name}
             email={user.email}
+            avatarUrl={user.avatar_url}
             open={accountOpen}
             compact={!expanded}
             idSuffix={mobile ? 'mobile' : 'desktop'}

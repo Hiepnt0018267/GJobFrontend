@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import type { User, UpdateProfileRequest } from '../../types/auth'
+import AvatarUploader from '../common/AvatarUploader'
 import axios from 'axios'
 
 // ─── Error mapping ─────────────────────────────────────────────────────────────
@@ -35,23 +36,6 @@ function isValidPhone(value: string): boolean {
 
 // ─── Bio max length ────────────────────────────────────────────────────────────
 const BIO_MAX = 500
-
-// ─── Avatar initials ───────────────────────────────────────────────────────────
-function Initials({ name }: { name: string }) {
-  const parts = name.trim().split(/\s+/)
-  const text = parts.length >= 2
-    ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-    : name.charAt(0).toUpperCase()
-  return (
-    <div
-      className="w-20 h-20 rounded-full flex items-center justify-center text-white text-2xl font-bold shrink-0 select-none"
-      style={{ background: '#49BBBD' }}
-      aria-hidden="true"
-    >
-      {text}
-    </div>
-  )
-}
 
 // ─── Field wrapper ─────────────────────────────────────────────────────────────
 function Field({
@@ -110,6 +94,7 @@ export default function ProfileForm({ initialData, onCancel, onSuccess }: Profil
   const [phone,    setPhone]    = useState(initialData.phone    ?? '')
   const [address,  setAddress]  = useState(initialData.address  ?? '')
   const [bio,      setBio]      = useState(initialData.bio      ?? '')
+  const [avatarUrl, setAvatarUrl] = useState(initialData.avatar_url)
 
   const [saving,   setSaving]   = useState(false)
   const [success,  setSuccess]  = useState(false)
@@ -124,6 +109,7 @@ export default function ProfileForm({ initialData, onCancel, onSuccess }: Profil
       setPhone(d.phone    ?? '')
       setAddress(d.address  ?? '')
       setBio(d.bio      ?? '')
+      setAvatarUrl(d.avatar_url)
     })
   }, [initialData])
 
@@ -177,7 +163,14 @@ export default function ProfileForm({ initialData, onCancel, onSuccess }: Profil
     <form id="profile-form" onSubmit={handleSubmit} noValidate>
       {/* ── Avatar + basic info ── */}
       <div className="flex items-center gap-5 mb-8">
-        <Initials name={fullName || initialData.full_name} />
+        <AvatarUploader
+          avatarUrl={avatarUrl}
+          fullName={fullName || initialData.full_name}
+          size="lg"
+          accentColor="#49BBBD"
+          onUploaded={(newUrl) => setAvatarUrl(newUrl)}
+          onDeleted={() => setAvatarUrl(null)}
+        />
         <div>
           <p className="text-base font-semibold text-slate-900">{fullName || initialData.full_name}</p>
           <p className="text-sm text-slate-500 mt-0.5">{initialData.email}</p>

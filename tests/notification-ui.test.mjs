@@ -86,13 +86,16 @@ test('badge formatting hides zero, preserves 1 and 99, and caps 100 visually', (
   assert.equal(notification.notificationBellLabel(5), 'Mở thông báo, 5 thông báo chưa đọc')
 })
 
-test('notification sound only announces a new unread increase after the initial baseline', () => {
+test('notification sound only announces a new unread increase after the initial baseline', async () => {
   assert.equal(notificationSound.shouldPlayNotificationSound(null, 1), false)
   assert.equal(notificationSound.shouldPlayNotificationSound(0, 0), false)
   assert.equal(notificationSound.shouldPlayNotificationSound(2, 1), false)
   assert.equal(notificationSound.shouldPlayNotificationSound(2, 2), false)
   assert.equal(notificationSound.shouldPlayNotificationSound(0, 1), true)
   assert.equal(notificationSound.shouldPlayNotificationSound(2, 5), true)
+  // In Node/SSR without window AudioContext, enableNotificationSound returns false and playNotificationSound is a safe no-op
+  assert.equal(await notificationSound.enableNotificationSound(), false)
+  assert.doesNotThrow(() => notificationSound.playNotificationSound())
 })
 
 test('SYSTEM, all five domain types, and unknown future type map safely', () => {
@@ -267,4 +270,40 @@ test('SSR popover renders SYSTEM item and notification page exposes loading/filt
   const pageHtml = renderWithContexts(createElement(Page))
   assert.ok(pageHtml.includes('Trung tâm cập nhật')); assert.ok(pageHtml.includes('Chưa đọc')); assert.ok(pageHtml.includes('Đã đọc'))
   assert.ok(pageHtml.includes('Đánh dấu tất cả đã đọc')); assert.ok(pageHtml.includes('Đang tải danh sách thông báo'))
+  assert.ok(pageHtml.includes('Lọc thời gian')); assert.ok(pageHtml.includes('Công ty theo dõi')); assert.ok(pageHtml.includes('Ứng tuyển'))
+})
+
+test('notification role categories, time presets, custom range, and URL search sync work cleanly', () => {
+  const candidateCats = notification.getNotificationCategoriesForRole('CANDIDATE').map((entry) => entry.key)
+  assert.deepEqual(candidateCats, ['all', 'application', 'company_job', 'system'])
+  const recruiterCats = notification.getNotificationCategoriesForRole('RECRUITER').map((entry) => entry.key)
+  assert.deepEqual(recruiterCats, ['all', 'application', 'job_review', 'system'])
+  const adminCats = notification.getNotificationCategoriesForRole('ADMIN').map((entry) => entry.key)
+  assert.deepEqual(adminCats, ['all', 'job_review', 'registration', 'feedback', 'system'])
+
+  const params = new URLSearchParams('filter=read&category=company_job&time=30d&page=3')
+  assert.deepEqual(notification.notificationFiltersFromSearch(params, 'CANDIDATE'), {
+    category: 'company_job',
+    timePreset: '30d',
+    dateFrom: '',
+    dateTo: '',
+  })
+
+  const customSearch = notification.updateNotificationFilterSearch(params, {
+    timePreset: 'custom',
+    dateFrom: '2026-11-01',
+    dateTo: '2026-12-08',
+  })
+  assert.equal(customSearch.get('time'), 'custom')
+  assert.equal(customSearch.get('from'), '2026-11-01')
+  assert.equal(customSearch.get('to'), '2026-12-08')
+  assert.equal(customSearch.has('page'), false)
+  assert.equal(
+    notification.formatNotificationTimeFilterLabel({ timePreset: 'custom', dateFrom: '2026-11-01', dateTo: '2026-12-08' }),
+    '01/11/2026 – 08/12/2026',
+  )
+
+  const range7d = notification.resolveNotificationTimeRange({ timePreset: '7d', dateFrom: '', dateTo: '' }, new Date('2026-12-08T10:00:00Z'))
+  assert.ok(range7d.createdFrom && range7d.createdTo)
+  assert.ok(new Date(range7d.createdFrom) < new Date(range7d.createdTo))
 })

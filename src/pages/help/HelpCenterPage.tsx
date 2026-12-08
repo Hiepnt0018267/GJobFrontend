@@ -6,30 +6,44 @@ import {
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import GJobLogo from '../../components/brand/GJobLogo'
 import {
-  HELP_CATEGORIES,
+  getDefaultCategorySlug,
+  getHelpCategoriesByAudience,
   searchHelpArticles,
   type HelpArticle,
+  type HelpAudience,
 } from '../../data/helpCenterData'
 
-export default function HelpCenterPage() {
+export type HelpCenterPageProps = {
+  audience?: HelpAudience
+}
+
+export default function HelpCenterPage({ audience = 'candidate' }: HelpCenterPageProps) {
   const [searchParams, setSearchParams] = useSearchParams()
   const categoryParam = searchParams.get('category')
-  const selectedCategorySlug =
-    categoryParam && HELP_CATEGORIES.some((c) => c.slug === categoryParam)
-      ? categoryParam
-      : 'safety'
-
   const searchQuery = searchParams.get('q') || ''
+
+  const isRecruiter = audience === 'recruiter'
+  const activeCategories = useMemo(() => {
+    return getHelpCategoriesByAudience(audience)
+  }, [audience])
+
+  const defaultSlug = getDefaultCategorySlug(audience)
+  const selectedCategorySlug =
+    categoryParam && activeCategories.some((c) => c.slug === categoryParam)
+      ? categoryParam
+      : defaultSlug
+
   const [expandedArticleId, setExpandedArticleId] = useState<string | null>(null)
 
   const selectedCategory = useMemo(() => {
-    return HELP_CATEGORIES.find((c) => c.slug === selectedCategorySlug) || HELP_CATEGORIES[0]
-  }, [selectedCategorySlug])
+    return activeCategories.find((c) => c.slug === selectedCategorySlug) || activeCategories[0]
+  }, [activeCategories, selectedCategorySlug])
 
   const searchResults = useMemo(() => {
-    return searchHelpArticles(searchQuery)
-  }, [searchQuery])
+    return searchHelpArticles(searchQuery, audience)
+  }, [searchQuery, audience])
 
   const handleSelectCategory = (slug: string) => {
     setExpandedArticleId(null)
@@ -77,12 +91,25 @@ export default function HelpCenterPage() {
   const isSearching = searchQuery.trim().length > 0
 
   return (
-    <div className="min-h-screen bg-[#f4f5f5] pb-16 pt-6 sm:pb-20 sm:pt-8">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen flex-col bg-[#f4f5f5]">
+      {/* Standalone Minimalist Logo Header */}
+      <header className="border-b border-gray-200/80 bg-white">
+        <div className="mx-auto flex h-16 max-w-6xl items-center px-4 sm:px-6 lg:px-8">
+          <Link
+            to={isRecruiter ? '/recruiter' : '/'}
+            aria-label={isRecruiter ? 'Recruiter Center GJob' : 'Trang chủ GJob'}
+            className="inline-flex items-center gap-2.5"
+          >
+            <GJobLogo palette={isRecruiter ? 'monochrome' : 'brand'} className="h-9 w-auto" />
+          </Link>
+        </div>
+      </header>
+
+      <div className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pb-20 sm:pt-8 lg:px-8">
         {/* Mobile Horizontal Category Tabs */}
         <div className="lg:hidden mb-5">
           <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
-            {HELP_CATEGORIES.map((cat) => {
+            {activeCategories.map((cat) => {
               const isActive = !isSearching && selectedCategorySlug === cat.slug
               return (
                 <button
@@ -91,7 +118,9 @@ export default function HelpCenterPage() {
                   onClick={() => handleSelectCategory(cat.slug)}
                   className={`shrink-0 rounded-md px-3.5 py-2 text-xs font-medium transition-all ${
                     isActive
-                      ? 'bg-[#15999B] text-white shadow-xs'
+                      ? isRecruiter
+                        ? 'bg-[#1C1C1C] text-white shadow-xs'
+                        : 'bg-[#15999B] text-white shadow-xs'
                       : 'bg-white text-gray-700 border border-gray-200/80 hover:bg-gray-50'
                   }`}
                 >
@@ -102,16 +131,22 @@ export default function HelpCenterPage() {
           </div>
         </div>
 
-        {/* Main 2-Column Grid */}
+        {/* Main 2-Column Minimalist Grid (100% pure TopCV layout) */}
         <div className="grid grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left Column: Categories Sidebar (Desktop) */}
           <aside className="hidden lg:block lg:col-span-4 xl:col-span-3">
-            <div className="rounded-lg bg-white shadow-2xs border border-gray-100/90 overflow-hidden">
+            <div className="rounded-xl bg-white shadow-2xs border border-gray-100/90 overflow-hidden">
               <div className="px-6 pt-5 pb-3">
-                <h2 className="text-base sm:text-lg font-bold text-[#15999B]">Chuyên mục</h2>
+                <h2
+                  className={`text-base sm:text-lg font-bold ${
+                    isRecruiter ? 'text-[#1C1C1C]' : 'text-[#15999B]'
+                  }`}
+                >
+                  Chuyên mục
+                </h2>
               </div>
-              <nav aria-label="Chuyên mục hỗ trợ" className="flex flex-col pb-2">
-                {HELP_CATEGORIES.map((cat) => {
+              <nav aria-label="Chuyên mục hỗ trợ" className="flex flex-col pb-3">
+                {activeCategories.map((cat) => {
                   const isActive = !isSearching && selectedCategorySlug === cat.slug
                   return (
                     <button
@@ -120,8 +155,12 @@ export default function HelpCenterPage() {
                       onClick={() => handleSelectCategory(cat.slug)}
                       className={`w-full text-left px-6 py-3.5 text-sm sm:text-[15px] transition-colors cursor-pointer ${
                         isActive
-                          ? 'bg-teal-50/90 text-[#15999B] font-semibold border-l-4 border-[#15999B]'
-                          : 'text-gray-700 hover:text-[#15999B] hover:bg-gray-50/70 font-normal border-l-4 border-transparent'
+                          ? isRecruiter
+                            ? 'bg-slate-100 text-[#1C1C1C] font-semibold border-l-4 border-[#1C1C1C]'
+                            : 'bg-teal-50/90 text-[#15999B] font-semibold border-l-4 border-[#15999B]'
+                          : isRecruiter
+                            ? 'text-gray-700 hover:text-[#1C1C1C] hover:bg-gray-50/70 font-normal border-l-4 border-transparent'
+                            : 'text-gray-700 hover:text-[#15999B] hover:bg-gray-50/70 font-normal border-l-4 border-transparent'
                       }`}
                     >
                       {cat.title}
@@ -146,7 +185,11 @@ export default function HelpCenterPage() {
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Tìm kiếm câu hỏi..."
-                className="w-full rounded-md border border-gray-200/90 bg-white py-3 pl-11 pr-10 text-sm text-gray-800 placeholder-gray-400 shadow-2xs focus:border-[#15999B] focus:outline-none focus:ring-1 focus:ring-[#15999B] transition-all"
+                className={`w-full rounded-xl border border-gray-200/90 bg-white py-3.5 pl-11 pr-10 text-sm text-gray-800 placeholder-gray-400 shadow-2xs focus:outline-none focus:ring-1 transition-all ${
+                  isRecruiter
+                    ? 'focus:border-[#1C1C1C] focus:ring-[#1C1C1C]'
+                    : 'focus:border-[#15999B] focus:ring-[#15999B]'
+                }`}
               />
               {searchQuery && (
                 <button
@@ -162,7 +205,7 @@ export default function HelpCenterPage() {
 
             {/* Title */}
             <div className="pt-1 pb-1">
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-800 tracking-tight font-[Plus_Jakarta_Sans,sans-serif]">
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight font-[Plus_Jakarta_Sans,sans-serif]">
                 {isSearching ? `Kết quả tìm kiếm cho: "${searchQuery}"` : selectedCategory.title}
               </h1>
             </div>
@@ -171,15 +214,19 @@ export default function HelpCenterPage() {
             {isSearching ? (
               <div className="space-y-3">
                 {searchResults.length === 0 ? (
-                  <div className="rounded-lg bg-white border border-dashed border-gray-200 p-8 text-center space-y-3">
+                  <div className="rounded-xl bg-white border border-dashed border-gray-200 p-8 text-center space-y-3">
                     <p className="text-sm font-semibold text-gray-800">Không tìm thấy câu hỏi phù hợp</p>
                     <p className="text-xs text-gray-500 max-w-md mx-auto">
-                      Vui lòng thử lại với từ khóa khác như &quot;tìm việc&quot;, &quot;tạo cv&quot;, &quot;an toàn&quot;, hoặc chọn chuyên mục bên trái.
+                      {isRecruiter
+                        ? 'Vui lòng thử lại với từ khóa khác như "đăng tin", "kiểm duyệt", "hồ sơ công ty", "gói dịch vụ", hoặc chọn chuyên mục bên trái.'
+                        : 'Vui lòng thử lại với từ khóa khác như "tìm việc", "tạo cv", "an toàn", hoặc chọn chuyên mục bên trái.'}
                     </p>
                     <button
                       type="button"
                       onClick={handleClearSearch}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[#15999B] px-4 py-2 text-xs font-semibold text-white shadow-2xs hover:bg-[#117D7F] transition-colors"
+                      className={`inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-colors ${
+                        isRecruiter ? 'bg-[#1C1C1C] hover:bg-black' : 'bg-[#15999B] hover:bg-[#117D7F]'
+                      }`}
                     >
                       Xem tất cả chuyên mục
                     </button>
@@ -189,6 +236,7 @@ export default function HelpCenterPage() {
                     <ArticleAccordionItem
                       key={article.id}
                       article={article}
+                      isRecruiter={isRecruiter}
                       categoryName={category.title}
                       isExpanded={expandedArticleId === article.id}
                       onToggle={() => toggleArticle(article.id)}
@@ -202,6 +250,7 @@ export default function HelpCenterPage() {
                   <ArticleAccordionItem
                     key={article.id}
                     article={article}
+                    isRecruiter={isRecruiter}
                     isExpanded={expandedArticleId === article.id}
                     onToggle={() => toggleArticle(article.id)}
                   />
@@ -211,17 +260,24 @@ export default function HelpCenterPage() {
           </main>
         </div>
       </div>
+
+      {/* Minimalist Copyright Footer */}
+      <footer className="bg-[#1e293b] py-4 text-center text-xs text-slate-300">
+        &copy; {new Date().getFullYear()} GJob Platform. Bản quyền được bảo lưu.
+      </footer>
     </div>
   )
 }
 
 function ArticleAccordionItem({
   article,
+  isRecruiter,
   categoryName,
   isExpanded,
   onToggle,
 }: {
   article: HelpArticle
+  isRecruiter: boolean
   categoryName?: string
   isExpanded: boolean
   onToggle: () => void
@@ -230,29 +286,37 @@ function ArticleAccordionItem({
   const triggerId = `help-trigger-${article.id}`
 
   return (
-    <div className="rounded-lg border border-gray-100/90 bg-white shadow-2xs hover:border-gray-200 transition-colors overflow-hidden">
+    <div className="rounded-xl border border-gray-100/90 bg-white shadow-2xs hover:border-gray-200 transition-colors overflow-hidden">
       <button
         type="button"
         id={triggerId}
         aria-expanded={isExpanded}
         aria-controls={contentId}
         onClick={onToggle}
-        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-gray-50/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#49BBBD]"
+        className={`flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-gray-50/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset ${
+          isRecruiter ? 'focus-visible:ring-[#1C1C1C]' : 'focus-visible:ring-[#49BBBD]'
+        }`}
       >
         <div className="flex-1">
           {categoryName && (
-            <span className="inline-block text-[11px] font-semibold text-[#15999B] bg-teal-50 px-2 py-0.5 rounded mb-1">
+            <span
+              className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded mb-1 ${
+                isRecruiter
+                  ? 'text-[#1C1C1C] bg-slate-100'
+                  : 'text-[#15999B] bg-teal-50'
+              }`}
+            >
               {categoryName}
             </span>
           )}
-          <span className="text-[15px] text-gray-800 font-medium leading-relaxed block">
+          <span className="text-[15px] text-slate-800 font-semibold leading-relaxed block">
             {article.title}
           </span>
         </div>
         <ChevronRight
           size={16}
           className={`shrink-0 text-gray-400 transition-transform duration-200 ${
-            isExpanded ? 'rotate-90 text-[#15999B]' : ''
+            isExpanded ? (isRecruiter ? 'rotate-90 text-[#1C1C1C]' : 'rotate-90 text-[#15999B]') : ''
           }`}
           aria-hidden="true"
         />
@@ -285,7 +349,9 @@ function ArticleAccordionItem({
             <div className="pt-1">
               <Link
                 to={article.actionLink.url}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#15999B] hover:text-[#117D7F] hover:underline"
+                className={`inline-flex items-center gap-1 text-xs font-semibold hover:underline ${
+                  isRecruiter ? 'text-[#1C1C1C] hover:text-black' : 'text-[#15999B] hover:text-[#117D7F]'
+                }`}
               >
                 <span>{article.actionLink.text}</span>
                 <ArrowRight size={13} aria-hidden="true" />

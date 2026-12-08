@@ -205,6 +205,180 @@ export function notificationStateReducer(
 
 export type NotificationCenterFilter = 'unread' | 'read'
 
+export type NotificationCategoryFilterKey =
+  | 'all'
+  | 'application'
+  | 'company_job'
+  | 'job_review'
+  | 'registration'
+  | 'feedback'
+  | 'system'
+
+export type NotificationCategoryOption = {
+  key: NotificationCategoryFilterKey
+  label: string
+  types?: string[]
+}
+
+export type NotificationTimePreset = '7d' | '30d' | '60d' | 'custom'
+
+export type NotificationExtraFilters = {
+  category: NotificationCategoryFilterKey
+  timePreset: NotificationTimePreset | null
+  dateFrom: string
+  dateTo: string
+}
+
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+
+const ROLE_CATEGORIES: Record<UserRole, NotificationCategoryOption[]> = {
+  CANDIDATE: [
+    { key: 'all', label: 'Tất cả' },
+    { key: 'application', label: 'Ứng tuyển', types: ['APPLICATION_STATUS_CHANGED'] },
+    { key: 'company_job', label: 'Công ty theo dõi', types: ['COMPANY_NEW_JOB'] },
+    { key: 'system', label: 'Hệ thống', types: ['SYSTEM'] },
+  ],
+  RECRUITER: [
+    { key: 'all', label: 'Tất cả' },
+    { key: 'application', label: 'Ứng viên', types: ['APPLICATION_SUBMITTED', 'APPLICATION_WITHDRAWN'] },
+    { key: 'job_review', label: 'Tin tuyển dụng', types: ['JOB_APPROVED', 'JOB_REJECTED'] },
+    { key: 'system', label: 'Hệ thống', types: ['SYSTEM'] },
+  ],
+  ADMIN: [
+    { key: 'all', label: 'Tất cả' },
+    { key: 'job_review', label: 'Duyệt tin', types: ['JOB_PENDING_REVIEW'] },
+    { key: 'registration', label: 'Tài khoản mới', types: ['CANDIDATE_REGISTERED', 'RECRUITER_REGISTERED'] },
+    { key: 'feedback', label: 'Phản hồi', types: ['FEEDBACK_RECEIVED'] },
+    { key: 'system', label: 'Hệ thống', types: ['SYSTEM'] },
+  ],
+}
+
+export function getNotificationCategoriesForRole(role: UserRole | undefined): NotificationCategoryOption[] {
+  return ROLE_CATEGORIES[role ?? 'CANDIDATE']
+}
+
+function isValidIsoDate(value: string | null): value is string {
+  if (!value || !ISO_DATE_PATTERN.test(value)) return false
+  const [y, m, d] = value.split('-').map(Number)
+  const parsed = new Date(y, m - 1, d)
+  return parsed.getFullYear() === y && parsed.getMonth() === m - 1 && parsed.getDate() === d
+}
+
+export function notificationFiltersFromSearch(
+  params: URLSearchParams,
+  role?: UserRole,
+): NotificationExtraFilters {
+  const allowedCategories = new Set(getNotificationCategoriesForRole(role).map((item) => item.key))
+  const rawCategory = params.get('category') as NotificationCategoryFilterKey | null
+  const category: NotificationCategoryFilterKey =
+    rawCategory && allowedCategories.has(rawCategory) ? rawCategory : 'all'
+
+  const rawTime = params.get('time')
+  const rawFrom = params.get('from')
+  const rawTo = params.get('to')
+  const dateFrom = isValidIsoDate(rawFrom) ? rawFrom : ''
+  const dateTo = isValidIsoDate(rawTo) ? rawTo : ''
+
+  let timePreset: NotificationTimePreset | null = null
+  if (rawTime === '7d' || rawTime === '30d' || rawTime === '60d') {
+    timePreset = rawTime
+  } else if (rawTime === 'custom' && (dateFrom || dateTo)) {
+    timePreset = 'custom'
+  }
+
+  return {
+    category,
+    timePreset,
+    dateFrom: timePreset === 'custom' ? dateFrom : '',
+    dateTo: timePreset === 'custom' ? dateTo : '',
+  }
+}
+
+export function updateNotificationFilterSearch(
+  current: URLSearchParams,
+  update: Partial<NotificationExtraFilters>,
+): URLSearchParams {
+  const next = new URLSearchParams(current)
+  if (update.category !== undefined) {
+    if (update.category === 'all') next.delete('category')
+    else next.set('category', update.category)
+  }
+  if (update.timePreset !== undefined || update.dateFrom !== undefined || update.dateTo !== undefined) {
+    const preset = update.timePreset
+    if (preset === null) {
+      next.delete('time')
+      next.delete('from')
+      next.delete('to')
+    } else if (preset === '7d' || preset === '30d' || preset === '60d') {
+      next.set('time', preset)
+      next.delete('from')
+      next.delete('to')
+    } else if (preset === 'custom') {
+      const from = update.dateFrom ?? ''
+      const to = update.dateTo ?? ''
+      if (!from && !to) {
+        next.delete('time')
+        next.delete('from')
+        next.delete('to')
+      } else {
+        next.set('time', 'custom')
+        if (from) next.set('from', from)
+        else next.delete('from')
+        if (to) next.set('to', to)
+        else next.delete('to')
+      }
+    }
+  }
+  next.delete('page')
+  return next
+}
+
+export function resolveNotificationTimeRange(
+  filters: Pick<NotificationExtraFilters, 'timePreset' | 'dateFrom' | 'dateTo'>,
+  now: Date = new Date(),
+): { createdFrom?: string; createdTo?: string } {
+  if (!filters.timePreset) return {}
+
+  if (filters.timePreset === '7d' || filters.timePreset === '30d' || filters.timePreset === '60d') {
+    const days = filters.timePreset === '7d' ? 7 : filters.timePreset === '30d' ? 30 : 60
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days, 0, 0, 0, 0)
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
+    return { createdFrom: start.toISOString(), createdTo: end.toISOString() }
+  }
+
+  const result: { createdFrom?: string; createdTo?: string } = {}
+  if (isValidIsoDate(filters.dateFrom)) {
+    const [y, m, d] = filters.dateFrom.split('-').map(Number)
+    result.createdFrom = new Date(y, m - 1, d, 0, 0, 0, 0).toISOString()
+  }
+  if (isValidIsoDate(filters.dateTo)) {
+    const [y, m, d] = filters.dateTo.split('-').map(Number)
+    result.createdTo = new Date(y, m - 1, d, 23, 59, 59, 999).toISOString()
+  }
+  return result
+}
+
+function formatShortViDate(isoDate: string): string {
+  const [y, m, d] = isoDate.split('-')
+  return `${d}/${m}/${y}`
+}
+
+export function formatNotificationTimeFilterLabel(
+  filters: Pick<NotificationExtraFilters, 'timePreset' | 'dateFrom' | 'dateTo'>,
+): string {
+  if (filters.timePreset === '7d') return '7 ngày trước'
+  if (filters.timePreset === '30d') return '30 ngày trước'
+  if (filters.timePreset === '60d') return '60 ngày trước'
+  if (filters.timePreset === 'custom') {
+    if (filters.dateFrom && filters.dateTo) {
+      return `${formatShortViDate(filters.dateFrom)} – ${formatShortViDate(filters.dateTo)}`
+    }
+    if (filters.dateFrom) return `Từ ${formatShortViDate(filters.dateFrom)}`
+    if (filters.dateTo) return `Đến ${formatShortViDate(filters.dateTo)}`
+  }
+  return 'Lọc thời gian'
+}
+
 export function notificationPageFromSearch(params: URLSearchParams): { page: number; filter: NotificationCenterFilter } {
   const pageValue = Number(params.get('page'))
   return {
@@ -217,12 +391,33 @@ export function createNotificationListParams({
   page,
   pageSize,
   unreadOnly,
+  readStatus,
+  types,
+  createdFrom,
+  createdTo,
 }: {
   page: number
   pageSize: number
   unreadOnly: boolean
+  readStatus?: 'all' | 'unread' | 'read'
+  types?: string[]
+  createdFrom?: string
+  createdTo?: string
 }) {
-  return { page, page_size: pageSize, unread_only: unreadOnly }
+  const params: {
+    page: number
+    page_size: number
+    unread_only: boolean
+    read_status?: 'all' | 'unread' | 'read'
+    types?: string[]
+    created_from?: string
+    created_to?: string
+  } = { page, page_size: pageSize, unread_only: unreadOnly }
+  if (readStatus) params.read_status = readStatus
+  if (types && types.length > 0) params.types = types
+  if (createdFrom) params.created_from = createdFrom
+  if (createdTo) params.created_to = createdTo
+  return params
 }
 
 export function notificationRequestKey({
@@ -231,14 +426,25 @@ export function notificationRequestKey({
   page,
   pageSize,
   filter,
+  category,
+  timePreset,
+  dateFrom,
+  dateTo,
 }: {
   userId: string
   generation: number
   page: number
   pageSize: number
   filter: NotificationCenterFilter
+  category?: NotificationCategoryFilterKey
+  timePreset?: NotificationTimePreset | null
+  dateFrom?: string
+  dateTo?: string
 }): string {
-  return `${userId}:${generation}:${filter}:${page}:${pageSize}`
+  const base = `${userId}:${generation}:${filter}:${page}:${pageSize}`
+  const hasExtra = (category && category !== 'all') || Boolean(timePreset) || Boolean(dateFrom) || Boolean(dateTo)
+  if (!hasExtra) return base
+  return `${base}:${category ?? 'all'}:${timePreset ?? ''}:${dateFrom ?? ''}:${dateTo ?? ''}`
 }
 
 export function updateNotificationSearch(
@@ -263,18 +469,11 @@ export function createReadNotificationPage(
   page: number,
   pageSize: number,
 ): { items: NotificationItem[]; total: number; page: number; page_size: number; total_pages: number } {
-  const readFeedbackIds = getStoredReadFeedbackIds()
-  const isItemRead = (item: NotificationItem) =>
-    item.is_read || (item.target_type === 'FEEDBACK' && item.target_id && readFeedbackIds.has(item.target_id))
-
   const uniqueReadItems = Array.from(
     new Map(
       items
-        .filter(isItemRead)
-        .map((item) => [
-          item.id,
-          item.is_read ? item : { ...item, is_read: true, read_at: item.read_at || new Date().toISOString() },
-        ]),
+        .filter((item) => item.is_read)
+        .map((item) => [item.id, item]),
     ).values(),
   )
   const total = uniqueReadItems.length
@@ -285,38 +484,5 @@ export function createReadNotificationPage(
     page,
     page_size: pageSize,
     total_pages: total === 0 ? 0 : Math.ceil(total / pageSize),
-  }
-}
-
-export const STORAGE_KEY_READ_FEEDBACKS = 'gjob_admin_read_feedback_ids'
-
-export function getStoredReadFeedbackIds(): Set<string> {
-  try {
-    const raw = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEY_READ_FEEDBACKS) : null
-    return raw ? new Set(JSON.parse(raw)) : new Set()
-  } catch {
-    return new Set()
-  }
-}
-
-export function saveStoredReadFeedbackId(id: string): void {
-  try {
-    if (typeof window === 'undefined') return
-    const ids = getStoredReadFeedbackIds()
-    ids.add(id)
-    localStorage.setItem(STORAGE_KEY_READ_FEEDBACKS, JSON.stringify([...ids]))
-  } catch {
-    // Ignore local storage errors
-  }
-}
-
-export function saveAllStoredReadFeedbackIds(newIds: string[]): void {
-  try {
-    if (typeof window === 'undefined') return
-    const ids = getStoredReadFeedbackIds()
-    newIds.forEach((id) => ids.add(id))
-    localStorage.setItem(STORAGE_KEY_READ_FEEDBACKS, JSON.stringify([...ids]))
-  } catch {
-    // Ignore local storage errors
   }
 }

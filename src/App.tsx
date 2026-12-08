@@ -1,5 +1,6 @@
-import { lazy } from 'react'
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom'
+import CandidateRouteFallback from './components/feedback/CandidateRouteFallback'
 import { useAuth } from './hooks/useAuth'
 import { canRestorePathForRole, dashboardFor } from './utils/dashboardFor'
 import { hasPendingRecruiterOnboarding } from './utils/recruiterOnboarding'
@@ -24,6 +25,8 @@ const CandidateCVCreatePage = lazy(candidateRouteModules.cvCreate)
 const CandidateCVDetailPage = lazy(candidateRouteModules.cvDetail)
 const CandidateCVEditPage = lazy(candidateRouteModules.cvEdit)
 const CandidateCVTemplatesPage = lazy(candidateRouteModules.cvTemplates)
+const CandidateCVTemplateWizardPage = lazy(candidateRouteModules.cvTemplateRecommend)
+const CandidateCVTemplateRecommendResultsPage = lazy(candidateRouteModules.cvTemplateRecommendResults)
 const CandidateApplicationsPage = lazy(candidateRouteModules.applications)
 const CandidateApplicationDetailPage = lazy(candidateRouteModules.applicationDetail)
 const SavedHubPage = lazy(candidateRouteModules.savedHub)
@@ -126,7 +129,6 @@ function App() {
         <Route path="/jobs"     element={<JobListPage />} />
         <Route path="/jobs/:id" element={<JobDetailPage />} />
         <Route path="/companies/:companyId" element={<PublicCompanyPage />} />
-        <Route path="/help"     element={<HelpCenterPage />} />
         <Route element={<ProtectedRoute loadingVariant="candidate" />}>
           <Route element={<RoleRoute allowedRoles={['CANDIDATE']} />}>
             <Route path="/candidate" element={<Navigate to="/" replace />} />
@@ -136,6 +138,7 @@ function App() {
             <Route path="/candidate/cvs/templates" element={<LegacyCVTemplateRedirect />} />
             <Route path="/candidate/cvs/templates/styles" element={<CandidateCVTemplatesPage mode="styles" />} />
             <Route path="/candidate/cvs/templates/positions" element={<CandidateCVTemplatesPage mode="positions" />} />
+            <Route path="/candidate/cvs/ai-recommend/results" element={<CandidateCVTemplateRecommendResultsPage />} />
             <Route path="/candidate/cvs/create" element={<CandidateCVCreatePage />} />
             <Route path="/candidate/cvs/:id" element={<CandidateCVDetailPage />} />
             <Route path="/candidate/cvs/:id/edit" element={<CandidateCVEditPage />} />
@@ -147,6 +150,21 @@ function App() {
             <Route path="/candidate/job-recommendations" element={<CandidateJobRecommendationsPage />} />
             <Route path="/candidate/notifications" element={<NotificationCenterPage />} />
             <Route path="/candidate/settings" element={<CandidateSettingsPage />} />
+          </Route>
+        </Route>
+      </Route>
+
+      {/* ── Standalone Help Centers (Candidate & Recruiter separated, minimalist layout) ── */}
+      <Route element={<Suspense fallback={<CandidateRouteFallback />}><Outlet /></Suspense>}>
+        <Route path="/help" element={<HelpCenterPage />} />
+        <Route path="/help/recruiter" element={<HelpCenterPage audience="recruiter" />} />
+      </Route>
+
+      {/* ── Standalone AI CV Template Wizard (protected for CANDIDATE, no Footer/QuickDock) ── */}
+      <Route element={<ProtectedRoute loadingVariant="candidate" />}>
+        <Route element={<RoleRoute allowedRoles={['CANDIDATE']} />}>
+          <Route element={<Suspense fallback={<CandidateRouteFallback />}><Outlet /></Suspense>}>
+            <Route path="/candidate/cvs/ai-recommend" element={<CandidateCVTemplateWizardPage />} />
           </Route>
         </Route>
       </Route>

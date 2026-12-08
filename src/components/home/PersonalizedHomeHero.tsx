@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { User } from '../../types/auth'
+import DeepTealHeroBackdrop from '../brand/DeepTealHeroBackdrop'
 import TiltCard from '../motion/TiltCard'
 
 type Props = {
@@ -64,17 +65,11 @@ export default function PersonalizedHomeHero({
 
   return (
     <div className="relative pb-16 sm:pb-20">
-      {/* ── Main Hero Section with Iconic Figma Curved Wave Container ── */}
+      {/* ── Main Hero Section with Bright Layered Teal & Curved Wave Container ── */}
       <section
-        className="relative overflow-hidden pt-12 sm:pt-16 pb-24 sm:pb-32 text-white rounded-b-[40px] sm:rounded-b-[64px] lg:rounded-b-[88px] shadow-2xl shadow-teal-900/10"
-        style={{
-          background: 'linear-gradient(135deg, #49BBBD 0%, #49BBBD 50%, #49BBBD 100%)',
-        }}
+        className="relative overflow-hidden bg-[#188488] pt-12 sm:pt-16 pb-24 sm:pb-32 text-white rounded-b-[40px] sm:rounded-b-[64px] lg:rounded-b-[88px] shadow-2xl shadow-teal-900/15"
       >
-        {/* Subtle decorative background shapes */}
-        <div className="pointer-events-none absolute -top-32 -left-32 w-96 h-96 rounded-full bg-white/10 blur-3xl" />
-        <div className="pointer-events-none absolute top-1/2 -right-24 w-80 h-80 rounded-full bg-cyan-300/15 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-0 left-1/3 w-64 h-64 rounded-full bg-teal-400/20 blur-2xl" />
+        <DeepTealHeroBackdrop variant="home" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">

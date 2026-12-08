@@ -18,6 +18,7 @@ import { recruiterService } from '../../services/recruiterService'
 import type { RecruiterProfile, RecruiterProfileUpdate } from '../../types/recruiter'
 import { recruiterErrorMessage } from '../../utils/apiError'
 import { safeExternalUrl, safeImageUrl } from '../../utils/publicUrl'
+import AvatarUploader from '../common/AvatarUploader'
 
 type Props = {
   profile: RecruiterProfile
@@ -77,6 +78,7 @@ export default function RecruiterProfileForm({ profile, onSaved, onCancel }: Pro
   const [logoFile, setLogoFile] = useState<File | null>(null)
   const [logoPreview, setLogoPreview] = useState<string | null>(() => safeImageUrl(profile.company_logo_url))
   const [removeExistingLogo, setRemoveExistingLogo] = useState(false)
+  const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -198,7 +200,7 @@ export default function RecruiterProfileForm({ profile, onSaved, onCancel }: Pro
       if (logoFile) updated = await recruiterService.uploadCompanyLogo(logoFile)
       else if (removeExistingLogo) updated = await recruiterService.deleteCompanyLogo()
       setSuccess(true)
-      onSaved(updated)
+      onSaved({ ...updated, avatar_url: avatarUrl })
     } catch (requestError) {
       setError(recruiterErrorMessage(requestError))
     } finally {
@@ -224,6 +226,20 @@ export default function RecruiterProfileForm({ profile, onSaved, onCancel }: Pro
       <div>
         <h2 className="text-base font-bold text-slate-900">Thông tin cá nhân</h2>
         <p className="mt-1 text-sm text-slate-500">Thông tin liên hệ của người phụ trách tài khoản tuyển dụng.</p>
+        <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <AvatarUploader
+            avatarUrl={avatarUrl}
+            fullName={form.full_name || profile.full_name}
+            size="md"
+            accentColor="#1C1C1C"
+            onUploaded={(newUrl) => setAvatarUrl(newUrl)}
+            onDeleted={() => setAvatarUrl(null)}
+          />
+          <div>
+            <p className="text-sm font-semibold text-slate-900">Ảnh đại diện cá nhân</p>
+            <p className="text-xs text-slate-500 mt-0.5">Hiển thị ở thanh tiêu đề và hồ sơ tài khoản. Tách biệt với logo công ty phía dưới.</p>
+          </div>
+        </div>
         <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
           <span className="font-semibold text-slate-700">Email đăng nhập:</span> {profile.email}
         </div>

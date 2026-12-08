@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { ArrowLeft, ArrowRight, Bell, CheckCheck, LoaderCircle, RefreshCw } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import NotificationItem from '../../components/notification/NotificationItem'
+import NotificationTimeFilterPopover from '../../components/notification/NotificationTimeFilterPopover'
 import { useAuth } from '../../hooks/useAuth'
 import { useDataRefreshVersion } from '../../hooks/useDataRefreshVersion'
 import { useNotifications } from '../../hooks/useNotifications'
@@ -10,19 +11,20 @@ import { useToast } from '../../hooks/useToast'
 import { notificationService } from '../../services/notificationService'
 import type { NotificationItem as NotificationItemType, NotificationListResponse } from '../../types/notification'
 import {
-  createReadNotificationPage,
   createNotificationListParams,
+  getNotificationCategoriesForRole,
   getNotificationTargetPath,
-  getStoredReadFeedbackIds,
+  notificationFiltersFromSearch,
   notificationPageFromSearch,
   notificationRequestKey,
-  saveAllStoredReadFeedbackIds,
-  saveStoredReadFeedbackId,
+  resolveNotificationTimeRange,
+  updateNotificationFilterSearch,
   updateNotificationSearch,
+  type NotificationCategoryFilterKey,
+  type NotificationTimePreset,
 } from '../../utils/notification'
 
 const PAGE_SIZE = 20
-const READ_SOURCE_PAGE_SIZE = 100
 
 type IdentityBoundResponse = {
   identityId: string
@@ -41,25 +43,6 @@ function errorMessage(error: unknown): string {
   return 'Không thể tải danh sách thông báo. Vui lòng thử lại.'
 }
 
-async function fetchReadNotifications(page: number, signal: AbortSignal): Promise<NotificationListResponse> {
-  const sourceItems: NotificationItemType[] = []
-  let sourcePage = 1
-  let sourceTotalPages = 1
-
-  while (sourcePage <= sourceTotalPages) {
-    if (signal.aborted) throw new DOMException('Notification request was cancelled', 'AbortError')
-    const response = await notificationService.getNotifications(
-      createNotificationListParams({ page: sourcePage, pageSize: READ_SOURCE_PAGE_SIZE, unreadOnly: false }),
-      signal,
-    )
-    sourceItems.push(...response.items)
-    sourceTotalPages = response.total_pages
-    sourcePage += 1
-  }
-
-  return createReadNotificationPage(sourceItems, page, PAGE_SIZE)
-}
-
 export default function NotificationCenterPage() {
   const { user } = useAuth()
   const notifications = useNotifications()
@@ -67,14 +50,26 @@ export default function NotificationCenterPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const dataRefreshVersion = useDataRefreshVersion()
+  const searchQueryString = searchParams.toString()
+  const userRole = user?.role
   const { page, filter } = notificationPageFromSearch(searchParams)
+  const { category, timePreset, dateFrom, dateTo } = notificationFiltersFromSearch(searchParams, userRole)
+  const categories = getNotificationCategoriesForRole(userRole)
+  const hasActiveExtraFilters = category !== 'all' || Boolean(timePreset)
+
   const readOnly = filter === 'read'
   const identityId = user?.id ?? null
-  const neutralTone = user?.role !== 'CANDIDATE'
+  const neutralTone = userRole !== 'CANDIDATE'
   const focusRingClass = neutralTone ? 'focus-visible:ring-slate-950' : 'focus-visible:ring-[#49BBBD]'
   const actionButtonClass = neutralTone
     ? 'border-slate-200 text-slate-700 hover:bg-slate-100'
     : 'border-[#49BBBD]/20 text-[#49BBBD] hover:bg-[#49BBBD]/6'
+  const activeChipClass = neutralTone
+    ? 'border-slate-950 bg-slate-950 text-white'
+    : 'border-[#49BBBD] bg-[#49BBBD] text-white'
+  const inactiveChipClass = neutralTone
+    ? 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-950'
+    : 'border-slate-200 bg-white text-slate-600 hover:border-[#49BBBD]/60 hover:text-[#15999B]'
   const accentTextClass = neutralTone ? 'text-slate-950' : 'text-[#49BBBD]'
   const progressTrackClass = neutralTone ? 'bg-slate-200' : 'bg-[#49BBBD]/15'
   const progressBarClass = neutralTone ? 'bg-slate-950' : 'bg-[#49BBBD]'
@@ -82,39 +77,44 @@ export default function NotificationCenterPage() {
   const emptyIconClass = neutralTone ? 'bg-slate-100 text-slate-700' : 'bg-[#49BBBD]/10 text-[#49BBBD]'
   const activeIdentityRef = useRef(identityId)
   const queryKey = identityId
-    ? notificationRequestKey({ userId: identityId, generation: notifications.identityGeneration, page, pageSize: PAGE_SIZE, filter })
+    ? notificationRequestKey({
+      userId: identityId,
+      generation: notifications.identityGeneration,
+      page,
+      pageSize: PAGE_SIZE,
+      filter,
+      category,
+      timePreset,
+      dateFrom,
+      dateTo,
+    })
     : 'anonymous'
 
   const fetcher = useCallback(async (signal: AbortSignal): Promise<IdentityBoundResponse> => {
     if (!identityId) throw new Error('Notification identity is unavailable')
-    let result = readOnly
-      ? await fetchReadNotifications(page, signal)
-      : await notificationService.getNotifications(
-        createNotificationListParams({ page, pageSize: PAGE_SIZE, unreadOnly: true }),
-        signal,
-      )
+    const currentParams = new URLSearchParams(searchQueryString)
+    const { page: currentPage, filter: currentFilter } = notificationPageFromSearch(currentParams)
+    const currentExtra = notificationFiltersFromSearch(currentParams, userRole)
+    const currentCategories = getNotificationCategoriesForRole(userRole)
+    const activeTypes = currentCategories.find((entry) => entry.key === currentExtra.category)?.types
+    const { createdFrom, createdTo } = resolveNotificationTimeRange(currentExtra)
+    const isReadView = currentFilter === 'read'
 
-    if (!readOnly && user?.role === 'ADMIN') {
-      const readIds = getStoredReadFeedbackIds()
-      if (readIds.size > 0) {
-        const filtered = result.items.filter(
-          (it) => !(it.target_type === 'FEEDBACK' && it.target_id && readIds.has(it.target_id))
-        )
-        if (filtered.length !== result.items.length) {
-          const diff = result.items.length - filtered.length
-          const nextTotal = Math.max(0, result.total - diff)
-          result = {
-            ...result,
-            items: filtered,
-            total: nextTotal,
-            total_pages: nextTotal === 0 ? 0 : Math.ceil(nextTotal / result.page_size),
-          }
-        }
-      }
-    }
+    const result = await notificationService.getNotifications(
+      createNotificationListParams({
+        page: currentPage,
+        pageSize: PAGE_SIZE,
+        unreadOnly: !isReadView,
+        readStatus: isReadView ? 'read' : 'unread',
+        types: activeTypes,
+        createdFrom,
+        createdTo,
+      }),
+      signal,
+    )
 
     return { identityId, result }
-  }, [identityId, page, readOnly, user?.role])
+  }, [identityId, searchQueryString, userRole])
 
   const { data: boundData, error, isFetching, isInitialLoading, refetch, replaceData } = usePaginatedQuery({
     queryKey,
@@ -133,7 +133,36 @@ export default function NotificationCenterPage() {
   }, [data, isFetching, page, searchParams, setSearchParams])
 
   const setFilter = (value: 'unread' | 'read') => {
-    setSearchParams(updateNotificationSearch(searchParams, { filter: value }))
+    setSearchParams(updateNotificationSearch(searchParams, { filter: value }), {
+      replace: true,
+      state: { preserveScroll: true },
+    })
+  }
+
+  const setCategory = (value: NotificationCategoryFilterKey) => {
+    setSearchParams(updateNotificationFilterSearch(searchParams, { category: value }), {
+      replace: true,
+      state: { preserveScroll: true },
+    })
+  }
+
+  const applyTimeFilter = (next: { timePreset: NotificationTimePreset | null; dateFrom: string; dateTo: string }) => {
+    setSearchParams(updateNotificationFilterSearch(searchParams, next), {
+      replace: true,
+      state: { preserveScroll: true },
+    })
+  }
+
+  const clearExtraFilters = () => {
+    setSearchParams(
+      updateNotificationFilterSearch(searchParams, {
+        category: 'all',
+        timePreset: null,
+        dateFrom: '',
+        dateTo: '',
+      }),
+      { replace: true, state: { preserveScroll: true } },
+    )
   }
 
   const setPage = (value: number) => {
@@ -145,19 +174,9 @@ export default function NotificationCenterPage() {
     const requestIdentity = identityId
     const targetPath = getNotificationTargetPath({ role: user.role, notificationType: item.type, targetType: item.target_type, targetId: item.target_id })
 
-    if (item.target_type === 'FEEDBACK' && item.target_id) {
-      saveStoredReadFeedbackId(item.target_id)
-    }
-
     if (!item.is_read) {
       try {
-        let updated: NotificationItemType
-        if (!item.id.startsWith('feedback-')) {
-          updated = await notifications.markOne(item)
-        } else {
-          updated = { ...item, is_read: true, read_at: new Date().toISOString() }
-        }
-
+        const updated = await notifications.markOne(item)
         if (activeIdentityRef.current !== requestIdentity || !data) return
         if (readOnly) {
           replaceData({ identityId: requestIdentity, result: { ...data, items: data.items.map((entry) => entry.id === updated.id ? updated : entry) } })
@@ -186,14 +205,6 @@ export default function NotificationCenterPage() {
     if (!identityId) return
     const requestIdentity = identityId
     try {
-      if (user?.role === 'ADMIN' && data?.items) {
-        const feedbackIds = data.items
-          .filter((it) => it.target_type === 'FEEDBACK' && it.target_id)
-          .map((it) => it.target_id as string)
-        if (feedbackIds.length > 0) {
-          saveAllStoredReadFeedbackIds(feedbackIds)
-        }
-      }
       await notifications.markAll()
       if (activeIdentityRef.current !== requestIdentity || !data) return
       replaceData({
@@ -230,35 +241,90 @@ export default function NotificationCenterPage() {
         </button>
       </header>
 
-      <section className="mt-6" aria-label="Bộ lọc thông báo">
-        <div className="inline-flex rounded-xl bg-slate-100 p-1" role="group" aria-label="Trạng thái đọc">
-          <button type="button" aria-pressed={!readOnly} onClick={() => setFilter('unread')} className={`min-h-10 rounded-lg px-4 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${focusRingClass} ${!readOnly ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-950'}`}>Chưa đọc</button>
-          <button type="button" aria-pressed={readOnly} onClick={() => setFilter('read')} className={`min-h-10 rounded-lg px-4 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${focusRingClass} ${readOnly ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-950'}`}>Đã đọc</button>
+      <section className="mt-6 space-y-3" aria-label="Bộ lọc thông báo">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex rounded-xl bg-slate-100 p-1" role="group" aria-label="Trạng thái đọc">
+            <button type="button" aria-pressed={!readOnly} onClick={() => setFilter('unread')} className={`min-h-10 rounded-lg px-4 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 cursor-pointer ${focusRingClass} ${!readOnly ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-950'}`}>Chưa đọc</button>
+            <button type="button" aria-pressed={readOnly} onClick={() => setFilter('read')} className={`min-h-10 rounded-lg px-4 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 cursor-pointer ${focusRingClass} ${readOnly ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-950'}`}>Đã đọc</button>
+          </div>
+
+          <NotificationTimeFilterPopover
+            timePreset={timePreset}
+            dateFrom={dateFrom}
+            dateTo={dateTo}
+            tone={neutralTone ? 'neutral' : 'teal'}
+            onApply={applyTimeFilter}
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Phân loại thông báo">
+          {categories.map((entry) => {
+            const active = entry.key === category
+            return (
+              <button
+                key={entry.key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setCategory(entry.key)}
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 cursor-pointer ${focusRingClass} ${active ? activeChipClass : inactiveChipClass}`}
+              >
+                {entry.label}
+              </button>
+            )
+          })}
         </div>
       </section>
 
-      {isFetching && data && <div className={`mt-4 h-0.5 overflow-hidden rounded-full ${progressTrackClass}`} role="status" aria-label="Đang cập nhật thông báo"><div className={`h-full w-2/5 animate-pulse rounded-full ${progressBarClass}`} /></div>}
+      <div
+        className={`mt-4 h-0.5 overflow-hidden rounded-full transition-opacity duration-150 ${progressTrackClass} ${isFetching && data ? 'opacity-100' : 'opacity-0'}`}
+        role={isFetching && data ? 'status' : undefined}
+        aria-label={isFetching && data ? 'Đang cập nhật thông báo' : undefined}
+        aria-hidden={!(isFetching && data)}
+      >
+        <div className={`h-full w-2/5 animate-pulse rounded-full ${progressBarClass}`} />
+      </div>
 
       {isInitialLoading || (!data && !error) ? (
-        <section className="mt-6 space-y-3" aria-label="Đang tải danh sách thông báo">
+        <section className="mt-3 space-y-3" aria-label="Đang tải danh sách thông báo">
           {[0, 1, 2, 3].map((item) => <div key={item} className="h-28 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200" />)}
         </section>
       ) : !data && error ? (
-        <section className="mt-6 rounded-2xl bg-white px-6 py-14 text-center shadow-sm ring-1 ring-slate-200" role="alert">
+        <section className="mt-3 rounded-2xl bg-white px-6 py-14 text-center shadow-sm ring-1 ring-slate-200" role="alert">
           <Bell size={30} className="mx-auto text-slate-400" aria-hidden="true" />
           <h2 className="mt-4 text-lg font-bold text-slate-950">Không thể tải thông báo</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">{errorMessage(error)}</p>
           <button type="button" onClick={refetch} className={`mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white ${retryButtonClass}`}><RefreshCw size={15} aria-hidden="true" /> Thử lại</button>
         </section>
       ) : data?.items.length === 0 ? (
-        <section className="mt-6 rounded-2xl bg-white px-6 py-16 text-center shadow-sm ring-1 ring-slate-200">
+        <section className="mt-3 rounded-2xl bg-white px-6 py-16 text-center shadow-sm ring-1 ring-slate-200">
           <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${emptyIconClass}`}><Bell size={26} aria-hidden="true" /></span>
-          <h2 className="mt-5 text-xl font-bold text-slate-950">{readOnly ? 'Chưa có thông báo đã đọc.' : 'Không còn thông báo chưa đọc.'}</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">{readOnly ? 'Thông báo bạn mở hoặc đánh dấu đã đọc sẽ xuất hiện tại đây.' : 'Thông báo mới chưa đọc sẽ xuất hiện tại đây.'}</p>
+          <h2 className="mt-5 text-xl font-bold text-slate-950">
+            {hasActiveExtraFilters
+              ? 'Không có thông báo phù hợp với bộ lọc.'
+              : readOnly
+                ? 'Chưa có thông báo đã đọc.'
+                : 'Không còn thông báo chưa đọc.'}
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+            {hasActiveExtraFilters
+              ? 'Hãy thử chọn mốc thời gian rộng hơn hoặc xóa bộ lọc hiện tại.'
+              : readOnly
+                ? 'Thông báo bạn mở hoặc đánh dấu đã đọc sẽ xuất hiện tại đây.'
+                : 'Thông báo mới chưa đọc sẽ xuất hiện tại đây.'}
+          </p>
+          {hasActiveExtraFilters && (
+            <button
+              type="button"
+              onClick={clearExtraFilters}
+              className={`btn-press mt-5 inline-flex min-h-10 items-center rounded-xl px-4 text-sm font-semibold text-white cursor-pointer ${retryButtonClass}`}
+            >
+              Xóa bộ lọc
+            </button>
+          )}
         </section>
       ) : data ? (
         <>
-          <section className="mt-6 divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200" aria-label="Danh sách thông báo">
+          <section className={`mt-3 divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition-opacity duration-150 ${isFetching ? 'opacity-70' : 'opacity-100'}`} aria-label="Danh sách thông báo">
             {data.items.map((item) => (
               <NotificationItem
                 key={item.id}

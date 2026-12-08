@@ -79,6 +79,12 @@ test('avatar menu opens the settings hub without duplicating service management'
     onToggle() {}, onClose() {}, onLogout() {},
   })))
   assert.match(html, /Cài đặt/)
+  assert.match(html, /aria-label="Thêm ảnh đại diện"/)
+  const withAvatarHtml = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(AccountMenu, {
+    name: 'Recruiter', email: 'recruiter@example.com', avatarUrl: '/api/v1/users/me/avatar', open: true,
+    onOpen() {}, onToggle() {}, onClose() {}, onLogout() {},
+  })))
+  assert.match(withAvatarHtml, /aria-label="Đổi ảnh đại diện"/)
   assert.match(html, /href="\/recruiter\/settings"/)
   assert.doesNotMatch(html, /Hồ sơ công ty|href="\/recruiter\/profile"/)
   assert.doesNotMatch(html, /Quản lý dịch vụ|href="\/recruiter\/plans"/)
@@ -92,6 +98,7 @@ test('avatar menu opens the settings hub without duplicating service management'
   assert.doesNotMatch(topbarSource, /RecruiterAccountMenu/)
   assert.match(sidebarSource, /<RecruiterAccountMenu/)
   assert.match(sidebarSource, /border-t border-slate-200\/80/)
+  assert.match(sidebarSource, /\$\{accountOpen \? 'z-40' : ''\}/)
 })
 
 test('company profile does not duplicate the current subscription section', () => {

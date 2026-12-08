@@ -44,6 +44,23 @@ interface AuthPageProps {
   initialMode?: 'login' | 'register'
 }
 
+// ─── Password strength (UI hint only; validity rule stays "≥ 8 ký tự") ───────
+type PasswordStrength = { bars: number; label: string; barClass: string; textClass: string }
+
+function getPasswordStrength(password: string): PasswordStrength {
+  if (password.length < 8) {
+    return { bars: 1, label: 'Cần ít nhất 8 ký tự', barClass: 'bg-red-400', textClass: 'text-red-500' }
+  }
+  const variety = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((rule) => rule.test(password)).length
+  if (variety >= 3 || (variety >= 2 && password.length >= 12)) {
+    return { bars: 3, label: 'Mật khẩu mạnh', barClass: 'bg-[#49BBBD]', textClass: 'text-[#1e6365]' }
+  }
+  if (variety >= 2) {
+    return { bars: 2, label: 'Trung bình · thêm chữ hoa hoặc ký tự đặc biệt', barClass: 'bg-amber-400', textClass: 'text-amber-600' }
+  }
+  return { bars: 1, label: 'Yếu · nên kết hợp chữ và số', barClass: 'bg-orange-400', textClass: 'text-orange-600' }
+}
+
 export default function AuthPage({ initialMode }: AuthPageProps) {
   const navigate = useNavigate()
   const location = useLocation()
@@ -62,7 +79,10 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
   function handleSwitchMode(targetMode: 'login' | 'register') {
     if (targetMode === mode) return
     setError(null)
-    navigate(targetMode === 'login' ? '/login' : '/register', { replace: true })
+    navigate(targetMode === 'login' ? '/login' : '/register', {
+      replace: true,
+      state: location.state,
+    })
   }
 
   // ── Login States ──────────────────────────────────────────────────────────
@@ -105,6 +125,7 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
 
   const regEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(regEmail)
   const regPwStrong   = regPassword.length >= 8
+  const regPwStrength = getPasswordStrength(regPassword)
   const regPwMatch    = regPassword === regConfirm && regConfirm.length > 0
   const canSubmitReg  = regFullName.trim().length >= 2 && regEmailValid && regPwStrong && regPwMatch && !regLoading
 
@@ -466,23 +487,19 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
                     </div>
                     {/* Subtle strength indicator */}
                     {regPassword && (
-                      <div className="mt-1.5 flex items-center gap-2">
-                        <div className="flex gap-1">
-                          {[...Array(3)].map((_, i) => (
+                      <div className="mt-1.5 flex items-center gap-2" aria-live="polite">
+                        <div className="flex gap-1" aria-hidden="true">
+                          {[0, 1, 2].map((i) => (
                             <div
                               key={i}
                               className={`h-1 w-6 rounded-full transition-colors duration-300 ${
-                                regPassword.length >= 8 && i === 0 ? 'bg-[#49BBBD]' :
-                                regPassword.length >= 12 && i === 1 ? 'bg-[#49BBBD]' :
-                                regPassword.length >= 16 && i === 2 ? 'bg-[#49BBBD]' :
-                                i === 0 && regPassword.length >= 1 && regPassword.length < 8 ? 'bg-red-400' :
-                                'bg-slate-200'
+                                i < regPwStrength.bars ? regPwStrength.barClass : 'bg-slate-200'
                               }`}
                             />
                           ))}
                         </div>
-                        <span className={`text-[11px] ${regPwStrong ? 'text-[#1e6365] font-medium' : 'text-red-500'}`}>
-                          {regPwStrong ? 'Mật khẩu đủ điều kiện' : 'Cần ít nhất 8 ký tự'}
+                        <span className={`text-[11px] font-medium ${regPwStrength.textClass}`}>
+                          {regPwStrength.label}
                         </span>
                       </div>
                     )}

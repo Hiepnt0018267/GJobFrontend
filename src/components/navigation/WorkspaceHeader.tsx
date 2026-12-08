@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { useUserAvatar } from '../../hooks/useUserAvatar'
 import GJobLogo from '../brand/GJobLogo'
 
 export type WorkspaceNavigationItem = {
@@ -23,6 +24,7 @@ export default function WorkspaceHeader({ workspaceLabel, workspaceHome, navigat
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+  const avatarBlobUrl = useUserAvatar(user?.avatar_url)
   const initial = (user?.full_name ?? '?').charAt(0).toUpperCase()
   const navClass = ({ isActive }: { isActive: boolean }) => {
     if (isActive) {
@@ -54,7 +56,15 @@ export default function WorkspaceHeader({ workspaceLabel, workspaceHome, navigat
         </nav>
 
         <div className="flex items-center gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-teal-600 text-sm font-bold text-white" aria-label={user?.full_name}>{initial}</span>
+          {avatarBlobUrl ? (
+            <img
+              src={avatarBlobUrl}
+              alt={`Ảnh đại diện của ${user?.full_name}`}
+              className="h-10 w-10 shrink-0 select-none rounded-full object-cover ring-2 ring-white/80 shadow-xs"
+            />
+          ) : (
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-teal-600 text-sm font-bold text-white" aria-label={user?.full_name}>{initial}</span>
+          )}
           <button type="button" onClick={handleLogout} className="hidden items-center gap-1.5 rounded-lg px-2 py-2 text-sm text-red-700 transition-colors hover:bg-red-50 hover:text-red-800 sm:inline-flex"><LogOut size={16} />Đăng xuất</button>
           <button type="button" onClick={() => setOpen((value) => !value)} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 xl:hidden" aria-label={open ? 'Đóng menu' : 'Mở menu'} aria-expanded={open}>{open ? <X size={21} /> : <Menu size={21} />}</button>
         </div>

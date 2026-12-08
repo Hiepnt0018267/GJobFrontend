@@ -1,9 +1,12 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import FeedbackIntentModal from '../components/feedback/FeedbackIntentModal'
+import FeedbackModal from '../components/feedback/FeedbackModal'
 import WorkspaceRouteFallback from '../components/feedback/WorkspaceRouteFallback'
 import WorkspaceNavigationFeedback from '../components/motion/WorkspaceNavigationFeedback'
 import WorkspaceScrollManager from '../components/motion/WorkspaceScrollManager'
 import RecruiterMobileDrawer from '../components/recruiter/layout/RecruiterMobileDrawer'
+import RecruiterQuickDock from '../components/recruiter/layout/RecruiterQuickDock'
 import RecruiterSidebar from '../components/recruiter/layout/RecruiterSidebar'
 import RecruiterTopbar from '../components/recruiter/layout/RecruiterTopbar'
 import PageTransition from '../components/motion/PageTransition'
@@ -15,6 +18,8 @@ export default function RecruiterLayout() {
   const [notificationOpen, setNotificationOpen] = useState(false)
   const [sidebarHovered, setSidebarHovered] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useSidebarCollapsed('gjob.recruiter.sidebar-collapsed')
+  const [intentOpen, setIntentOpen] = useState(false)
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => { setDrawerOpen(false); setNotificationOpen(false) })
@@ -56,6 +61,18 @@ export default function RecruiterLayout() {
         </div>
       </div>
       <RecruiterMobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      <RecruiterQuickDock onOpenFeedback={() => setIntentOpen(true)} />
+      <FeedbackIntentModal
+        open={intentOpen}
+        onClose={() => setIntentOpen(false)}
+        onSelectFeedback={() => setFeedbackOpen(true)}
+        audience="recruiter"
+      />
+      <FeedbackModal
+        open={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+        audience="recruiter"
+      />
     </div>
   )
 }

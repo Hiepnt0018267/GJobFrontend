@@ -18,6 +18,7 @@ import { NotificationContext } from './notificationState'
 
 const PREVIEW_PAGE_SIZE = 6
 const NOTIFICATION_REFRESH_INTERVAL_MS = 30_000
+const VISIBILITY_REFRESH_COOLDOWN_MS = 2_000
 
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const { user, isAuthenticated, loading } = useAuth()
@@ -33,6 +34,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const pendingIdsRef = useRef(new Set<string>())
   const markAllPendingRef = useRef(false)
   const lastUnreadCountRef = useRef<number | null>(null)
+  const lastRefreshAtRef = useRef(0)
 
   const abortAll = useCallback(() => {
     countControllerRef.current?.abort()
@@ -60,6 +62,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const refreshCount = useCallback(async () => {
     const requestIdentity = identityId
     if (!requestIdentity) return
+    lastRefreshAtRef.current = Date.now()
     const requestGeneration = generationRef.current
     countControllerRef.current?.abort()
     const controller = new AbortController()
@@ -132,28 +135,46 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!identityId) return
+    let active = true
 
-    const unlockSound = () => {
-      void enableNotificationSound()
+    const removeUnlockListeners = () => {
       window.removeEventListener('pointerdown', unlockSound)
+      window.removeEventListener('click', unlockSound)
       window.removeEventListener('keydown', unlockSound)
     }
 
+    const unlockSound = () => {
+      void enableNotificationSound().then((unlocked) => {
+        if (active && unlocked) removeUnlockListeners()
+      })
+    }
+
     window.addEventListener('pointerdown', unlockSound, { passive: true })
+    window.addEventListener('click', unlockSound, { passive: true })
     window.addEventListener('keydown', unlockSound)
     return () => {
-      window.removeEventListener('pointerdown', unlockSound)
-      window.removeEventListener('keydown', unlockSound)
+      active = false
+      removeUnlockListeners()
     }
   }, [identityId])
 
   useEffect(() => {
     if (!identityId) return
 
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== 'visible') return
+      if (Date.now() - lastRefreshAtRef.current < VISIBILITY_REFRESH_COOLDOWN_MS) return
+      void refreshCount()
+    }
+
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === 'visible') void refreshCount()
     }, NOTIFICATION_REFRESH_INTERVAL_MS)
-    return () => window.clearInterval(intervalId)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => {
+      window.clearInterval(intervalId)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
   }, [identityId, refreshCount])
 
   const markOne = useCallback(async (item: NotificationItem): Promise<NotificationItem> => {

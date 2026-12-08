@@ -9,7 +9,11 @@ import type {
 
 export const notificationService = {
   async getNotifications(params: NotificationListParams, signal?: AbortSignal): Promise<NotificationListResponse> {
-    const response = await api.get<NotificationListResponse>('/api/v1/notifications', { params, signal })
+    const response = await api.get<NotificationListResponse>('/api/v1/notifications', {
+      params,
+      signal,
+      ...(params.types?.length ? { paramsSerializer: { indexes: null } } : {}),
+    })
     return response.data
   },
 

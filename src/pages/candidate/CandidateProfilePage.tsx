@@ -5,6 +5,7 @@ import { userService } from '../../services/userService'
 import type { User } from '../../types/auth'
 import axios from 'axios'
 import { useDataRefreshVersion } from '../../hooks/useDataRefreshVersion'
+import AvatarUploader from '../../components/common/AvatarUploader'
 
 // ─── Loading skeleton ─────────────────────────────────────────────────────────
 function ProfileSkeleton() {
@@ -37,23 +38,6 @@ function mapLoadError(err: unknown): string {
   if (status === 401) return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
   if (!err.response)  return 'Không thể kết nối đến máy chủ. Kiểm tra kết nối mạng của bạn.'
   return 'Không thể tải thông tin tài khoản. Vui lòng thử lại.'
-}
-
-// ─── Avatar initials ───────────────────────────────────────────────────────────
-function Initials({ name }: { name: string }) {
-  const parts = name.trim().split(/\s+/)
-  const text = parts.length >= 2
-    ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-    : name.charAt(0).toUpperCase()
-  return (
-    <div
-      className="w-20 h-20 rounded-full flex items-center justify-center text-white text-2xl font-bold shrink-0 select-none"
-      style={{ background: '#49BBBD' }}
-      aria-hidden="true"
-    >
-      {text}
-    </div>
-  )
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -219,7 +203,14 @@ export default function CandidateProfilePage() {
             {!loading && !loadError && profile && (
               <div>
                 <div className="flex items-center gap-5 mb-8">
-                  <Initials name={profile.full_name} />
+                  <AvatarUploader
+                    avatarUrl={profile.avatar_url}
+                    fullName={profile.full_name}
+                    size="lg"
+                    accentColor="#49BBBD"
+                    onUploaded={(newUrl) => setProfile((prev) => prev ? { ...prev, avatar_url: newUrl } : prev)}
+                    onDeleted={() => setProfile((prev) => prev ? { ...prev, avatar_url: null } : prev)}
+                  />
                   <div>
                     <p className="text-lg font-semibold text-slate-900">{profile.full_name}</p>
                     <p className="text-sm text-slate-500 mt-0.5">Ứng viên</p>

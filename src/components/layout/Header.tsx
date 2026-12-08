@@ -1,20 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, ChevronDown, LogOut, Menu, Sparkles, X } from 'lucide-react'
+import { ArrowRight, Camera, ChevronDown, LogOut, Menu, X } from 'lucide-react'
+import AccountAvatarDialog from '../common/AccountAvatarDialog'
 import {
   candidateAccountItems,
   candidateCVActionItems,
   candidateCVPositionItems,
   candidateCVStyleItems,
   candidateNavigationGroups,
-  candidateToolsGroup,
 } from '../../config/candidateNavigation'
 import { useAuth } from '../../hooks/useAuth'
+import { useUserAvatar } from '../../hooks/useUserAvatar'
 import { jobTaxonomyService } from '../../services/jobTaxonomyService'
 import type { UserRole } from '../../types/auth'
 import type { JobTaxonomyResponse } from '../../types/jobTaxonomy'
 import NotificationBell from '../notification/NotificationBell'
 import GJobLogo from '../brand/GJobLogo'
+import { LucyMascot } from '../brand/LucyMascot'
 
 type PublicNavItem = { to: string; label: string; end: boolean }
 
@@ -39,7 +41,17 @@ function AuthSkeleton() {
   )
 }
 
-function UserAvatar({ name }: { name: string }) {
+function UserAvatar({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) {
+  const blobUrl = useUserAvatar(avatarUrl)
+  if (blobUrl) {
+    return (
+      <img
+        src={blobUrl}
+        alt={`Ảnh đại diện của ${name}`}
+        className="h-9 w-9 shrink-0 select-none rounded-full object-cover ring-2 ring-white/80 shadow-xs"
+      />
+    )
+  }
   return (
     <div
       className="flex h-9 w-9 shrink-0 select-none items-center justify-center rounded-full bg-[#49BBBD] text-xs font-bold text-white shadow-xs ring-2 ring-white/80"
@@ -242,14 +254,7 @@ function CandidateJobsDropdown({
     return () => controller.abort()
   }, [])
 
-  const mainItems = [
-    ...candidateNavigationGroups[0].items,
-    {
-      ...candidateToolsGroup.items[0],
-      label: 'Việc làm phù hợp',
-      description: 'Gợi ý dựa trên CV của bạn',
-    },
-  ]
+  const mainItems = candidateNavigationGroups[0].items
   const industries = (taxonomy?.industries ?? []).slice(0, 5)
   const positions = (taxonomy?.industries ?? [])
     .flatMap((industry) => industry.positions)
@@ -291,31 +296,38 @@ function CandidateJobsDropdown({
             id="candidate-jobs-mega-menu"
             role="menu"
             aria-label="Khám phá việc làm"
-            className="motion-dropdown grid overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-premium ring-1 ring-slate-900/5 md:grid-cols-[220px_1fr_0.85fr]"
+            className="motion-dropdown grid overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-premium ring-1 ring-slate-900/5 md:grid-cols-[260px_1fr_0.85fr]"
           >
             <section className="border-b border-slate-100 p-4 md:border-b-0 md:border-r" aria-labelledby="candidate-jobs-main-title">
               <h2 id="candidate-jobs-main-title" className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">
                 Việc làm
               </h2>
               <div className="mt-2 space-y-1">
-                {mainItems.map(({ to, label, icon: Icon }) => (
-                  <Link
-                    key={`${to}-${label}`}
-                    to={to}
-                    role="menuitem"
-                    onClick={onClose}
-                    className="group flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-teal-50 hover:text-[#15999B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
-                  >
-                    <Icon size={16} className="shrink-0 text-slate-500 transition-colors group-hover:text-[#15999B]" aria-hidden="true" />
-                    <span className="min-w-0 flex-1">{label}</span>
-                    <ArrowRight
-                      data-menu-hover-arrow
-                      size={15}
-                      className="shrink-0 -translate-x-1 text-[#15999B] opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                ))}
+                {mainItems.map(({ to, label, icon: Icon }) => {
+                  const isAiJobRecommend = to === '/candidate/job-recommendations'
+                  return (
+                    <Link
+                      key={`${to}-${label}`}
+                      to={to}
+                      role="menuitem"
+                      onClick={onClose}
+                      className="group flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-teal-50 hover:text-[#15999B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
+                    >
+                      {isAiJobRecommend ? (
+                        <LucyMascot variant="sparkle" size="xxs" className="drop-shadow-none" />
+                      ) : (
+                        <Icon size={16} className="shrink-0 text-slate-500 transition-colors group-hover:text-[#15999B]" aria-hidden="true" />
+                      )}
+                      <span className="min-w-0 flex-1">{label}</span>
+                      <ArrowRight
+                        data-menu-hover-arrow
+                        size={15}
+                        className="shrink-0 -translate-x-1 text-[#15999B] opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  )
+                })}
               </div>
             </section>
 
@@ -411,24 +423,35 @@ function CandidateCVDropdown({
     onClose,
     updateAnchor,
   )
-  const renderLink = ({ to, label, icon: Icon }: (typeof candidateCVStyleItems)[number]) => (
-    <Link
-      key={to}
-      to={to}
-      role="menuitem"
-      onClick={onClose}
-      className="group flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-teal-50 hover:text-[#15999B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
-    >
-      <Icon size={16} className="shrink-0 text-slate-500 transition-colors group-hover:text-[#15999B]" aria-hidden="true" />
-      <span className="min-w-0 flex-1">{label}</span>
-      <ArrowRight
-        data-menu-hover-arrow
-        size={15}
-        className="shrink-0 -translate-x-1 text-[#15999B] opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
-        aria-hidden="true"
-      />
-    </Link>
-  )
+  const renderLink = ({ to, label, icon: Icon }: (typeof candidateCVStyleItems)[number]) => {
+    const isAiRecommend = to === '/candidate/cvs/ai-recommend'
+    return (
+      <Link
+        key={to}
+        to={to}
+        role="menuitem"
+        onClick={onClose}
+        className="group flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-teal-50 hover:text-[#15999B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
+      >
+        {isAiRecommend ? (
+          <LucyMascot variant="confident" size="xxs" className="drop-shadow-none" />
+        ) : (
+          <Icon
+            size={16}
+            className="shrink-0 text-slate-500 transition-colors group-hover:text-[#15999B]"
+            aria-hidden="true"
+          />
+        )}
+        <span className="min-w-0 flex-1">{label}</span>
+        <ArrowRight
+          data-menu-hover-arrow
+          size={15}
+          className="shrink-0 -translate-x-1 text-[#15999B] opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+          aria-hidden="true"
+        />
+      </Link>
+    )
+  }
 
   return (
     <div className="relative" onMouseEnter={openOnHover} onMouseLeave={closeWithGrace}>
@@ -503,20 +526,25 @@ function CandidateCVDropdown({
 function CandidateAccountMenu({
   name,
   email,
+  avatarUrl,
   isOpen,
   onOpen,
   onToggle,
   onClose,
+  onEditAvatar,
   onLogout,
 }: {
   name: string
   email: string
+  avatarUrl?: string | null
   isOpen: boolean
   onOpen: () => void
   onToggle: () => void
   onClose: () => void
+  onEditAvatar: () => void
   onLogout: () => void
 }) {
+  const blobUrl = useUserAvatar(avatarUrl)
   const { triggerRef, anchorX, updateAnchor } = useDropdownAnchor()
   const { openOnHover, toggleOnClick, closeWithGrace } = useDropdownInteraction(
     onOpen,
@@ -536,7 +564,7 @@ function CandidateAccountMenu({
         onClick={toggleOnClick}
         className="btn-press flex items-center gap-2.5 rounded-xl border border-slate-200/60 bg-white/60 px-3 py-1.5 shadow-xs transition-colors hover:border-slate-300 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
       >
-        <UserAvatar name={name} />
+        <UserAvatar name={name} avatarUrl={avatarUrl} />
         <div className="text-left">
           <p className="max-w-[120px] truncate text-sm font-semibold leading-tight text-slate-900">{name}</p>
           <span className="text-[10px] font-medium text-[#49BBBD]">Ứng viên</span>
@@ -560,9 +588,48 @@ function CandidateAccountMenu({
             aria-labelledby="user-menu-button"
             className="motion-dropdown overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 py-2 shadow-premium backdrop-blur-md ring-1 ring-slate-900/5"
           >
-            <div className="border-b border-slate-100 px-4 py-3">
-              <p className="truncate text-sm font-bold text-slate-900">{name}</p>
-              <p className="mt-0.5 truncate text-xs text-slate-500">{email}</p>
+            <div className="flex items-center gap-3 border-b border-slate-100 bg-slate-50/50 px-4 py-3">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose()
+                  onEditAvatar()
+                }}
+                aria-label={avatarUrl ? 'Đổi ảnh đại diện' : 'Thêm ảnh đại diện'}
+                title={avatarUrl ? 'Nhấn để đổi ảnh đại diện' : 'Nhấn để thêm ảnh đại diện'}
+                className="group/avatar relative h-10 w-10 shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] focus-visible:ring-offset-1"
+              >
+                {blobUrl ? (
+                  <img
+                    src={blobUrl}
+                    alt={`Ảnh đại diện của ${name}`}
+                    className="h-10 w-10 select-none rounded-full object-cover ring-2 ring-white shadow-xs"
+                  />
+                ) : (
+                  <span
+                    className="flex h-10 w-10 select-none items-center justify-center rounded-full bg-[#49BBBD] text-xs font-bold text-white shadow-xs ring-2 ring-white"
+                    aria-hidden="true"
+                  >
+                    {name.charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <span
+                  className="absolute inset-0 flex items-center justify-center rounded-full bg-slate-950/45 text-white opacity-0 transition-opacity duration-150 group-hover/avatar:opacity-100"
+                  aria-hidden="true"
+                >
+                  <Camera size={15} />
+                </span>
+                <span
+                  className="absolute -bottom-0.5 -right-0.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-[#49BBBD] text-white shadow-2xs ring-2 ring-white transition-transform duration-150 group-hover/avatar:scale-110"
+                  aria-hidden="true"
+                >
+                  <Camera size={10} />
+                </span>
+              </button>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-slate-900">{name}</p>
+                <p className="mt-0.5 truncate text-xs text-slate-500">{email}</p>
+              </div>
             </div>
             <div className="py-1">
               {candidateAccountItems.map(({ to, label, icon: Icon }) => (
@@ -596,94 +663,9 @@ function CandidateAccountMenu({
   )
 }
 
-function ToolsDropdown({
-  isOpen,
-  onOpen,
-  onToggle,
-  onClose,
-}: {
-  isOpen: boolean
-  onOpen: () => void
-  onToggle: () => void
-  onClose: () => void
-}) {
-  const { triggerRef, anchorX, panelLeft, updateAnchor } = useDropdownAnchor()
-  const { openOnHover, toggleOnClick, closeWithGrace } = useDropdownInteraction(
-    onOpen,
-    onToggle,
-    onClose,
-    updateAnchor,
-  )
-  return (
-    <div className="relative" onMouseEnter={openOnHover} onMouseLeave={closeWithGrace}>
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-expanded={isOpen}
-        aria-controls="candidate-tools-menu"
-        onClick={toggleOnClick}
-        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] ${
-          isOpen ? 'bg-slate-100/80 text-[#49BBBD]' : 'text-slate-700 hover:bg-slate-100/60 hover:text-slate-900'
-        }`}
-      >
-        <Sparkles size={14} className="text-amber-500" aria-hidden="true" />
-        Công cụ
-        <ChevronDown
-          size={14}
-          className={`transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#49BBBD]' : 'text-slate-400'}`}
-          aria-hidden="true"
-        />
-      </button>
-      {isOpen && (
-        <div
-          style={{ left: panelLeft }}
-          className="fixed top-16 w-[min(28rem,calc(100vw-2rem))] pt-1"
-        >
-          <span
-            aria-hidden="true"
-            style={{ left: anchorX }}
-            className="fixed top-[4.25rem] z-10 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-l border-t border-slate-200/80 bg-white"
-          />
-          <div
-            id="candidate-tools-menu"
-            role="menu"
-            className="motion-dropdown overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-2 shadow-premium backdrop-blur-md ring-1 ring-slate-900/5"
-          >
-            {candidateToolsGroup.items.map(({ to, label, description, icon: Icon }) => (
-              <Link
-                key={to}
-                to={to}
-                role="menuitem"
-                onClick={onClose}
-                className="group flex items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
-              >
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#49BBBD]/10 text-[#49BBBD] transition-colors group-hover:bg-[#49BBBD] group-hover:text-white">
-                  <Icon size={15} aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-semibold text-slate-800 transition-colors group-hover:text-[#49BBBD]">
-                    {label}
-                  </span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">{description}</span>
-                </span>
-                <ArrowRight
-                  data-menu-hover-arrow
-                  size={15}
-                  className="mt-2 shrink-0 -translate-x-1 text-[#15999B] opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
-                  aria-hidden="true"
-                />
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
 function MobileCandidateNavigation({ onNavigate }: { onNavigate: () => void }) {
   const [openSection, setOpenSection] = useState<number | null>(null)
-  const mobileGroups = [...candidateNavigationGroups, candidateToolsGroup]
+  const mobileGroups = candidateNavigationGroups
 
   return (
     <div className="space-y-1">
@@ -708,17 +690,29 @@ function MobileCandidateNavigation({ onNavigate }: { onNavigate: () => void }) {
             </button>
             {isOpen && (
               <div id={panelId} className="border-t border-slate-200/60 bg-white px-2 py-1.5">
-                {group.items.map(({ to, label, icon: Icon }) => (
-                  <Link
-                    key={to}
-                    to={to}
-                    onClick={onNavigate}
-                    className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#49BBBD]"
-                  >
-                    <Icon size={16} className="text-slate-400" aria-hidden="true" />
-                    {label}
-                  </Link>
-                ))}
+                {group.items.map(({ to, label, icon: Icon }) => {
+                  const isLucyJobRecommend = to === '/candidate/job-recommendations'
+                  const isLucyCvRecommend = to === '/candidate/cvs/ai-recommend'
+                  return (
+                    <Link
+                      key={to}
+                      to={to}
+                      onClick={onNavigate}
+                      className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#49BBBD]"
+                    >
+                      {isLucyJobRecommend || isLucyCvRecommend ? (
+                        <LucyMascot
+                          variant={isLucyJobRecommend ? 'sparkle' : 'confident'}
+                          size="xxs"
+                          className="drop-shadow-none"
+                        />
+                      ) : (
+                        <Icon size={16} className="text-slate-400" aria-hidden="true" />
+                      )}
+                      <span className="min-w-0 flex-1">{label}</span>
+                    </Link>
+                  )
+                })}
               </div>
             )}
           </div>
@@ -734,6 +728,7 @@ export default function Header() {
   const { pathname } = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [openMenu, setOpenMenu] = useState<string | null>(null)
+  const [avatarDialogOpen, setAvatarDialogOpen] = useState(false)
   const menuRootRef = useRef<HTMLElement>(null)
   const isCandidatePlatform = !user || user.role === 'CANDIDATE'
   const workspaceNavigation =
@@ -780,9 +775,10 @@ export default function Header() {
   }
 
   const handleLogout = () => {
+    const isCandidate = user?.role === 'CANDIDATE'
     logout()
     closeMenus()
-    navigate('/')
+    navigate(isCandidate ? '/login' : '/', { replace: isCandidate })
   }
 
   const topLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -844,12 +840,6 @@ export default function Header() {
                     />
                   )
                 ))}
-                <ToolsDropdown
-                  isOpen={openMenu === 'tools'}
-                  onOpen={() => setOpenMenu('tools')}
-                  onToggle={() => setOpenMenu((current) => (current === 'tools' ? null : 'tools'))}
-                  onClose={() => setOpenMenu((current) => (current === 'tools' ? null : current))}
-                />
               </nav>
             ) : (
               <nav className="flex items-center gap-2" aria-label="Điều hướng chính">
@@ -881,10 +871,12 @@ export default function Header() {
                   <CandidateAccountMenu
                     name={user.full_name}
                     email={user.email}
+                    avatarUrl={user.avatar_url}
                     isOpen={openMenu === 'account'}
                     onOpen={() => setOpenMenu('account')}
                     onToggle={() => setOpenMenu((current) => (current === 'account' ? null : 'account'))}
                     onClose={() => setOpenMenu((current) => (current === 'account' ? null : current))}
+                    onEditAvatar={() => setAvatarDialogOpen(true)}
                     onLogout={handleLogout}
                   />
                 </>
@@ -967,7 +959,23 @@ export default function Header() {
                 {user.role === 'CANDIDATE' && (
                   <>
                     <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-3.5 py-2.5">
-                      <UserAvatar name={user.full_name} />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeMenus()
+                          setAvatarDialogOpen(true)
+                        }}
+                        aria-label={user.avatar_url ? 'Đổi ảnh đại diện' : 'Thêm ảnh đại diện'}
+                        className="relative shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
+                      >
+                        <UserAvatar name={user.full_name} avatarUrl={user.avatar_url} />
+                        <span
+                          className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#49BBBD] text-white ring-2 ring-white"
+                          aria-hidden="true"
+                        >
+                          <Camera size={9} />
+                        </span>
+                      </button>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold text-slate-900">{user.full_name}</p>
                         <p className="text-xs text-slate-500">Ứng viên</p>
@@ -1017,6 +1025,16 @@ export default function Header() {
             )}
           </div>
         </div>
+      )}
+
+      {avatarDialogOpen && user && (
+        <AccountAvatarDialog
+          open={avatarDialogOpen}
+          onClose={() => setAvatarDialogOpen(false)}
+          fullName={user.full_name}
+          avatarUrl={user.avatar_url}
+          variant={user.role === 'RECRUITER' ? 'recruiter' : 'candidate'}
+        />
       )}
     </header>
   )

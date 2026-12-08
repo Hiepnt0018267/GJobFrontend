@@ -3,16 +3,42 @@ export type FeedbackTopic =
   | 'AI_MATCHING'
   | 'JOB_SEARCH'
   | 'JOB_NOTIFICATION'
+  | 'JOB_POSTING'
+  | 'CANDIDATE_MANAGEMENT'
+  | 'SUBSCRIPTION_PAYMENT'
   | 'WEBSITE_UI_UX'
   | 'OTHER'
 
+export type FeedbackAudience = 'candidate' | 'recruiter'
+
 export type FeedbackStatus = 'NEW' | 'IN_REVIEW' | 'RESOLVED'
+
+export const CANDIDATE_FEEDBACK_TOPICS: FeedbackTopic[] = [
+  'CV_TOOL',
+  'AI_MATCHING',
+  'JOB_SEARCH',
+  'JOB_NOTIFICATION',
+  'WEBSITE_UI_UX',
+  'OTHER',
+]
+
+export const RECRUITER_FEEDBACK_TOPICS: FeedbackTopic[] = [
+  'JOB_POSTING',
+  'CANDIDATE_MANAGEMENT',
+  'AI_MATCHING',
+  'SUBSCRIPTION_PAYMENT',
+  'WEBSITE_UI_UX',
+  'OTHER',
+]
 
 export const FEEDBACK_TOPIC_LABELS: Record<FeedbackTopic, string> = {
   CV_TOOL: 'Công cụ tạo CV',
   AI_MATCHING: 'Tính năng AI Matching',
   JOB_SEARCH: 'Tìm kiếm và lọc việc làm',
   JOB_NOTIFICATION: 'Thông báo việc làm',
+  JOB_POSTING: 'Đăng & quản lý tin tuyển dụng',
+  CANDIDATE_MANAGEMENT: 'Quản lý & sàng lọc ứng viên',
+  SUBSCRIPTION_PAYMENT: 'Gói dịch vụ & thanh toán',
   WEBSITE_UI_UX: 'Giao diện / Trải nghiệm web',
   OTHER: 'Khác',
 }

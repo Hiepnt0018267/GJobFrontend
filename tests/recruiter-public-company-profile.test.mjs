@@ -15,8 +15,8 @@ test('recruiter company profile explains which data is public and keeps personal
 })
 
 test('profile and edit pages link to the public company page by recruiter profile id', () => {
-  assert.match(profileSource, /to=\{`\/companies\/\$\{profile\.id\}`\}/)
-  assert.match(editSource, /to=\{`\/companies\/\$\{profile\.id\}`\}/)
+  assert.match(profileSource, /to=\{`\/companies\/\$\{profile\.company_id\}`\}/)
+  assert.match(editSource, /to=\{`\/companies\/\$\{profile\.company_id\}`\}/)
   assert.match(profileSource, /Xem trang công ty/)
   assert.match(editSource, /Xem trang công ty/)
 })

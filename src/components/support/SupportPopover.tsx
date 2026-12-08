@@ -1,20 +1,29 @@
-import { ChevronRight, ExternalLink, Headset, HelpCircle, ShieldAlert, X } from 'lucide-react'
+import { ChevronRight, CreditCard, ExternalLink, FileCheck2, Headset, HelpCircle, ShieldAlert, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import GJobLogo from '../brand/GJobLogo'
 import { getSupportConfig } from '../../config/supportConfig'
+import type { FeedbackAudience } from '../../types/feedback'
 
 export type SupportPopoverProps = {
   isOpen: boolean
   onClose: () => void
+  audience?: FeedbackAudience
+  triggerButtonId?: string
 }
 
-export default function SupportPopover({ isOpen, onClose }: SupportPopoverProps) {
+export default function SupportPopover({
+  isOpen,
+  onClose,
+  audience = 'candidate',
+  triggerButtonId = 'quick-dock-support',
+}: SupportPopoverProps) {
   const popoverRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   const config = getSupportConfig()
   const zaloUrl = config.zaloUrl || 'https://zalo.me/0325368492'
   const supportEmail = config.email || 'hiepbosv2@gmail.com'
+  const isRecruiter = audience === 'recruiter'
 
   // Close on Escape key
   useEffect(() => {
@@ -39,7 +48,7 @@ export default function SupportPopover({ isOpen, onClose }: SupportPopoverProps)
     const handlePointerDown = (event: MouseEvent | TouchEvent) => {
       const target = event.target as Node
       // Do not close if clicking inside popover or on the quick dock support button
-      const supportButton = document.getElementById('quick-dock-support')
+      const supportButton = document.getElementById(triggerButtonId)
       if (popoverRef.current && !popoverRef.current.contains(target) && (!supportButton || !supportButton.contains(target))) {
         onClose()
       }
@@ -49,14 +58,9 @@ export default function SupportPopover({ isOpen, onClose }: SupportPopoverProps)
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown)
     }
-  }, [isOpen, onClose])
+  }, [isOpen, onClose, triggerButtonId])
 
   if (!isOpen) return null
-
-  const handleNavigateToHelp = (categorySlug: string) => {
-    onClose()
-    navigate(`/help?category=${categorySlug}`)
-  }
 
   return (
     <div
@@ -70,7 +74,7 @@ export default function SupportPopover({ isOpen, onClose }: SupportPopoverProps)
       <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 p-4 sm:px-5 sm:py-3.5">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white p-1 shadow-sm border border-slate-100">
-            <GJobLogo variant="mark" className="h-6 w-6" />
+            <GJobLogo palette={isRecruiter ? 'monochrome' : 'brand'} variant="mark" className="h-6 w-6" />
           </div>
           <div>
             <h2 className="text-sm font-bold text-slate-950 font-[Plus_Jakarta_Sans,sans-serif]">
@@ -93,52 +97,111 @@ export default function SupportPopover({ isOpen, onClose }: SupportPopoverProps)
 
       {/* 4 Action Menu Rows */}
       <div className="divide-y divide-slate-100 p-2 text-sm text-slate-700">
-        {/* Item 1: Hướng dẫn tìm việc an toàn */}
-        <button
-          type="button"
-          onClick={() => handleNavigateToHelp('safety')}
-          className="btn-press flex w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors hover:bg-teal-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
-        >
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#15999B] ring-1 ring-teal-200/70">
-              <ShieldAlert size={18} aria-hidden="true" />
-            </span>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs sm:text-sm font-bold text-slate-900 leading-tight">
-                  Hướng dẫn tìm việc an toàn
+        {isRecruiter ? (
+          <>
+            {/* Recruiter Item 1: Hướng dẫn đăng tin & duyệt hồ sơ (opens in new tab) */}
+            <Link
+              to="/help/recruiter?category=recruiter-jobs"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onClose}
+              className="btn-press flex w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#1C1C1C] ring-1 ring-slate-200">
+                  <FileCheck2 size={18} aria-hidden="true" />
                 </span>
-                <span className="text-[10px] font-bold text-rose-500">*</span>
+                <div>
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 leading-tight">
+                    Hướng dẫn đăng tin & duyệt hồ sơ
+                  </span>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Quy định kiểm duyệt tin & mẹo thu hút ứng viên
+                  </p>
+                </div>
               </div>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                Nhận diện cơ hội minh bạch & phòng ngừa rủi ro
-              </p>
-            </div>
-          </div>
-          <ChevronRight size={16} className="text-slate-400 shrink-0" aria-hidden="true" />
-        </button>
+              <ExternalLink size={15} className="text-slate-400 shrink-0" aria-hidden="true" />
+            </Link>
 
-        {/* Item 2: Các câu hỏi thường gặp */}
-        <button
-          type="button"
-          onClick={() => handleNavigateToHelp('cv')}
-          className="btn-press flex w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
-        >
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70">
-              <HelpCircle size={18} aria-hidden="true" />
-            </span>
-            <div>
-              <span className="text-xs sm:text-sm font-semibold text-slate-900 leading-tight">
-                Các câu hỏi thường gặp
-              </span>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                Giải đáp nhanh về tạo CV, ứng tuyển & AI Matching
-              </p>
-            </div>
-          </div>
-          <ChevronRight size={16} className="text-slate-400 shrink-0" aria-hidden="true" />
-        </button>
+            {/* Recruiter Item 2: Gói dịch vụ & thanh toán */}
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                navigate('/recruiter/plans')
+              }}
+              className="btn-press flex w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#1C1C1C] ring-1 ring-slate-200">
+                  <CreditCard size={18} aria-hidden="true" />
+                </span>
+                <div>
+                  <span className="text-xs sm:text-sm font-semibold text-slate-900 leading-tight">
+                    Gói dịch vụ & thanh toán
+                  </span>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Xem hạn mức gói tuyển dụng & nâng cấp dịch vụ
+                  </p>
+                </div>
+              </div>
+              <ChevronRight size={16} className="text-slate-400 shrink-0" aria-hidden="true" />
+            </button>
+          </>
+        ) : (
+          <>
+            {/* Item 1: Hướng dẫn tìm việc an toàn (opens in new tab) */}
+            <Link
+              to="/help?category=safety"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onClose}
+              className="btn-press flex w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors hover:bg-teal-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#15999B] ring-1 ring-teal-200/70">
+                  <ShieldAlert size={18} aria-hidden="true" />
+                </span>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs sm:text-sm font-bold text-slate-900 leading-tight">
+                      Hướng dẫn tìm việc an toàn
+                    </span>
+                    <span className="text-[10px] font-bold text-rose-500">*</span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Nhận diện cơ hội minh bạch & phòng ngừa rủi ro
+                  </p>
+                </div>
+              </div>
+              <ExternalLink size={15} className="text-slate-400 shrink-0" aria-hidden="true" />
+            </Link>
+
+            {/* Item 2: Các câu hỏi thường gặp (opens in new tab) */}
+            <Link
+              to="/help?category=cv"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onClose}
+              className="btn-press flex w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70">
+                  <HelpCircle size={18} aria-hidden="true" />
+                </span>
+                <div>
+                  <span className="text-xs sm:text-sm font-semibold text-slate-900 leading-tight">
+                    Các câu hỏi thường gặp
+                  </span>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Giải đáp nhanh về tạo CV, ứng tuyển & AI Matching
+                  </p>
+                </div>
+              </div>
+              <ExternalLink size={15} className="text-slate-400 shrink-0" aria-hidden="true" />
+            </Link>
+          </>
+        )}
 
         {/* Item 3: Hỗ trợ qua Zalo */}
         <a

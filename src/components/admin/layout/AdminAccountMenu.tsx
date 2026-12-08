@@ -1,4 +1,4 @@
-import { Briefcase, ChevronDown, Globe, LogOut } from 'lucide-react'
+import { Briefcase, ChevronDown, ExternalLink, Globe, LogOut } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -50,21 +50,31 @@ export default function AdminAccountMenu({ name, email, open, onOpen, onToggle, 
             <div className="p-1.5 space-y-0.5">
               <Link
                 to="/"
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={onClose}
                 role="menuitem"
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100/80 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1C1C]"
+                className="flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100/80 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1C1C]"
               >
-                <Globe size={16} className="text-slate-400" aria-hidden="true" />
-                Trang chủ GJob
+                <span className="flex items-center gap-2.5">
+                  <Globe size={16} className="text-slate-400" aria-hidden="true" />
+                  Trang chủ GJob
+                </span>
+                <ExternalLink size={13} className="text-slate-400" aria-hidden="true" />
               </Link>
               <Link
                 to="/jobs"
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={onClose}
                 role="menuitem"
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100/80 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1C1C]"
+                className="flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100/80 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1C1C]"
               >
-                <Briefcase size={16} className="text-slate-400" aria-hidden="true" />
-                Cổng việc làm
+                <span className="flex items-center gap-2.5">
+                  <Briefcase size={16} className="text-slate-400" aria-hidden="true" />
+                  Cổng việc làm
+                </span>
+                <ExternalLink size={13} className="text-slate-400" aria-hidden="true" />
               </Link>
             </div>
             <div className="border-t border-slate-100 p-1.5">

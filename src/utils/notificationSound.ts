@@ -48,34 +48,24 @@ export function shouldPlayNotificationSound(previousCount: number | null, nextCo
   return previousCount !== null && nextCount > previousCount
 }
 
-export async function enableNotificationSound(): Promise<void> {
+export async function enableNotificationSound(): Promise<boolean> {
   const context = getAudioContext()
-  if (!context || context.state === 'running') return
+  if (!context) return false
+  if (context.state === 'running') return true
 
   try {
     await context.resume()
   } catch {
     // Browser autoplay policy may keep audio suspended until a later interaction.
   }
+  return (context.state as AudioContextState) === 'running'
 }
 
 export function playNotificationSound(): void {
   const context = getAudioContext()
-  if (!context) return
+  if (!context || context.state !== 'running') return
 
-  const play = () => {
-    const startsAt = context.currentTime + 0.01
-    scheduleNote(context, 784, startsAt, 0.24, NOTE_VOLUME)
-    scheduleNote(context, 1046.5, startsAt + 0.1, 0.32, NOTE_VOLUME * 0.82)
-  }
-
-  if (context.state === 'running') {
-    play()
-  } else if (context.state === 'suspended') {
-    context.resume().then(() => {
-      if (context.state === 'running') {
-        play()
-      }
-    }).catch(() => {})
-  }
+  const startsAt = context.currentTime + 0.01
+  scheduleNote(context, 784, startsAt, 0.24, NOTE_VOLUME)
+  scheduleNote(context, 1046.5, startsAt + 0.1, 0.32, NOTE_VOLUME * 0.82)
 }

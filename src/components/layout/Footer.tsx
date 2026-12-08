@@ -2,7 +2,13 @@ import { Link } from 'react-router-dom'
 import { Shield, Heart } from 'lucide-react'
 import GJobLogo from '../brand/GJobLogo'
 
-const FOOTER_LINKS = {
+type FooterLinkItem = {
+  label: string
+  to: string
+  newTab?: boolean
+}
+
+const FOOTER_LINKS: Record<'discovery' | 'candidates' | 'employers', FooterLinkItem[]> = {
   discovery: [
     { label: 'Trang chủ', to: '/' },
     { label: 'Tất cả việc làm', to: '/jobs' },
@@ -12,13 +18,14 @@ const FOOTER_LINKS = {
   candidates: [
     { label: 'Khám phá việc làm', to: '/jobs' },
     { label: 'Tạo CV chuyên nghiệp', to: '/candidate/cvs/templates/styles' },
+    { label: 'Trung tâm trợ giúp', to: '/help', newTab: true },
     { label: 'Đăng nhập ứng viên', to: '/login' },
     { label: 'Đăng ký tài khoản', to: '/register' },
   ],
   employers: [
     { label: 'Đăng tin tuyển dụng', to: '/recruiter/jobs/create' },
     { label: 'Dashboard tuyển dụng', to: '/recruiter' },
-    { label: 'Tìm kiếm hồ sơ ứng viên', to: '/login' },
+    { label: 'Trung tâm trợ giúp NTD', to: '/help/recruiter', newTab: true },
     { label: 'Báo giá dịch vụ', to: '/login' },
   ],
 }
@@ -73,6 +80,8 @@ export default function Footer() {
                 <li key={link.label}>
                   <Link
                     to={link.to}
+                    target={link.newTab ? '_blank' : undefined}
+                    rel={link.newTab ? 'noopener noreferrer' : undefined}
                     className="text-sm text-slate-400 hover:text-white transition-colors"
                   >
                     {link.label}
@@ -92,6 +101,8 @@ export default function Footer() {
                 <li key={link.label}>
                   <Link
                     to={link.to}
+                    target={link.newTab ? '_blank' : undefined}
+                    rel={link.newTab ? 'noopener noreferrer' : undefined}
                     className="text-sm text-slate-400 hover:text-white transition-colors"
                   >
                     {link.label}
