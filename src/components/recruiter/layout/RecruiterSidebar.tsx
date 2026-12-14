@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { recruiterNavigationGroups } from '../../../config/recruiterNavigation'
 import { useAuth } from '../../../hooks/useAuth'
+import { useConnectUnreadCount } from '../../../hooks/useConnectUnreadCount'
+import { formatConnectBadgeCount } from '../../../utils/connectEvents'
 import RecruiterAccountMenu from './RecruiterAccountMenu'
 import GJobLogo from '../../brand/GJobLogo'
 
@@ -12,12 +14,14 @@ export default function RecruiterSidebar({ collapsed = false, hoverExpanded = fa
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
+  const { unreadCount: connectUnread, pendingCount: connectPending } = useConnectUnreadCount()
+  const connectBadge = formatConnectBadgeCount(connectUnread, connectPending, 'RECRUITER')
   const [accountOpen, setAccountOpen] = useState(false)
   const compact = collapsed && !mobile
   const expanded = !compact || hoverExpanded
   const handleMouseEnter = () => { if (compact) onHoverChange?.(true) }
   const handleMouseLeave = () => { if (compact) onHoverChange?.(false) }
-  const handleLogout = () => { logout(); setAccountOpen(false); onNavigate?.(); navigate('/') }
+  const handleLogout = () => { logout(); setAccountOpen(false); onNavigate?.(); navigate('/login', { replace: true }) }
 
   return (
     <aside
@@ -50,22 +54,59 @@ export default function RecruiterSidebar({ collapsed = false, hoverExpanded = fa
                   const activeClass = 'bg-[#1C1C1C]/[0.05] text-[#1C1C1C] font-medium'
                   const inactiveClass = 'text-slate-600 hover:bg-[#1C1C1C]/[0.025] hover:text-[#1C1C1C]'
 
-                  return (
-                    <NavLink
-                      key={to}
-                      to={to}
-                      onClick={onNavigate}
-                      className={`group flex h-9.5 items-center rounded-xl text-sm transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C] font-[Inter,sans-serif] ${expanded ? 'gap-3 px-3' : 'justify-center px-0'} ${active ? activeClass : inactiveClass}`}
-                      aria-current={active ? 'page' : undefined}
-                      aria-label={!expanded ? label : undefined}
-                      title={!expanded ? label : undefined}
-                    >
+                  const isConnectItem = to === '/recruiter/connect'
+                  const linkClass = `group relative flex h-9.5 items-center rounded-xl text-sm transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C] font-[Inter,sans-serif] ${expanded ? 'gap-3 px-3' : 'justify-center px-0'} ${active ? activeClass : inactiveClass}`
+                  const content = (
+                    <>
                       <Icon
                         size={17}
                         className={active ? 'text-[#1C1C1C] shrink-0' : 'text-slate-400 shrink-0 transition-colors group-hover:text-slate-600'}
                         aria-hidden="true"
                       />
-                      <span className={expanded ? undefined : 'sr-only'}>{label}</span>
+                      <span className={expanded ? 'flex-1 truncate' : 'sr-only'}>{label}</span>
+                      {isConnectItem && connectBadge && (
+                        expanded ? (
+                          <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#1C1C1C] px-1.5 text-[10px] font-bold text-white">
+                            {connectBadge}
+                          </span>
+                        ) : (
+                          <span
+                            className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#1C1C1C] ring-2 ring-white"
+                            aria-hidden="true"
+                          />
+                        )
+                      )}
+                    </>
+                  )
+
+                  if (isConnectItem) {
+                    return (
+                      <a
+                        key={to}
+                        href={to}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={onNavigate}
+                        className={linkClass}
+                        aria-label={!expanded ? label : undefined}
+                        title={!expanded ? label : undefined}
+                      >
+                        {content}
+                      </a>
+                    )
+                  }
+
+                  return (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      onClick={onNavigate}
+                      className={linkClass}
+                      aria-current={active ? 'page' : undefined}
+                      aria-label={!expanded ? label : undefined}
+                      title={!expanded ? label : undefined}
+                    >
+                      {content}
                     </NavLink>
                   )
                 })}

@@ -1,8 +1,24 @@
 export const DATA_REFRESH_EVENT = 'gjob:data-refresh'
 const DATA_REFRESH_CHANNEL = 'gjob:data-refresh-channel'
+const TAB_ORIGIN_ID =
+  typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `tab-${Date.now()}-${Math.random().toString(36).slice(2)}`
 
 type DataRefreshOptions = {
   local?: boolean
+}
+
+type DataRefreshMessage = {
+  type: typeof DATA_REFRESH_EVENT
+  origin: string
+}
+
+function isExternalRefreshMessage(data: unknown): boolean {
+  if (data === DATA_REFRESH_EVENT) return true
+  if (typeof data !== 'object' || data === null) return false
+  const msg = data as Partial<DataRefreshMessage>
+  return msg.type === DATA_REFRESH_EVENT && msg.origin !== TAB_ORIGIN_ID
 }
 
 /**
@@ -15,7 +31,8 @@ export function notifyDataRefresh({ local = true }: DataRefreshOptions = {}): vo
 
   if (typeof BroadcastChannel === 'undefined') return
   const channel = new BroadcastChannel(DATA_REFRESH_CHANNEL)
-  channel.postMessage(DATA_REFRESH_EVENT)
+  const payload: DataRefreshMessage = { type: DATA_REFRESH_EVENT, origin: TAB_ORIGIN_ID }
+  channel.postMessage(payload)
   channel.close()
 }
 
@@ -24,7 +41,7 @@ export function subscribeToExternalDataRefresh(onRefresh: () => void): () => voi
   if (typeof BroadcastChannel === 'undefined') return () => undefined
   const channel = new BroadcastChannel(DATA_REFRESH_CHANNEL)
   channel.onmessage = (event: MessageEvent<unknown>) => {
-    if (event.data === DATA_REFRESH_EVENT) onRefresh()
+    if (isExternalRefreshMessage(event.data)) onRefresh()
   }
   return () => channel.close()
 }

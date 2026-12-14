@@ -86,6 +86,7 @@ test('avatar menu opens the settings hub without duplicating service management'
   })))
   assert.match(withAvatarHtml, /aria-label="Đổi ảnh đại diện"/)
   assert.match(html, /href="\/recruiter\/settings"/)
+  assert.doesNotMatch(html, /Về trang chủ|href="\/"/)
   assert.doesNotMatch(html, /Hồ sơ công ty|href="\/recruiter\/profile"/)
   assert.doesNotMatch(html, /Quản lý dịch vụ|href="\/recruiter\/plans"/)
   assert.equal(recruiterNavigation.recruiterNavigationGroups.flatMap((group) => group.items).some((item) => item.to === '/recruiter/plans'), false)

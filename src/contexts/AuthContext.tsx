@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .getMe()
           .then((me) => {
             setUser(me)
-            setToken(savedToken)
+            setToken(tokenStorage.get())
           })
           .catch(() => {
             tokenStorage.remove()
@@ -46,9 +46,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  // ── Multi-tab auth synchronization ─────────────────────────────────────────
+  // ── Multi-tab & same-tab auth synchronization ─────────────────────────────
   useEffect(() => {
-    return subscribeAuthSync((msg) => {
+    const unsubscribe = subscribeAuthSync((msg) => {
       if (msg.type === 'AUTH_LOGOUT') {
         setUser(null)
         setToken(null)
@@ -56,6 +56,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setToken(msg.accessToken)
       }
     })
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === 'gjob_token' && event.newValue === null) {
+        setUser(null)
+        setToken(null)
+      } else if (event.key === 'gjob_token' && typeof event.newValue === 'string') {
+        setToken(event.newValue)
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => {
+      unsubscribe()
+      window.removeEventListener('storage', onStorage)
+    }
   }, [])
 
   // ── login ─────────────────────────────────────────────────────────────────

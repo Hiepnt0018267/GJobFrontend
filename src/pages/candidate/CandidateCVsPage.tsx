@@ -1,10 +1,11 @@
-import { AlertCircle, Eye, FilePlus2, FileText, LoaderCircle, Pencil, RefreshCw, Star, Trash2, Upload } from 'lucide-react'
-import { useCallback, useRef, useState } from 'react'
+import { AlertCircle, Eye, FilePlus2, FileText, Globe2, LoaderCircle, Pencil, RefreshCw, Star, Trash2, Upload } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import CVUploadDialog from '../../components/cv/CVUploadDialog'
 import { useDataRefreshVersion } from '../../hooks/useDataRefreshVersion'
 import { usePaginatedQuery } from '../../hooks/usePaginatedQuery'
 import { useToast } from '../../hooks/useToast'
+import { candidatePublicProfileService } from '../../services/candidatePublicProfileService'
 import { cvService } from '../../services/cvService'
 import { cvFileTypeLabel, cvSourceLabel, formatFileSize, isBuilderCV, type CV, type CVListItem, type CVListResponse } from '../../types/cv'
 import { notifyDataRefresh } from '../../utils/dataRefresh'
@@ -14,8 +15,6 @@ import { candidateCVReadinessMeta, getCandidateCVReadiness } from '../../utils/c
 
 const formatDate = (value: string) => new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium' }).format(new Date(value))
 
-const uploadedCVStatus = (cv: CVListItem) => candidateCVReadinessMeta[getCandidateCVReadiness(cv)]
-
 export default function CandidateCVsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const refreshVersion = useDataRefreshVersion()
@@ -24,10 +23,33 @@ export default function CandidateCVsPage() {
   const [extractionBusy, setExtractionBusy] = useState<string | null>(null)
   const extractionLock = useRef(false)
   const [uploadOpenedManually, setUploadOpenedManually] = useState(false)
+  const [publicCvId, setPublicCvId] = useState<string | null>(null)
   const uploadOpen = uploadOpenedManually || searchParams.get('upload') === '1'
   const { data, error, isInitialLoading, isFetching, refetch, replaceData } = usePaginatedQuery<CVListResponse>({ queryKey: 'candidate-cvs', refreshKey: refreshVersion, fetcher: useCallback(() => cvService.getCVs(), []) })
   const items = data?.items ?? []
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+    candidatePublicProfileService
+      .getPublicProfile(controller.signal)
+      .then((profile) => {
+        if (!active) return
+        setPublicCvId(profile.is_public ? profile.public_cv_id : null)
+      })
+      .catch(() => {
+        if (active) setPublicCvId(null)
+      })
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [refreshVersion])
   const replace = (updated: CV) => replaceData({ items: items.map((item) => item.id === updated.id ? updated : { ...item, is_default: updated.is_default }), total: data?.total ?? items.length })
+  const effectiveReadiness = (cv: CVListItem) =>
+    extractionBusy === cv.id && !isBuilderCV(cv) && cv.is_matchable !== true
+      ? 'PROCESSING'
+      : getCandidateCVReadiness(cv)
 
   const closeUpload = () => {
     setUploadOpenedManually(false)
@@ -168,7 +190,19 @@ export default function CandidateCVsPage() {
                           <h3 className="truncate font-bold text-slate-900">{item.title}</h3>
                           <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">{cvSourceLabel(item)}</span>
                           {item.is_default && <span className="rounded-full bg-teal-50 px-2 py-1 text-xs font-semibold text-[#49BBBD]">Mặc định</span>}
-                          {!isBuilderCV(item) && <span className={`rounded-full px-2 py-1 text-xs font-semibold ${uploadedCVStatus(item).className}`}>{uploadedCVStatus(item).label}</span>}
+                          {publicCvId === item.id && (
+                            <Link
+                              to="/candidate/profile#public-profile"
+                              className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                            >
+                              <Globe2 size={12} />
+                              Đang công khai trên hồ sơ
+                            </Link>
+                          )}
+                          {!isBuilderCV(item) && (() => {
+                            const statusMeta = candidateCVReadinessMeta[effectiveReadiness(item)]
+                            return <span className={`rounded-full px-2 py-1 text-xs font-semibold ${statusMeta.className}`}>{statusMeta.label}</span>
+                          })()}
                         </div>
                         {isBuilderCV(item) ? (
                           <p className="mt-2 truncate text-xs text-slate-500">{item.template.name} · Cập nhật {formatDate(item.updated_at)}</p>
@@ -190,7 +224,7 @@ export default function CandidateCVsPage() {
                           <Pencil size={14} />Chỉnh sửa
                         </Link>
                       )}
-                      {!isBuilderCV(item) && getCandidateCVReadiness(item) === 'NEEDS_RETRY' && (
+                      {!isBuilderCV(item) && effectiveReadiness(item) === 'NEEDS_RETRY' && (
                         <button type="button" disabled={extractionBusy !== null} onClick={() => void processExtraction(item.id)} aria-label={`Thử lại xử lý ${item.title}`} className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-50 disabled:cursor-wait disabled:opacity-50">
                           <RefreshCw size={14} />{extractionBusy === item.id ? 'Đang thử lại…' : 'Thử lại'}
                         </button>

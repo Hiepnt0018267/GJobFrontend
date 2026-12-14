@@ -6,6 +6,7 @@ export type AuthSyncMessage =
 const CHANNEL_NAME = 'gjob_auth_sync'
 
 let channel: BroadcastChannel | null = null
+const localListeners = new Set<(msg: AuthSyncMessage) => void>()
 
 function getChannel(): BroadcastChannel | null {
   if (typeof window === 'undefined') return null
@@ -17,6 +18,15 @@ function getChannel(): BroadcastChannel | null {
 }
 
 export function broadcastAuthEvent(message: AuthSyncMessage): void {
+  // Notify same-tab subscribers (BroadcastChannel does not deliver back to the sender instance)
+  for (const listener of Array.from(localListeners)) {
+    try {
+      listener(message)
+    } catch {
+      // Never let one subscriber break others
+    }
+  }
+
   try {
     const ch = getChannel()
     if (ch) {
@@ -28,8 +38,13 @@ export function broadcastAuthEvent(message: AuthSyncMessage): void {
 }
 
 export function subscribeAuthSync(handler: (msg: AuthSyncMessage) => void): () => void {
+  localListeners.add(handler)
   const ch = getChannel()
-  if (!ch) return () => {}
+  if (!ch) {
+    return () => {
+      localListeners.delete(handler)
+    }
+  }
 
   const onMessage = (event: MessageEvent) => {
     if (event.data && typeof event.data === 'object' && 'type' in event.data) {
@@ -39,6 +54,7 @@ export function subscribeAuthSync(handler: (msg: AuthSyncMessage) => void): () =
 
   ch.addEventListener('message', onMessage)
   return () => {
+    localListeners.delete(handler)
     ch.removeEventListener('message', onMessage)
   }
 }

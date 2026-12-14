@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, Building2, LayoutDashboard, UsersRound, type LucideIcon } from 'lucide-react'
+import { BriefcaseBusiness, Building2, LayoutDashboard, MessageSquare, UserSearch, UsersRound, type LucideIcon } from 'lucide-react'
 
 export type RecruiterNavigationItem = {
   label: string
@@ -19,7 +19,15 @@ const isRecruiterJobs = (pathname: string) => within('/recruiter/jobs')(pathname
 
 export const recruiterNavigationGroups: RecruiterNavigationGroup[] = [
   { label: 'Tổng quan', items: [{ label: 'Tổng quan', to: '/recruiter', icon: LayoutDashboard, isActive: exact('/recruiter') }] },
-  { label: 'Tuyển dụng', items: [{ label: 'Tin tuyển dụng', to: '/recruiter/jobs', icon: BriefcaseBusiness, isActive: isRecruiterJobs }, { label: 'Ứng viên', to: '/recruiter/applications', icon: UsersRound, isActive: isRecruiterApplications }] },
+  {
+    label: 'Tuyển dụng',
+    items: [
+      { label: 'Tin tuyển dụng', to: '/recruiter/jobs', icon: BriefcaseBusiness, isActive: isRecruiterJobs },
+      { label: 'Ứng viên', to: '/recruiter/applications', icon: UsersRound, isActive: isRecruiterApplications },
+      { label: 'Tìm ứng viên', to: '/recruiter/talents', icon: UserSearch, isActive: within('/recruiter/talents') },
+      { label: 'Tin nhắn', to: '/recruiter/connect', icon: MessageSquare, isActive: within('/recruiter/connect') },
+    ],
+  },
   { label: 'Doanh nghiệp', items: [{ label: 'Hồ sơ công ty', to: '/recruiter/profile', icon: Building2, isActive: within('/recruiter/profile') }] },
 ]
 
@@ -35,6 +43,9 @@ const pageMeta: Array<{ matches: (pathname: string) => boolean; meta: RecruiterP
   { matches: (pathname) => /^\/recruiter\/jobs\/[^/]+\/edit$/.test(pathname), meta: { title: 'Chỉnh sửa tin tuyển dụng', context: 'Tuyển dụng' } },
   { matches: exact('/recruiter/jobs'), meta: { title: 'Tin tuyển dụng', context: 'Tuyển dụng' } },
   { matches: isRecruiterApplications, meta: { title: 'Ứng viên', context: 'Tuyển dụng' } },
+  { matches: exact('/recruiter/talents'), meta: { title: 'Tìm ứng viên', context: 'Tuyển dụng' } },
+  { matches: within('/recruiter/talents'), meta: { title: 'Hồ sơ ứng viên công khai', context: 'Tuyển dụng' } },
+  { matches: within('/recruiter/connect'), meta: { title: 'GJob Connect', context: 'Tuyển dụng' } },
   { matches: within('/recruiter/jobs'), meta: { title: 'Chi tiết tin tuyển dụng', context: 'Tuyển dụng' } },
   { matches: exact('/recruiter/profile/edit'), meta: { title: 'Cập nhật hồ sơ công ty', context: 'Doanh nghiệp' } },
   { matches: within('/recruiter/profile'), meta: { title: 'Hồ sơ công ty', context: 'Doanh nghiệp' } },

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom'
 import CandidateRouteFallback from './components/feedback/CandidateRouteFallback'
+import WorkspaceRouteFallback from './components/feedback/WorkspaceRouteFallback'
 import { useAuth } from './hooks/useAuth'
 import { canRestorePathForRole, dashboardFor } from './utils/dashboardFor'
 import { hasPendingRecruiterOnboarding } from './utils/recruiterOnboarding'
@@ -35,6 +36,7 @@ const FollowedCompaniesPage = lazy(candidateRouteModules.followedCompanies)
 void SavedJobsPage
 void FollowedCompaniesPage
 const CandidateJobRecommendationsPage = lazy(candidateRouteModules.recommendations)
+const CandidateConnectPage = lazy(candidateRouteModules.connect)
 const CandidateSettingsPage = lazy(candidateRouteModules.settings)
 const HelpCenterPage = lazy(candidateRouteModules.help)
 
@@ -48,6 +50,9 @@ const RecruiterJobEditPage = lazy(workspaceRouteModules.recruiterJobEdit)
 const RecruiterJobDetailPage = lazy(workspaceRouteModules.recruiterJobDetail)
 const RecruiterApplicationsPage = lazy(workspaceRouteModules.recruiterApplications)
 const RecruiterApplicationDetailPage = lazy(workspaceRouteModules.recruiterApplicationDetail)
+const RecruiterTalentsPage = lazy(workspaceRouteModules.recruiterTalents)
+const RecruiterTalentDetailPage = lazy(workspaceRouteModules.recruiterTalentDetail)
+const RecruiterConnectPage = lazy(workspaceRouteModules.recruiterConnect)
 const RecruiterPlansPage = lazy(workspaceRouteModules.recruiterPlans)
 const RecruiterPaymentPage = lazy(workspaceRouteModules.recruiterPayment)
 const RecruiterSettingsPage = lazy(workspaceRouteModules.recruiterSettings)
@@ -160,11 +165,12 @@ function App() {
         <Route path="/help/recruiter" element={<HelpCenterPage audience="recruiter" />} />
       </Route>
 
-      {/* ── Standalone AI CV Template Wizard (protected for CANDIDATE, no Footer/QuickDock) ── */}
+      {/* ── Standalone AI CV Template Wizard & GJob Connect (Candidate, no Footer/QuickDock) ── */}
       <Route element={<ProtectedRoute loadingVariant="candidate" />}>
         <Route element={<RoleRoute allowedRoles={['CANDIDATE']} />}>
           <Route element={<Suspense fallback={<CandidateRouteFallback />}><Outlet /></Suspense>}>
             <Route path="/candidate/cvs/ai-recommend" element={<CandidateCVTemplateWizardPage />} />
+            <Route path="/candidate/connect" element={<CandidateConnectPage />} />
           </Route>
         </Route>
       </Route>
@@ -196,6 +202,13 @@ function App() {
 
       {/* ── Protected: must be authenticated ── */}
       <Route element={<ProtectedRoute />}>
+        {/* Standalone Recruiter GJob Connect (full viewport 3-column workspace) */}
+        <Route element={<RoleRoute allowedRoles={['RECRUITER']} />}>
+          <Route element={<Suspense fallback={<WorkspaceRouteFallback />}><Outlet /></Suspense>}>
+            <Route path="/recruiter/connect" element={<RecruiterConnectPage />} />
+          </Route>
+        </Route>
+
         {/* RECRUITER dashboard */}
         <Route element={<RoleRoute allowedRoles={['RECRUITER']} />}>
           <Route element={<RecruiterLayout />}>
@@ -209,6 +222,8 @@ function App() {
             <Route path="/recruiter/jobs/:id" element={<RecruiterJobDetailPage />} />
             <Route path="/recruiter/applications" element={<RecruiterApplicationsPage />} />
             <Route path="/recruiter/applications/:id" element={<RecruiterApplicationDetailPage />} />
+            <Route path="/recruiter/talents" element={<RecruiterTalentsPage />} />
+            <Route path="/recruiter/talents/:candidateId" element={<RecruiterTalentDetailPage />} />
             <Route path="/recruiter/settings" element={<RecruiterSettingsPage />} />
             <Route path="/recruiter/plans" element={<RecruiterPlansPage />} />
             <Route path="/recruiter/payments/:orderId" element={<RecruiterPaymentPage />} />

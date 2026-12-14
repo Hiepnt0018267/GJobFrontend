@@ -1,4 +1,4 @@
-﻿/**
+/**
  * CV Extraction Frontend Contract Tests
  *
  * Rules verified:
@@ -65,4 +65,59 @@ test("triggerExtraction passes timeout option to Axios", async () => {
     src.includes("timeout: extractionRequestTimeout(policy)"),
     "triggerExtraction must pass the validated backend request timeout to Axios"
   );
+});
+
+test("notifyDataRefresh({ local: false }) ignores same-tab BroadcastChannel echo and CandidateCVsPage keeps active extraction in PROCESSING", async () => {
+  const dataRefresh = await server.ssrLoadModule("/src/utils/dataRefresh.ts");
+  const channels = new Set();
+  const prevWindow = globalThis.window;
+  const prevBroadcastChannel = globalThis.BroadcastChannel;
+
+  class FakeBroadcastChannel {
+    constructor(name) {
+      this.name = name;
+      this.onmessage = null;
+      channels.add(this);
+    }
+    postMessage(data) {
+      for (const peer of channels) {
+        if (peer !== this && peer.name === this.name && typeof peer.onmessage === "function") {
+          peer.onmessage({ data });
+        }
+      }
+    }
+    close() {
+      channels.delete(this);
+    }
+  }
+
+  let localEvents = 0;
+  let externalEvents = 0;
+  globalThis.window = {
+    dispatchEvent() {
+      localEvents += 1;
+    },
+  };
+  globalThis.BroadcastChannel = FakeBroadcastChannel;
+
+  const unsubscribe = dataRefresh.subscribeToExternalDataRefresh(() => {
+    externalEvents += 1;
+  });
+  try {
+    dataRefresh.notifyDataRefresh({ local: false });
+    assert.equal(localEvents, 0);
+    assert.equal(externalEvents, 0);
+
+    const otherTab = new FakeBroadcastChannel("gjob:data-refresh-channel");
+    otherTab.postMessage({ type: dataRefresh.DATA_REFRESH_EVENT, origin: "other-tab" });
+    otherTab.close();
+    assert.equal(externalEvents, 1);
+  } finally {
+    unsubscribe();
+    globalThis.window = prevWindow;
+    globalThis.BroadcastChannel = prevBroadcastChannel;
+  }
+
+  const pageSrc = await source("../src/pages/candidate/CandidateCVsPage.tsx");
+  assert.match(pageSrc, /extractionBusy === cv\.id[\s\S]*?'PROCESSING'/);
 });

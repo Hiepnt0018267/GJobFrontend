@@ -79,55 +79,52 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
   function handleSwitchMode(targetMode: 'login' | 'register') {
     if (targetMode === mode) return
     setError(null)
-    navigate(targetMode === 'login' ? '/login' : '/register', {
-      replace: true,
-      state: location.state,
-    })
+    navigate(targetMode === 'login' ? '/login' : '/register', { replace: true })
   }
 
   // ── Login States ──────────────────────────────────────────────────────────
-  const [loginEmail, setLoginEmail]       = useState('')
+  const [loginEmail, setLoginEmail] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
-  const [rememberMe, setRememberMe]       = useState(true)
-  const [showLoginPw, setShowLoginPw]     = useState(false)
-  const [loginLoading, setLoginLoading]   = useState(false)
-  const [loginSuccess, setLoginSuccess]   = useState(false)
+  const [rememberMe, setRememberMe] = useState(true)
+  const [showLoginPw, setShowLoginPw] = useState(false)
+  const [loginLoading, setLoginLoading] = useState(false)
+  const [loginSuccess, setLoginSuccess] = useState(false)
 
   // ── Register States ───────────────────────────────────────────────────────
   const fullNameId = useId()
-  const emailId    = useId()
+  const emailId = useId()
   const passwordId = useId()
-  const confirmId  = useId()
+  const confirmId = useId()
 
-  const [regFullName, setRegFullName]         = useState('')
-  const [regEmail, setRegEmail]               = useState('')
-  const [regRole, setRegRole]                 = useState<UserRole>('CANDIDATE')
-  const [regPassword, setRegPassword]         = useState('')
-  const [regConfirm, setRegConfirm]           = useState('')
-  const [showRegPw, setShowRegPw]             = useState(false)
-  const [showRegConfirm, setShowRegConfirm]   = useState(false)
-  const [regLoading, setRegLoading]           = useState(false)
-  const [regSuccess, setRegSuccess]           = useState(false)
+  const [regFullName, setRegFullName] = useState('')
+  const [regEmail, setRegEmail] = useState('')
+  const [regRole, setRegRole] = useState<UserRole>('CANDIDATE')
+  const [regPassword, setRegPassword] = useState('')
+  const [regConfirm, setRegConfirm] = useState('')
+  const [showRegPw, setShowRegPw] = useState(false)
+  const [showRegConfirm, setShowRegConfirm] = useState(false)
+  const [regLoading, setRegLoading] = useState(false)
+  const [regSuccess, setRegSuccess] = useState(false)
 
   // ── Common States ─────────────────────────────────────────────────────────
   const [error, setError] = useState<string | null>(null)
 
   // ── Forgot Password States ────────────────────────────────────────────────
-  const [forgotOpen, setForgotOpen]       = useState(false)
-  const [forgotEmail, setForgotEmail]     = useState('')
+  const [forgotOpen, setForgotOpen] = useState(false)
+  const [forgotEmail, setForgotEmail] = useState('')
   const [forgotLoading, setForgotLoading] = useState(false)
-  const [forgotSent, setForgotSent]       = useState(false)
+  const [forgotSent, setForgotSent] = useState(false)
   const forgotEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(forgotEmail)
 
   // ── Validations ───────────────────────────────────────────────────────────
   const loginEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail)
-  const canSubmitLogin  = loginEmail.trim() && loginPassword.length >= 6 && !loginLoading && !loginSuccess
+  const canSubmitLogin = loginEmail.trim() && loginPassword.length >= 6 && !loginLoading && !loginSuccess
 
   const regEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(regEmail)
-  const regPwStrong   = regPassword.length >= 8
+  const regPwStrong = regPassword.length >= 8
   const regPwStrength = getPasswordStrength(regPassword)
-  const regPwMatch    = regPassword === regConfirm && regConfirm.length > 0
-  const canSubmitReg  = regFullName.trim().length >= 2 && regEmailValid && regPwStrong && regPwMatch && !regLoading
+  const regPwMatch = regPassword === regConfirm && regConfirm.length > 0
+  const canSubmitReg = regFullName.trim().length >= 2 && regEmailValid && regPwStrong && regPwMatch && !regLoading
 
   // ── Handle Login ──────────────────────────────────────────────────────────
   async function handleLoginSubmit(e: React.FormEvent) {
@@ -492,9 +489,8 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
                           {[0, 1, 2].map((i) => (
                             <div
                               key={i}
-                              className={`h-1 w-6 rounded-full transition-colors duration-300 ${
-                                i < regPwStrength.bars ? regPwStrength.barClass : 'bg-slate-200'
-                              }`}
+                              className={`h-1 w-6 rounded-full transition-colors duration-300 ${i < regPwStrength.bars ? regPwStrength.barClass : 'bg-slate-200'
+                                }`}
                             />
                           ))}
                         </div>

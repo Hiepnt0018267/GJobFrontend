@@ -93,6 +93,20 @@ function getApiErrorDetail(error: unknown): string {
   return ''
 }
 
+export function getApiErrorMessage(error: unknown, fallback: string): string {
+  if (!axios.isAxiosError(error)) return fallback
+  if (!error.response) return 'Không thể kết nối tới máy chủ. Vui lòng thử lại.'
+  const data = error.response.data
+  if (data && typeof data === 'object' && 'detail' in data) {
+    const detail = data.detail
+    if (typeof detail === 'string' && detail.trim()) return detail.trim()
+    if (detail && typeof detail === 'object' && 'message' in detail && typeof detail.message === 'string' && detail.message.trim()) {
+      return detail.message.trim()
+    }
+  }
+  return fallback
+}
+
 export function getApiErrorCode(error: unknown): string {
   if (!axios.isAxiosError(error) || !error.response?.data || typeof error.response.data !== 'object') return ''
   const detail = 'detail' in error.response.data ? error.response.data.detail : null

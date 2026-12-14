@@ -1,7 +1,7 @@
 export type BillingPeriod = 'NONE' | 'MONTHLY' | 'YEARLY'
 export type SubscriptionStatus = 'ACTIVE' | 'CANCELLED' | 'EXPIRED'
 export type SubscriptionSource = 'ADMIN' | 'PAYMENT'
-export type RecruiterFeature = 'AI_CANDIDATE_RANKING' | 'DETAILED_CV_JD_MATCH'
+export type RecruiterFeature = 'AI_CANDIDATE_RANKING' | 'DETAILED_CV_JD_MATCH' | 'TALENT_SEARCH_CONNECT'
 
 export type SubscriptionPlan = {
   id: string

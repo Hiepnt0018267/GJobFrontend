@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { createServer } from 'vite'
 
 const apiSource = await readFile(new URL('../src/services/api.ts', import.meta.url), 'utf8')
 const authSyncSource = await readFile(new URL('../src/utils/authSync.ts', import.meta.url), 'utf8')
@@ -59,4 +60,40 @@ test('6. auth.ts schemas mirror RefreshTokenResponse and optional refresh_token 
   assert.match(authTypesSource, /access_token:\s*string/)
   assert.match(authTypesSource, /refresh_token:\s*string/)
   assert.match(authTypesSource, /refresh_token\?:\s*string\s*\|\s*null/)
+})
+
+test('7. authSync notifies same-tab listeners immediately and api.ts performs proactive refresh with cross-tab lock', async () => {
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false },
+    appType: 'custom',
+    logLevel: 'error',
+  })
+  try {
+    const authSync = await server.ssrLoadModule('/src/utils/authSync.ts')
+    const apiModule = await server.ssrLoadModule('/src/services/api.ts')
+
+    const received = []
+    const unsub = authSync.subscribeAuthSync((msg) => received.push(msg))
+    authSync.broadcastAuthEvent({ type: 'AUTH_LOGOUT' })
+    unsub()
+    assert.deepEqual(received, [{ type: 'AUTH_LOGOUT' }])
+
+    const makeJwt = (exp) => {
+      const encode = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url')
+      return `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: 'u1', exp })}.sig`
+    }
+    const now = Math.floor(Date.now() / 1000)
+    assert.equal(apiModule.isTokenExpiringSoon(makeJwt(now - 30)), true)
+    assert.equal(apiModule.isTokenExpiringSoon(makeJwt(now + 60)), true)
+    assert.equal(apiModule.isTokenExpiringSoon(makeJwt(now + 600)), false)
+    assert.equal(apiModule.isTokenExpiringSoon('opaque-test-token'), false)
+  } finally {
+    await server.close()
+  }
+
+  assert.match(apiSource, /navigator\.locks\.request/)
+  assert.match(apiSource, /isTokenExpiringSoon\(token\)/)
+  assert.match(apiSource, /if \(!refreshToken\) \{\s*clearSessionAndNotify\(\)/)
+  assert.match(apiSource, /originalRequest\._retry = true[\s\S]*?failedQueue\.push\(/)
+  assert.match(authContextSource, /window\.addEventListener\('storage', onStorage\)/)
 })

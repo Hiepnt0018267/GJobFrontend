@@ -17,6 +17,7 @@ const categoryStyles = {
   approved: 'bg-[#49BBBD]/12 text-[#49BBBD]',
   rejected: 'bg-rose-50 text-rose-700',
   feedback: 'bg-indigo-50 text-indigo-700',
+  connect: 'bg-[#49BBBD]/12 text-[#49BBBD]',
 } as const
 
 const neutralWorkspaceCategoryStyles = {
@@ -25,6 +26,7 @@ const neutralWorkspaceCategoryStyles = {
   status: 'bg-slate-100 text-slate-700',
   approved: 'bg-slate-100 text-slate-700',
   feedback: 'bg-slate-100 text-slate-700',
+  connect: 'bg-slate-100 text-slate-800',
 } as const
 
 export type NotificationTone = 'teal' | 'neutral'
@@ -42,7 +44,7 @@ export default function NotificationGlyph({ type, compact = false, tone = 'teal'
           ? FileCheck2
           : category === 'rejected'
             ? CircleAlert
-            : category === 'feedback'
+            : category === 'feedback' || category === 'connect'
               ? MessageSquare
               : BellRing
 

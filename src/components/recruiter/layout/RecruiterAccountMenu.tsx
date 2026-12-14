@@ -1,4 +1,4 @@
-import { Camera, ChevronDown, ExternalLink, House, LogOut, Settings } from 'lucide-react'
+import { Camera, ChevronDown, LogOut, Settings } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useUserAvatar } from '../../../hooks/useUserAvatar'
@@ -131,20 +131,6 @@ export default function RecruiterAccountMenu({
               >
                 <Settings size={16} className="text-slate-400" aria-hidden="true" />
                 Cài đặt
-              </Link>
-              <Link
-                to="/"
-                target="_blank"
-                rel="noopener noreferrer"
-                role="menuitem"
-                onClick={() => { onClose(); onNavigate?.() }}
-                className="flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100/80 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1C1C]"
-              >
-                <span className="flex items-center gap-2.5">
-                  <House size={16} className="text-slate-400" aria-hidden="true" />
-                  Về trang chủ
-                </span>
-                <ExternalLink size={13} className="text-slate-400" aria-hidden="true" />
               </Link>
             </div>
             <div className="border-t border-slate-100 p-1.5">

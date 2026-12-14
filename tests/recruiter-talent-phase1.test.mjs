@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+
+const appSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+const modulesSource = readFileSync(new URL('../src/config/workspaceRouteModules.ts', import.meta.url), 'utf8')
+const navSource = readFileSync(new URL('../src/config/recruiterNavigation.ts', import.meta.url), 'utf8')
+const subscriptionTypeSource = readFileSync(new URL('../src/types/subscription.ts', import.meta.url), 'utf8')
+const gateSource = readFileSync(new URL('../src/components/recruiter/RecruiterTalentUpgradeGate.tsx', import.meta.url), 'utf8')
+const talentsPageSource = readFileSync(new URL('../src/pages/recruiter/RecruiterTalentsPage.tsx', import.meta.url), 'utf8')
+const detailPageSource = readFileSync(new URL('../src/pages/recruiter/RecruiterTalentDetailPage.tsx', import.meta.url), 'utf8')
+const candidateProfileSource = readFileSync(new URL('../src/pages/candidate/CandidateProfilePage.tsx', import.meta.url), 'utf8')
+const candidatePublicCardSource = readFileSync(new URL('../src/components/candidate/CandidatePublicProfileCard.tsx', import.meta.url), 'utf8')
+const candidatePublicModalSource = readFileSync(new URL('../src/components/candidate/CandidatePublicProfileModal.tsx', import.meta.url), 'utf8')
+const candidateProfileEditSource = readFileSync(new URL('../src/pages/candidate/CandidateProfileEditPage.tsx', import.meta.url), 'utf8')
+
+test('Phase 1 recruiter talent routes are route-split, gated on paid plans, and linked in navigation', () => {
+  assert.ok(subscriptionTypeSource.includes("'TALENT_SEARCH_CONNECT'"))
+  assert.ok(modulesSource.includes('recruiterTalents: () => import('))
+  assert.ok(modulesSource.includes('recruiterTalentDetail: () => import('))
+  assert.ok(appSource.includes('lazy(workspaceRouteModules.recruiterTalents)'))
+  assert.ok(appSource.includes('lazy(workspaceRouteModules.recruiterTalentDetail)'))
+  assert.ok(appSource.includes('path="/recruiter/talents"'))
+  assert.ok(appSource.includes('path="/recruiter/talents/:candidateId"'))
+  assert.ok(navSource.includes("to: '/recruiter/talents'"))
+})
+
+test('Phase 1 uses 1-step candidate CV picker and single-mode TopCV-style CV search for paid recruiters', () => {
+  assert.ok(gateSource.includes('to="/recruiter/plans"'))
+  assert.ok(talentsPageSource.includes("hasRecruiterFeature(sub, 'TALENT_SEARCH_CONNECT')"))
+  assert.ok(talentsPageSource.includes("isFeatureNotIncludedError(err, 'TALENT_SEARCH_CONNECT')"))
+  assert.ok(talentsPageSource.includes('Tìm kiếm thông minh'))
+  assert.ok(talentsPageSource.includes('Ngoại ngữ / Chứng chỉ'))
+  assert.ok(talentsPageSource.includes('Bộ lọc nâng cao'))
+  assert.ok(talentsPageSource.includes('Ưu tiên hiển thị:'))
+  assert.ok(talentsPageSource.includes('Đã xem'))
+  assert.equal(talentsPageSource.includes('Gợi ý theo tin tuyển dụng'), false)
+  assert.ok(detailPageSource.includes('Kết nối ứng viên'))
+  assert.ok(detailPageSource.includes('formatCVDateForDisplay(cert.issue_date)'))
+  assert.equal(detailPageSource.includes('{cert.issue_date}'), false)
+  assert.ok(candidateProfileSource.includes('<CandidatePublicProfileCard'))
+  assert.ok(candidateProfileSource.includes('Cài đặt thông tin cá nhân'))
+  assert.ok(candidatePublicCardSource.includes('Cho phép NTD tìm kiếm hồ sơ'))
+  assert.ok(candidatePublicModalSource.includes('Chọn CV bật cho phép NTD tìm kiếm'))
+  assert.ok(candidatePublicModalSource.includes('Tôi đồng ý cho phép NTD tìm kiếm hồ sơ của tôi'))
+  assert.equal(candidatePublicModalSource.includes('Tiếp tục'), false)
+  assert.ok(candidateProfileEditSource.includes('<Navigate to="/candidate/profile" replace />'))
+})

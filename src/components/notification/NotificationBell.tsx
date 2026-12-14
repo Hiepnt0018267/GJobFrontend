@@ -10,6 +10,7 @@ import {
   notificationBellLabel,
   notificationCenterPath,
 } from '../../utils/notification'
+import { isConnectPath, openConnectInNewTab } from '../../utils/connectEvents'
 import type { NotificationItem as NotificationItemType } from '../../types/notification'
 import NotificationItem from './NotificationItem'
 
@@ -118,7 +119,10 @@ export default function NotificationBell({ open, onOpenChange }: Props) {
     }
     if (previousIdentityRef.current !== requestIdentity) return
     onOpenChange(false)
-    if (targetPath) navigate(targetPath)
+    if (targetPath) {
+      if (isConnectPath(targetPath)) openConnectInNewTab(targetPath, navigate)
+      else navigate(targetPath)
+    }
   }
 
   const handleMarkAll = async () => {

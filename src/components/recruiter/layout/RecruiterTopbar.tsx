@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Menu, Star, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { getRecruiterPageMeta } from '../../../config/recruiterNavigation'
 import { useRecruiterSubscription } from '../../../hooks/useRecruiterSubscription'
 import { planDisplayName } from '../../../utils/subscription'
+import ConnectMenuButton from '../../connect/ConnectMenuButton'
 import NotificationBell from '../../notification/NotificationBell'
 
 type Props = { drawerOpen: boolean; notificationOpen: boolean; onToggleDrawer: () => void; onNotificationOpenChange: (open: boolean) => void }
@@ -11,6 +13,17 @@ export default function RecruiterTopbar({ drawerOpen, notificationOpen, onToggle
   const { pathname } = useLocation()
   const meta = getRecruiterPageMeta(pathname)
   const subscriptionQuery = useRecruiterSubscription()
+  const [connectOpen, setConnectOpen] = useState(false)
+
+  const handleConnectOpenChange = (open: boolean) => {
+    setConnectOpen(open)
+    if (open && notificationOpen) onNotificationOpenChange(false)
+  }
+
+  const handleNotificationOpenChange = (open: boolean) => {
+    onNotificationOpenChange(open)
+    if (open && connectOpen) setConnectOpen(false)
+  }
 
   return (
     <header className="sticky top-0 z-30 h-[68px] border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
@@ -46,9 +59,10 @@ export default function RecruiterTopbar({ drawerOpen, notificationOpen, onToggle
           </nav>
         </div>
 
-        {/* Right: Notifications & current service plan */}
-        <div className="flex items-center gap-3 shrink-0">
-          <NotificationBell open={notificationOpen} onOpenChange={onNotificationOpenChange} />
+        {/* Right: Connect, Notifications & current service plan */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <ConnectMenuButton open={connectOpen} onOpenChange={handleConnectOpenChange} />
+          <NotificationBell open={notificationOpen} onOpenChange={handleNotificationOpenChange} />
           {subscriptionQuery.data ? (
             <Link
               to="/recruiter/plans"

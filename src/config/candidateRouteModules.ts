@@ -18,6 +18,7 @@ export const candidateRouteModules = {
   savedJobs: () => import('../pages/candidate/SavedJobsPage'),
   followedCompanies: () => import('../pages/candidate/FollowedCompaniesPage'),
   recommendations: () => import('../pages/candidate/CandidateJobRecommendationsPage'),
+  connect: () => import('../pages/candidate/CandidateConnectPage'),
   settings: () => import('../pages/candidate/CandidateSettingsPage'),
   help: () => import('../pages/help/HelpCenterPage'),
 }
@@ -44,6 +45,7 @@ const candidateRoutePreloaders: Array<[RegExp, CandidateRouteLoader]> = [
   [/^\/candidate\/saved-jobs\/?$/, candidateRouteModules.savedHub],
   [/^\/candidate\/followed-companies\/?$/, candidateRouteModules.savedHub],
   [/^\/candidate\/job-recommendations\/?$/, candidateRouteModules.recommendations],
+  [/^\/candidate\/connect\/?$/, candidateRouteModules.connect],
   [/^\/candidate\/settings\/?$/, candidateRouteModules.settings],
   [/^\/help(?:\?.*)?$/, candidateRouteModules.help],
 ]

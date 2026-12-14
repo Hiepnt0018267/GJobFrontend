@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, Camera, ChevronDown, LogOut, Menu, X } from 'lucide-react'
+import { ArrowRight, Camera, ChevronDown, LogOut, Menu, MessageSquare, X } from 'lucide-react'
 import AccountAvatarDialog from '../common/AccountAvatarDialog'
 import {
   candidateAccountItems,
@@ -10,10 +10,13 @@ import {
   candidateNavigationGroups,
 } from '../../config/candidateNavigation'
 import { useAuth } from '../../hooks/useAuth'
+import { useConnectUnreadCount } from '../../hooks/useConnectUnreadCount'
 import { useUserAvatar } from '../../hooks/useUserAvatar'
+import { formatConnectBadgeCount } from '../../utils/connectEvents'
 import { jobTaxonomyService } from '../../services/jobTaxonomyService'
 import type { UserRole } from '../../types/auth'
 import type { JobTaxonomyResponse } from '../../types/jobTaxonomy'
+import ConnectMenuButton from '../connect/ConnectMenuButton'
 import NotificationBell from '../notification/NotificationBell'
 import GJobLogo from '../brand/GJobLogo'
 import { LucyMascot } from '../brand/LucyMascot'
@@ -165,9 +168,8 @@ function CandidateDropdown({
         aria-expanded={isOpen}
         aria-controls={menuId}
         onClick={toggleOnClick}
-        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] ${
-          isOpen ? 'bg-slate-100/80 text-[#49BBBD]' : 'text-slate-700 hover:bg-slate-100/60 hover:text-slate-900'
-        }`}
+        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] ${isOpen ? 'bg-slate-100/80 text-[#49BBBD]' : 'text-slate-700 hover:bg-slate-100/60 hover:text-slate-900'
+          }`}
       >
         {group.label}
         <ChevronDown
@@ -270,9 +272,8 @@ function CandidateJobsDropdown({
         aria-expanded={isOpen}
         aria-controls="candidate-jobs-mega-menu"
         onClick={toggleOnClick}
-        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] ${
-          isOpen ? 'bg-teal-50 text-[#15999B]' : 'text-slate-700 hover:bg-slate-100/60 hover:text-slate-900'
-        }`}
+        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] ${isOpen ? 'bg-teal-50 text-[#15999B]' : 'text-slate-700 hover:bg-slate-100/60 hover:text-slate-900'
+          }`}
       >
         Việc làm
         <ChevronDown
@@ -461,9 +462,8 @@ function CandidateCVDropdown({
         aria-expanded={isOpen}
         aria-controls="candidate-cv-mega-menu"
         onClick={toggleOnClick}
-        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] ${
-          isOpen ? 'bg-teal-50 text-[#15999B]' : 'text-slate-700 hover:bg-slate-100/60 hover:text-slate-900'
-        }`}
+        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] ${isOpen ? 'bg-teal-50 text-[#15999B]' : 'text-slate-700 hover:bg-slate-100/60 hover:text-slate-900'
+          }`}
       >
         Tạo CV
         <ChevronDown
@@ -724,6 +724,8 @@ function MobileCandidateNavigation({ onNavigate }: { onNavigate: () => void }) {
 
 export default function Header() {
   const { user, isAuthenticated, loading, logout } = useAuth()
+  const { unreadCount: connectUnread, pendingCount: connectPending } = useConnectUnreadCount()
+  const connectBadge = formatConnectBadgeCount(connectUnread, connectPending, user?.role)
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -789,11 +791,10 @@ export default function Header() {
   return (
     <header
       ref={menuRootRef}
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        isScrolled
+      className={`sticky top-0 z-50 transition-all duration-300 ${isScrolled
           ? 'border-b border-slate-200/80 bg-white/95 shadow-md shadow-slate-900/5 backdrop-blur-2xl py-0.5'
           : 'border-b border-slate-200/60 bg-white/85 shadow-xs backdrop-blur-xl'
-      }`}
+        }`}
     >
       <div className="px-4 sm:px-6 lg:px-10 xl:px-16">
         <div className="flex h-16 items-center">
@@ -859,6 +860,15 @@ export default function Header() {
             ) : isAuthenticated && user ? (
               user.role === 'CANDIDATE' ? (
                 <>
+                  <ConnectMenuButton
+                    open={openMenu === 'connect'}
+                    onOpenChange={(open) => {
+                      setOpenMenu((current) =>
+                        open ? 'connect' : current === 'connect' ? null : current,
+                      )
+                      if (open) setMobileOpen(false)
+                    }}
+                  />
                   <NotificationBell
                     open={openMenu === 'notifications'}
                     onOpenChange={(open) => {
@@ -981,6 +991,23 @@ export default function Header() {
                         <p className="text-xs text-slate-500">Ứng viên</p>
                       </div>
                     </div>
+                    <Link
+                      to="/candidate/connect"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={closeMenus}
+                      className="flex min-h-[44px] items-center justify-between gap-2.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <MessageSquare size={16} className="text-[#49BBBD]" aria-hidden="true" />
+                        Tin nhắn Connect
+                      </span>
+                      {connectBadge && (
+                        <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#49BBBD] px-1.5 text-[11px] font-bold text-white">
+                          {connectBadge}
+                        </span>
+                      )}
+                    </Link>
                     {candidateAccountItems.map(({ to, label, icon: Icon }) => (
                       <Link
                         key={to}

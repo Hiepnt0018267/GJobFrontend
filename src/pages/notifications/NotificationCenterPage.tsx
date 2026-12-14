@@ -23,6 +23,7 @@ import {
   type NotificationCategoryFilterKey,
   type NotificationTimePreset,
 } from '../../utils/notification'
+import { isConnectPath, openConnectInNewTab } from '../../utils/connectEvents'
 
 const PAGE_SIZE = 20
 
@@ -198,7 +199,10 @@ export default function NotificationCenterPage() {
       }
     }
     if (activeIdentityRef.current !== requestIdentity) return
-    if (targetPath) navigate(targetPath)
+    if (targetPath) {
+      if (isConnectPath(targetPath)) openConnectInNewTab(targetPath, navigate)
+      else navigate(targetPath)
+    }
   }
 
   const handleMarkAll = async () => {

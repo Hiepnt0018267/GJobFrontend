@@ -1,7 +1,7 @@
 import type { UserRole } from '../types/auth'
 import type { KnownNotificationType, NotificationItem } from '../types/notification'
 
-export type NotificationVisualCategory = 'neutral' | 'application' | 'status' | 'withdrawn' | 'approved' | 'rejected' | 'feedback'
+export type NotificationVisualCategory = 'neutral' | 'application' | 'status' | 'withdrawn' | 'approved' | 'rejected' | 'feedback' | 'connect'
 
 const TYPE_CATEGORY: Record<KnownNotificationType, NotificationVisualCategory> = {
   SYSTEM: 'neutral',
@@ -12,6 +12,9 @@ const TYPE_CATEGORY: Record<KnownNotificationType, NotificationVisualCategory> =
   JOB_REJECTED: 'rejected',
   COMPANY_NEW_JOB: 'approved',
   FEEDBACK_RECEIVED: 'feedback',
+  CONNECT_INVITE_RECEIVED: 'connect',
+  CONNECT_INVITE_ACCEPTED: 'connect',
+  CONNECT_MESSAGE_RECEIVED: 'connect',
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -90,6 +93,12 @@ export function getNotificationTargetPath({
   if (targetType === 'CV') {
     if (role === 'CANDIDATE') return `/candidate/cvs/${id}`
     if (role === 'ADMIN') return `/admin/cvs/${id}`
+  }
+
+  if (targetType === 'CONVERSATION') {
+    if (role === 'CANDIDATE') return `/candidate/connect?conversation=${id}`
+    if (role === 'RECRUITER') return `/recruiter/connect?conversation=${id}`
+    return null
   }
 
   return registrationFallback ?? feedbackFallback
@@ -207,6 +216,7 @@ export type NotificationCenterFilter = 'unread' | 'read'
 
 export type NotificationCategoryFilterKey =
   | 'all'
+  | 'connect'
   | 'application'
   | 'company_job'
   | 'job_review'

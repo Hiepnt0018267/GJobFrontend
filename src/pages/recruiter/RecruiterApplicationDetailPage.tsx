@@ -1,4 +1,4 @@
-import { AlertCircle, ArrowLeft, BriefcaseBusiness, CalendarClock, Mail, MapPin, Phone, RefreshCw, UserRound } from 'lucide-react'
+import { AlertCircle, ArrowLeft, BriefcaseBusiness, CalendarClock, Mail, MapPin, MessageSquare, Phone, RefreshCw, UserRound } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import QueryFetchFeedback from '../../components/feedback/QueryFetchFeedback'
@@ -11,9 +11,11 @@ import JobStatusBadge from '../../components/recruiter/JobStatusBadge'
 import { useDataRefreshVersion } from '../../hooks/useDataRefreshVersion'
 import { usePaginatedQuery } from '../../hooks/usePaginatedQuery'
 import { useRecruiterSubscription } from '../../hooks/useRecruiterSubscription'
+import { connectService } from '../../services/connectService'
 import { recruiterApplicationService } from '../../services/recruiterApplicationService'
 import type { RecruiterApplicationDetail } from '../../types/recruiterApplication'
 import { getApiErrorStatus, recruiterApplicationErrorMessage } from '../../utils/apiError'
+import { openConnectTabAsync } from '../../utils/connectEvents'
 import { notifyDataRefresh } from '../../utils/dataRefresh'
 import { availableRecruiterApplicationActions, type RecruiterApplicationAction } from '../../utils/recruiterApplicationDisplay'
 import { formatJobTimestamp, workModeLabel } from '../../utils/jobDisplay'
@@ -54,6 +56,7 @@ export default function RecruiterApplicationDetailPage() {
   const refetchSubscription = subscriptionQuery.refetch
   const [dialogAction, setDialogAction] = useState<Extract<RecruiterApplicationAction, 'reject' | 'hire'> | null>(null)
   const [busyAction, setBusyAction] = useState<RecruiterApplicationAction | null>(null)
+  const [openingConnect, setOpeningConnect] = useState(false)
   const [notice, setNotice] = useState<Notice | null>(null)
   const returnTo = useMemo(() => getReturnTo(location.state), [location.state])
   const fetcher = useCallback((signal: AbortSignal) => id ? recruiterApplicationService.getApplicationById(id, signal) : Promise.reject(new Error('missing-application-id')), [id])
@@ -100,6 +103,25 @@ export default function RecruiterApplicationDetailPage() {
       setNotice({ tone: 'error', message: recruiterApplicationErrorMessage(requestError, 'action') })
     } finally {
       setBusyAction(null)
+    }
+  }
+
+  const openConnect = async () => {
+    if (!application || openingConnect) return
+    setOpeningConnect(true)
+    setNotice(null)
+    try {
+      await openConnectTabAsync(async () => {
+        const conv = await connectService.openFromApplication(application.id)
+        return {
+          path: `/recruiter/connect?conversation=${encodeURIComponent(conv.id)}`,
+          result: conv,
+        }
+      })
+    } catch (requestError: unknown) {
+      setNotice({ tone: 'error', message: recruiterApplicationErrorMessage(requestError, 'action') })
+    } finally {
+      setOpeningConnect(false)
     }
   }
 
@@ -157,6 +179,15 @@ export default function RecruiterApplicationDetailPage() {
                 <a href={`mailto:${application.candidate.email}`} className="flex break-all text-slate-600 hover:text-[#1C1C1C]"><Mail size={16} className="mr-2 mt-0.5 shrink-0 text-slate-400" aria-hidden="true" />{application.candidate.email}</a>
                 {application.candidate.phone && <a href={`tel:${application.candidate.phone}`} className="flex text-slate-600 hover:text-[#1C1C1C]"><Phone size={16} className="mr-2 shrink-0 text-slate-400" aria-hidden="true" />{application.candidate.phone}</a>}
               </div>
+              <button
+                type="button"
+                disabled={openingConnect}
+                onClick={() => void openConnect()}
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1C1C1C] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-black disabled:opacity-60"
+              >
+                <MessageSquare size={15} aria-hidden="true" />
+                {openingConnect ? 'Đang mở GJob Connect…' : 'Nhắn tin qua GJob Connect'}
+              </button>
             </article>
 
             <article className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">

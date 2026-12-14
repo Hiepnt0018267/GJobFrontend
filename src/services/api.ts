@@ -47,8 +47,46 @@ const api = axios.create({
   timeout: 10_000,
 })
 
+// ─── JWT Expiry & Proactive Refresh Helpers ───────────────────────────────────
+const AUTH_REFRESH_LOCK_NAME = 'gjob_auth_refresh'
+const PROACTIVE_REFRESH_BUFFER_SECONDS = 120
+const CROSS_TAB_REFRESH_TIMEOUT_MS = 12_000
+
+export function isTokenExpiringSoon(
+  token: string,
+  bufferSeconds = PROACTIVE_REFRESH_BUFFER_SECONDS,
+): boolean {
+  try {
+    const parts = token.split('.')
+    if (parts.length !== 3) return false
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/')
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4)
+    const decoded = atob(padded)
+    const payload = JSON.parse(decoded) as { exp?: unknown }
+    if (typeof payload.exp !== 'number') return false
+    const nowSeconds = Math.floor(Date.now() / 1000)
+    return payload.exp - nowSeconds <= bufferSeconds
+  } catch {
+    return false
+  }
+}
+
+function isPublicAuthEndpoint(url: string): boolean {
+  return (
+    url.includes('/auth/login') ||
+    url.includes('/auth/register') ||
+    url.includes('/auth/refresh') ||
+    url.includes('/auth/forgot-password') ||
+    url.includes('/auth/reset-password') ||
+    url.includes('/auth/verify-email') ||
+    url.includes('/auth/google')
+  )
+}
+
 // ─── Concurrency & Multi-tab Queue ────────────────────────────────────────────
 let isRefreshing = false
+let refreshPromise: Promise<string> | null = null
+let crossTabRefreshTimer: number | null = null
 let failedQueue: Array<{
   resolve: (token: string) => void
   reject: (err: unknown) => void
@@ -65,15 +103,132 @@ const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue = []
 }
 
+const clearCrossTabRefreshTimer = () => {
+  if (crossTabRefreshTimer !== null && typeof window !== 'undefined') {
+    window.clearTimeout(crossTabRefreshTimer)
+    crossTabRefreshTimer = null
+  }
+}
+
+const armCrossTabRefreshTimer = () => {
+  clearCrossTabRefreshTimer()
+  if (typeof window === 'undefined') return
+  crossTabRefreshTimer = window.setTimeout(() => {
+    crossTabRefreshTimer = null
+    if (!isRefreshing || refreshPromise) return
+    isRefreshing = false
+    const latestToken = tokenStorage.get()
+    if (latestToken && !isTokenExpiringSoon(latestToken, 0)) {
+      processQueue(null, latestToken)
+    } else {
+      processQueue(new Error('Token refresh timed out in sibling tab'), null)
+    }
+  }, CROSS_TAB_REFRESH_TIMEOUT_MS)
+}
+
+const clearSessionAndNotify = () => {
+  clearCrossTabRefreshTimer()
+  isRefreshing = false
+  tokenStorage.remove()
+  broadcastAuthEvent({ type: 'AUTH_LOGOUT' })
+}
+
+async function runWithCrossTabLock<T>(task: () => Promise<T>): Promise<T> {
+  if (
+    typeof navigator !== 'undefined' &&
+    'locks' in navigator &&
+    navigator.locks &&
+    typeof navigator.locks.request === 'function'
+  ) {
+    return navigator.locks.request(AUTH_REFRESH_LOCK_NAME, task)
+  }
+  return task()
+}
+
+function executeRefresh(triggerAccessToken?: string | null): Promise<string> {
+  if (refreshPromise) return refreshPromise
+
+  refreshPromise = (async () => {
+    isRefreshing = true
+    clearCrossTabRefreshTimer()
+    try {
+      return await runWithCrossTabLock(async () => {
+        // Re-check storage inside the lock: another tab may have just completed rotation.
+        const currentAccess = tokenStorage.get()
+        if (
+          currentAccess &&
+          currentAccess !== triggerAccessToken &&
+          !isTokenExpiringSoon(currentAccess)
+        ) {
+          processQueue(null, currentAccess)
+          return currentAccess
+        }
+
+        const currentRefresh = tokenStorage.getRefreshToken()
+        if (!currentRefresh) {
+          const missingErr = new Error('Missing refresh token')
+          tokenStorage.remove()
+          processQueue(missingErr, null)
+          broadcastAuthEvent({ type: 'AUTH_LOGOUT' })
+          throw missingErr
+        }
+
+        broadcastAuthEvent({ type: 'AUTH_REFRESHING' })
+
+        try {
+          const response = await refreshClient.post<{
+            access_token: string
+            refresh_token: string
+            token_type: string
+          }>('/api/v1/auth/refresh', {
+            refresh_token: currentRefresh,
+          })
+
+          const { access_token, refresh_token } = response.data
+          tokenStorage.saveTokens(access_token, refresh_token)
+          processQueue(null, access_token)
+          broadcastAuthEvent({
+            type: 'AUTH_REFRESH_SUCCESS',
+            accessToken: access_token,
+            refreshToken: refresh_token,
+          })
+          return access_token
+        } catch (refreshError) {
+          const status = axios.isAxiosError(refreshError) ? refreshError.response?.status : undefined
+          if (status === 401 || status === 403) {
+            tokenStorage.remove()
+            processQueue(refreshError, null)
+            broadcastAuthEvent({ type: 'AUTH_LOGOUT' })
+          } else {
+            processQueue(refreshError, null)
+          }
+          throw refreshError
+        }
+      })
+    } finally {
+      isRefreshing = false
+      refreshPromise = null
+      clearCrossTabRefreshTimer()
+    }
+  })()
+
+  return refreshPromise
+}
+
 if (typeof window !== 'undefined') {
   subscribeAuthSync((msg) => {
     if (msg.type === 'AUTH_REFRESHING') {
-      isRefreshing = true
+      if (!refreshPromise) {
+        isRefreshing = true
+        armCrossTabRefreshTimer()
+      }
     } else if (msg.type === 'AUTH_REFRESH_SUCCESS') {
+      clearCrossTabRefreshTimer()
       isRefreshing = false
       tokenStorage.saveTokens(msg.accessToken, msg.refreshToken)
       processQueue(null, msg.accessToken)
     } else if (msg.type === 'AUTH_LOGOUT') {
+      clearCrossTabRefreshTimer()
       isRefreshing = false
       tokenStorage.remove()
       processQueue(new Error('User session ended in another tab'), null)
@@ -81,13 +236,30 @@ if (typeof window !== 'undefined') {
   })
 }
 
-// ─── Request interceptor: attach Bearer token ─────────────────────────────────
-api.interceptors.request.use((config) => {
+// ─── Request interceptor: proactive refresh + attach Bearer token ─────────────
+api.interceptors.request.use(async (config) => {
   if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
     // Let the browser generate the multipart boundary; the JSON default is invalid for file uploads.
     config.headers.setContentType(false)
   }
-  const token = tokenStorage.get()
+
+  const requestUrl = config.url ?? ''
+  let token = tokenStorage.get()
+  if (
+    token &&
+    !config._retry &&
+    !isPublicAuthEndpoint(requestUrl) &&
+    isTokenExpiringSoon(token) &&
+    tokenStorage.getRefreshToken()
+  ) {
+    try {
+      token = await executeRefresh(token)
+    } catch {
+      // Re-read storage: cleared on 401/403 logout, preserved on transient network error.
+      token = tokenStorage.get()
+    }
+  }
+
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -112,25 +284,25 @@ api.interceptors.response.use(
 
     // If 401 happens on login or refresh itself, don't retry - clear and reject
     if (isAuthEndpoint) {
-      tokenStorage.remove()
-      broadcastAuthEvent({ type: 'AUTH_LOGOUT' })
+      clearSessionAndNotify()
       return Promise.reject(error)
     }
 
     // If already retried once and still got 401, stop to avoid infinite loop
     if (originalRequest._retry) {
-      tokenStorage.remove()
-      broadcastAuthEvent({ type: 'AUTH_LOGOUT' })
+      clearSessionAndNotify()
       return Promise.reject(error)
     }
 
     const refreshToken = tokenStorage.getRefreshToken()
     if (!refreshToken) {
-      tokenStorage.remove()
+      clearSessionAndNotify()
       return Promise.reject(error)
     }
 
-    if (isRefreshing) {
+    originalRequest._retry = true
+
+    if (isRefreshing && !refreshPromise) {
       return new Promise<unknown>((resolve, reject) => {
         failedQueue.push({
           resolve: (token: string) => {
@@ -144,38 +316,17 @@ api.interceptors.response.use(
       })
     }
 
-    originalRequest._retry = true
-    isRefreshing = true
-    broadcastAuthEvent({ type: 'AUTH_REFRESHING' })
-
     try {
-      const response = await refreshClient.post<{
-        access_token: string
-        refresh_token: string
-        token_type: string
-      }>('/api/v1/auth/refresh', {
-        refresh_token: refreshToken,
-      })
-
-      const { access_token, refresh_token } = response.data
-      tokenStorage.saveTokens(access_token, refresh_token)
-      broadcastAuthEvent({
-        type: 'AUTH_REFRESH_SUCCESS',
-        accessToken: access_token,
-        refreshToken: refresh_token,
-      })
-
-      originalRequest.headers.Authorization = `Bearer ${access_token}`
-      processQueue(null, access_token)
-
+      const currentAuthHeader = originalRequest.headers?.Authorization
+      const failedAccessToken =
+        typeof currentAuthHeader === 'string' && currentAuthHeader.startsWith('Bearer ')
+          ? currentAuthHeader.slice(7)
+          : null
+      const nextAccessToken = await executeRefresh(failedAccessToken)
+      originalRequest.headers.Authorization = `Bearer ${nextAccessToken}`
       return api(originalRequest)
     } catch (refreshError) {
-      tokenStorage.remove()
-      broadcastAuthEvent({ type: 'AUTH_LOGOUT' })
-      processQueue(refreshError, null)
       return Promise.reject(refreshError)
-    } finally {
-      isRefreshing = false
     }
   },
 )

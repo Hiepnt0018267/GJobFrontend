@@ -7,10 +7,13 @@ export const KNOWN_NOTIFICATION_TYPES = [
   'JOB_REJECTED',
   'COMPANY_NEW_JOB',
   'FEEDBACK_RECEIVED',
+  'CONNECT_INVITE_RECEIVED',
+  'CONNECT_INVITE_ACCEPTED',
+  'CONNECT_MESSAGE_RECEIVED',
 ] as const
 
 export type KnownNotificationType = (typeof KNOWN_NOTIFICATION_TYPES)[number]
-export type NotificationTargetType = 'USER' | 'APPLICATION' | 'JOB' | 'CV' | 'FEEDBACK'
+export type NotificationTargetType = 'USER' | 'APPLICATION' | 'JOB' | 'CV' | 'FEEDBACK' | 'CONVERSATION'
 
 export interface NotificationItem {
   id: string
