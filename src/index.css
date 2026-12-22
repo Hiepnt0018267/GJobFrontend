@@ -240,20 +240,83 @@
     transform-origin: top right;
   }
 
+  .motion-dropdown-left {
+    animation: gjob-overlay-enter var(--motion-feedback) var(--ease-gjob) both;
+    transform-origin: top left;
+  }
+
+  .motion-dropdown-up {
+    animation: gjob-overlay-enter-up var(--motion-feedback) var(--ease-gjob) both;
+    transform-origin: bottom left;
+  }
+
+  .motion-popover-up {
+    animation: gjob-popover-up-enter var(--motion-normal) var(--ease-gjob) both;
+    transform-origin: bottom right;
+  }
+
+  .motion-float-prompt-enter {
+    animation: gjob-float-prompt-enter 680ms var(--ease-gjob) both;
+    transform-origin: bottom left;
+    will-change: opacity, transform;
+  }
+
+  .motion-float-prompt-exit {
+    animation: gjob-float-prompt-exit 220ms ease-in forwards;
+    transform-origin: bottom left;
+    pointer-events: none;
+  }
+
+  .motion-content-enter {
+    animation: gjob-content-enter 150ms var(--ease-gjob) both;
+  }
+
+  .motion-badge-pop {
+    animation: gjob-badge-pop 220ms var(--ease-gjob) both;
+  }
+
+  .motion-message-enter {
+    animation: gjob-message-enter 160ms var(--ease-gjob) both;
+  }
+
+  .motion-toast-enter {
+    animation: gjob-toast-enter 180ms var(--ease-gjob) both;
+  }
+
+  .motion-toast-exit {
+    animation: gjob-toast-exit 150ms ease-in forwards;
+  }
+
   .motion-backdrop {
     animation: gjob-backdrop-enter var(--motion-feedback) ease-out both;
   }
 
   .motion-dialog {
-    animation: gjob-overlay-enter var(--motion-overlay) var(--ease-gjob) both;
+    animation: gjob-dialog-enter 200ms var(--ease-gjob) both;
   }
 
   .motion-drawer {
-    animation: gjob-drawer-enter var(--motion-overlay) var(--ease-gjob) both;
+    animation: gjob-drawer-enter 240ms var(--ease-gjob) both;
   }
 
   .motion-error {
     animation: gjob-error-enter var(--motion-feedback) var(--ease-gjob) both;
+  }
+
+  .motion-accordion-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 200ms var(--ease-gjob), opacity 160ms ease-out;
+  }
+
+  .motion-accordion-panel[data-open='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .motion-accordion-panel > div {
+    overflow: hidden;
   }
 
   .auth-mode-enter-from-left {
@@ -357,32 +420,83 @@
 
 @keyframes gjob-page-enter {
   from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes gjob-plan-period-enter-left {
   from { opacity: 0.72; transform: translateX(-10px); }
-  to { opacity: 1; transform: translateX(0); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes gjob-plan-period-enter-right {
   from { opacity: 0.72; transform: translateX(10px); }
-  to { opacity: 1; transform: translateX(0); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes gjob-candidate-page-enter {
   from { opacity: 0.985; transform: translateY(2px); }
-  to { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes gjob-workspace-page-enter {
   from { opacity: 0.99; transform: translateY(2px); }
-  to { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes gjob-overlay-enter {
   from { opacity: 0; transform: translateY(-4px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gjob-overlay-enter-up {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gjob-dialog-enter {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gjob-popover-up-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gjob-float-prompt-enter {
+  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.975); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gjob-float-prompt-exit {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.98); }
+}
+
+@keyframes gjob-content-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gjob-badge-pop {
+  0% { opacity: 0.7; transform: scale(0.84); }
+  60% { opacity: 1; transform: scale(1.16); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes gjob-message-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gjob-toast-enter {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gjob-toast-exit {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(14px); }
 }
 
 @keyframes gjob-backdrop-enter {
@@ -392,22 +506,22 @@
 
 @keyframes gjob-error-enter {
   from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes gjob-auth-enter-from-left {
   from { opacity: 0; transform: translate3d(-14px, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes gjob-auth-enter-from-right {
   from { opacity: 0; transform: translate3d(14px, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes gjob-drawer-enter {
-  from { opacity: 0; transform: translateX(-16px); }
-  to { opacity: 1; transform: translateX(0); }
+  from { opacity: 0.85; transform: translateX(-100%); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes gjob-shimmer {
@@ -436,19 +550,18 @@
 }
 
 @keyframes gjob-cv-preview-panel-enter {
-  from { opacity: 0.2; transform: translate3d(0, -42px, 0); }
-  55% { opacity: 1; }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { opacity: 0; transform: translate3d(0, -14px, 0) scale(0.985); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes gjob-cv-filter-copy-enter {
-  from { opacity: 0.45; transform: translate3d(0, -5px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { opacity: 0.45; transform: translate3d(0, -4px, 0); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes gjob-cv-filter-card-enter {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: none; }
 }
 
 .taxonomy-dialog-backdrop {
@@ -468,20 +581,15 @@
 }
 
 .cv-preview-panel-enter {
-  animation: gjob-cv-preview-panel-enter 360ms cubic-bezier(0.22, 1, 0.36, 1) 55ms both;
-  will-change: transform, opacity;
+  animation: gjob-cv-preview-panel-enter 200ms var(--ease-gjob) both;
 }
 
 .cv-filter-copy-enter {
-  animation: gjob-cv-filter-copy-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: gjob-cv-filter-copy-enter 200ms var(--ease-gjob) both;
 }
 
 .cv-filter-card-enter {
-  animation: gjob-cv-filter-card-enter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-:where(button, [role='button'], a):not([aria-disabled='true']):not(:disabled):active {
-  transform: scale(0.99);
+  animation: gjob-cv-filter-card-enter 260ms var(--ease-gjob) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -494,8 +602,8 @@
 }
 
 @keyframes gjob-marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+  0% { transform: translate3d(0%, 0, 0); }
+  100% { transform: translate3d(-33.333333%, 0, 0); }
 }
 
 @keyframes gjob-float {

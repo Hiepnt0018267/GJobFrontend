@@ -37,6 +37,9 @@ type Props = {
   photoVersion?: string | null
   onPhotoUpdated?: (cv: CV) => void
   presentation?: CVRenderPresentation
+  restoredDraft?: { content: CVCreateRequest; presentation: CVEditorPresentationDraft } | null
+  onDraftChange?: (draft: { content: CVCreateRequest; presentation: CVEditorPresentationDraft; template: CVTemplateSummary; dirty: boolean }) => void
+  onSaveSuccess?: () => void
 }
 
 const isHttpUrl = (value: string) => { try { const parsed = new URL(value); return parsed.protocol === 'http:' || parsed.protocol === 'https:' } catch { return false } }
@@ -63,13 +66,13 @@ const TEXT_FORMATTING_PREFIX = {
   languages: 'language',
 } as const
 
-export default function CVWorkspaceEditor({ initial, currentTemplate, templates, submitting, onSave, onCancel, cvId, hasManagedPhoto = false, photoVersion, onPhotoUpdated, presentation = {} }: Props) {
+export default function CVWorkspaceEditor({ initial, currentTemplate, templates, submitting, onSave, onCancel, cvId, hasManagedPhoto = false, photoVersion, onPhotoUpdated, presentation = {}, restoredDraft = null, onDraftChange, onSaveSuccess }: Props) {
   const navigate = useNavigate()
   const { info: showToastInfo } = useToast()
   const [initialContentState, setInitialContentState] = useState(initial)
   const [initialPresentationState, setInitialPresentationState] = useState<CVEditorPresentationDraft>(() => ({ templateId: initial.template_id, locale: presentation.locale ?? 'vi', templateConfigSnapshot: presentation.templateConfigSnapshot ?? currentTemplate.theme_config ?? null, candidateOverrides: presentation.candidateOverrides ?? {} }))
-  const [contentDraft, setContentDraft] = useState(initial)
-  const [presentationDraft, setPresentationDraft] = useState<CVEditorPresentationDraft>(initialPresentationState)
+  const [contentDraft, setContentDraft] = useState<CVCreateRequest>(() => restoredDraft?.content ?? initial)
+  const [presentationDraft, setPresentationDraft] = useState<CVEditorPresentationDraft>(() => restoredDraft?.presentation ?? initialPresentationState)
   const [activeTool, setActiveTool] = useState<CVEditorTool>('CONTENT')
   const [panelOpen, setPanelOpen] = useState(false)
   const [activeContentSection, setActiveContentSection] = useState<CVEditorContentSection>('personal')
@@ -88,8 +91,8 @@ export default function CVWorkspaceEditor({ initial, currentTemplate, templates,
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null)
   const [pendingPhoto, setPendingPhoto] = useState<File | null>(null)
   const [photoUploading, setPhotoUploading] = useState(false)
-  const [experienceRowKeys, setExperienceRowKeys] = useState(() => createCVClientRowKeys(initial.experiences.length))
-  const [projectRowKeys, setProjectRowKeys] = useState(() => createCVClientRowKeys(initial.projects.length))
+  const [experienceRowKeys, setExperienceRowKeys] = useState(() => createCVClientRowKeys((restoredDraft?.content ?? initial).experiences.length))
+  const [projectRowKeys, setProjectRowKeys] = useState(() => createCVClientRowKeys((restoredDraft?.content ?? initial).projects.length))
   const [sectionOrder, setSectionOrder] = useState<CVSectionKey[]>([
     'summary', 'experience', 'education', 'skills', 'projects', 'certificates', 'languages'
   ])
@@ -97,10 +100,53 @@ export default function CVWorkspaceEditor({ initial, currentTemplate, templates,
   const previewButtonRef = useRef<HTMLButtonElement>(null)
   const printRootRef = useRef<HTMLDivElement>(null)
   const saveLock = useRef(false)
+  const onDraftChangeRef = useRef(onDraftChange)
+  const latestDraftSnapshotRef = useRef<{ content: CVCreateRequest; presentation: CVEditorPresentationDraft; template: CVTemplateSummary; dirty: boolean } | null>(null)
+  const suppressFlushOnUnmountRef = useRef(false)
 
   const selectedTemplate = useMemo(() => templates.find((template) => template.id === presentationDraft.templateId) ?? currentTemplate, [currentTemplate, presentationDraft.templateId, templates])
   const availableTemplates = useMemo(() => { const unique = new Map<string, CVTemplateSummary>(); [currentTemplate, ...templates].forEach((template) => unique.set(template.id, template)); return sortCVTemplates([...unique.values()]) }, [currentTemplate, templates])
   const dirty = useMemo(() => deriveEditorDirtyState(initialContentState, contentDraft, initialPresentationState, presentationDraft), [contentDraft, initialContentState, initialPresentationState, presentationDraft])
+
+  useEffect(() => {
+    onDraftChangeRef.current = onDraftChange
+  }, [onDraftChange])
+
+  useEffect(() => {
+    latestDraftSnapshotRef.current = {
+      content: contentDraft,
+      presentation: presentationDraft,
+      template: selectedTemplate,
+      dirty: dirty.hasUnsavedChanges,
+    }
+    if (!dirty.hasUnsavedChanges || saveLock.current) return
+    suppressFlushOnUnmountRef.current = false
+    const timer = window.setTimeout(() => {
+      if (saveLock.current || suppressFlushOnUnmountRef.current) return
+      onDraftChangeRef.current?.({
+        content: contentDraft,
+        presentation: presentationDraft,
+        template: selectedTemplate,
+        dirty: true,
+      })
+    }, 800)
+    return () => window.clearTimeout(timer)
+  }, [contentDraft, dirty.hasUnsavedChanges, presentationDraft, selectedTemplate])
+
+  useEffect(() => {
+    const flushDraft = () => {
+      if (suppressFlushOnUnmountRef.current || saveLock.current) return
+      const snapshot = latestDraftSnapshotRef.current
+      if (snapshot?.dirty) {
+        onDraftChangeRef.current?.(snapshot)
+      }
+    }
+    window.addEventListener('pagehide', flushDraft)
+    return () => {
+      window.removeEventListener('pagehide', flushDraft)
+      flushDraft()
+    }
+  }, [])
   const isNewCV = !cvId
   const hasUnsavedChanges = dirty.hasUnsavedChanges || isNewCV
   const route = isNewCV ? 'content' : deriveSaveRoute(dirty)
@@ -348,8 +394,10 @@ export default function CVWorkspaceEditor({ initial, currentTemplate, templates,
         setInitialContentState(nextContent); setInitialPresentationState(nextPresentation); setContentDraft(nextContent); setExperienceRowKeys((current) => reconcileCVClientRowKeys(current, nextContent.experiences.length)); setProjectRowKeys((current) => reconcileCVClientRowKeys(current, nextContent.projects.length)); setPresentationDraft(nextPresentation); setPendingPhoto(null)
       } else { setInitialContentState({ ...contentDraft, languages: normalizedLanguages }); setInitialPresentationState(presentationDraft) }
       setSaveState('SAVED')
+      suppressFlushOnUnmountRef.current = true
+      onSaveSuccess?.()
     } catch { setSaveState('ERROR'); setValidationError('Không thể lưu CV. Nội dung bạn đang chỉnh sửa vẫn được giữ.') } finally { saveLock.current = false }
-  }, [contentDraft, onSave, pendingPhoto, presentationDraft, route, validate])
+  }, [contentDraft, onSave, onSaveSuccess, pendingPhoto, presentationDraft, route, validate])
   useEffect(() => { const shortcut = (event: KeyboardEvent) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); if (!saveLock.current) void save() } }; window.addEventListener('keydown', shortcut); return () => window.removeEventListener('keydown', shortcut) }, [save])
   useEffect(() => {
     if (!panelOpen) return

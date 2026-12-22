@@ -29,7 +29,7 @@ function PlanCard({ plan, current, purchasable, purchasing, onPurchase }: PlanCa
 
   return (
     <article
-      className={`motion-card group relative flex cursor-default flex-col overflow-hidden rounded-[22px] bg-white px-6 py-7 will-change-transform active:scale-[0.985] sm:px-7 ${
+      className={`motion-card group relative flex cursor-default flex-col overflow-hidden rounded-[22px] bg-white px-6 py-7 will-change-transform sm:px-7 ${
         current
           ? 'ring-1 ring-black/[0.08] shadow-[0_22px_55px_-24px_rgba(15,23,42,0.35)] hover:ring-black/[0.16] hover:shadow-[0_30px_70px_-28px_rgba(15,23,42,0.42)] lg:-translate-y-4 lg:hover:-translate-y-6'
           : 'ring-1 ring-slate-200/90 shadow-[0_10px_30px_-24px_rgba(15,23,42,0.28)] hover:-translate-y-2 hover:ring-slate-300 hover:shadow-[0_26px_60px_-28px_rgba(15,23,42,0.38)]'

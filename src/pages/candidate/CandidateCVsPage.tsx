@@ -189,7 +189,7 @@ export default function CandidateCVsPage() {
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="truncate font-bold text-slate-900">{item.title}</h3>
                           <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">{cvSourceLabel(item)}</span>
-                          {item.is_default && <span className="rounded-full bg-teal-50 px-2 py-1 text-xs font-semibold text-[#49BBBD]">Mặc định</span>}
+                          {item.is_default && <span className="motion-badge-pop rounded-full bg-teal-50 px-2 py-1 text-xs font-semibold text-[#49BBBD]">Mặc định</span>}
                           {publicCvId === item.id && (
                             <Link
                               to="/candidate/profile#public-profile"

@@ -13,6 +13,7 @@ import { CV_DATE_FORMAT_ERROR, CV_DATE_FORMAT_HINT, formatCVDateForEditor, isCVO
 import { cvReviewDateErrors, newReviewRow, type CVReviewDraft, type ReviewLanguageItem, type ReviewRow } from './cvReviewDraft'
 
 type Props = {
+  formId?: string
   draft: CVReviewDraft
   submitting: boolean
   submitError: string | null
@@ -31,9 +32,9 @@ function EmptyHint({ label }: { label: string }) {
   return <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">Chưa phát hiện {label.toLowerCase()} trong CV.</p>
 }
 
-function Section({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+function Section({ id, title, description, children }: { id?: string; title: string; description: string; children: ReactNode }) {
   const headingId = useId()
-  return <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6" aria-labelledby={headingId}>
+  return <section id={id} className="scroll-mt-24 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6" aria-labelledby={headingId}>
     <div className="mb-5">
       <h3 id={headingId} className="text-base font-bold tracking-tight text-slate-950">{title}</h3>
       <p className="mt-1 text-sm leading-6 text-slate-500">{description}</p>
@@ -93,7 +94,7 @@ function CVDateField({
 const updateRow = <T,>(rows: ReviewRow<T>[], key: string, changes: Partial<T>): ReviewRow<T>[] => rows.map((row) => row.key === key ? { ...row, value: { ...row.value, ...changes } } : row)
 const removeRow = <T,>(rows: ReviewRow<T>[], key: string): ReviewRow<T>[] => rows.filter((row) => row.key !== key)
 
-export default function CVAIReviewForm({ draft, submitting, submitError, onChange, onSubmit }: Props) {
+export default function CVAIReviewForm({ formId, draft, submitting, submitError, onChange, onSubmit }: Props) {
   const [invalidDatePaths, setInvalidDatePaths] = useState<ReadonlySet<string>>(new Set())
   const changePersonalInfo = (changes: Partial<CVPersonalInfo>) => onChange({ ...draft, personal_info: { ...draft.personal_info, ...changes } })
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -113,8 +114,8 @@ export default function CVAIReviewForm({ draft, submitting, submitError, onChang
     apply()
   }
 
-  return <form onSubmit={submit} className="space-y-4" noValidate={false}>
-    <Section title="Thông tin cá nhân" description="Kiểm tra kỹ thông tin liên hệ vì dữ liệu này sẽ được dùng trong hồ sơ của bạn.">
+  return <form id={formId} onSubmit={submit} className="space-y-4" noValidate={false}>
+    <Section id="cv-review-personal" title="Thông tin cá nhân" description="Kiểm tra kỹ thông tin liên hệ vì dữ liệu này sẽ được dùng trong hồ sơ của bạn.">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Họ và tên"><input className={fieldClass} value={draft.personal_info.full_name ?? ''} maxLength={255} onChange={(event) => changePersonalInfo({ full_name: event.target.value })} /></Field>
         <Field label="Email"><input className={fieldClass} type="email" value={draft.personal_info.email ?? ''} onChange={(event) => changePersonalInfo({ email: event.target.value })} /></Field>
@@ -127,11 +128,11 @@ export default function CVAIReviewForm({ draft, submitting, submitError, onChang
       </div>
     </Section>
 
-    <Section title="Mục tiêu nghề nghiệp" description="Điều chỉnh nội dung để thể hiện đúng định hướng của bạn.">
+    <Section id="cv-review-objective" title="Mục tiêu nghề nghiệp" description="Điều chỉnh nội dung để thể hiện đúng định hướng của bạn.">
       <Field label="Mục tiêu"><textarea className={`${fieldClass} min-h-32 resize-y leading-6`} value={draft.career_objective} maxLength={5000} onChange={(event) => onChange({ ...draft, career_objective: event.target.value })} /></Field>
     </Section>
 
-    <Section title="Học vấn" description="Bổ sung trường học, bằng cấp và thời gian nếu thông tin còn thiếu.">
+    <Section id="cv-review-educations" title="Học vấn" description="Bổ sung trường học, bằng cấp và thời gian nếu thông tin còn thiếu.">
       <div className="space-y-3">{draft.educations.length === 0 && <EmptyHint label="học vấn" />}{draft.educations.map(({ key, value }, index) => <ItemCard key={key} label={`học vấn ${index + 1}`} onRemove={() => onChange({ ...draft, educations: removeRow(draft.educations, key) })}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Trường học" required><input required className={fieldClass} value={value.school_name} maxLength={255} onChange={(event) => onChange({ ...draft, educations: updateRow<CVEducationItem>(draft.educations, key, { school_name: event.target.value }) })} /></Field>
@@ -146,7 +147,7 @@ export default function CVAIReviewForm({ draft, submitting, submitError, onChang
       <AddButton onClick={() => onChange({ ...draft, educations: [...draft.educations, newReviewRow({ school_name: '', is_current: false })] })}>Thêm học vấn</AddButton>
     </Section>
 
-    <Section title="Kinh nghiệm" description="Mỗi mục cần có công ty và vị trí để lưu chính xác.">
+    <Section id="cv-review-experiences" title="Kinh nghiệm" description="Mỗi mục cần có công ty và vị trí để lưu chính xác.">
       <div className="space-y-3">{draft.experiences.length === 0 && <EmptyHint label="kinh nghiệm" />}{draft.experiences.map(({ key, value }, index) => <ItemCard key={key} label={`kinh nghiệm ${index + 1}`} onRemove={() => onChange({ ...draft, experiences: removeRow(draft.experiences, key) })}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Vị trí" required><input required className={fieldClass} value={value.position} maxLength={255} onChange={(event) => onChange({ ...draft, experiences: updateRow<CVExperienceItem>(draft.experiences, key, { position: event.target.value }) })} /></Field>
@@ -160,14 +161,14 @@ export default function CVAIReviewForm({ draft, submitting, submitError, onChang
       <AddButton onClick={() => onChange({ ...draft, experiences: [...draft.experiences, newReviewRow({ company_name: '', position: '', is_current: false })] })}>Thêm kinh nghiệm</AddButton>
     </Section>
 
-    <Section title="Kỹ năng" description="Giữ mỗi kỹ năng thành một mục riêng để hồ sơ dễ đọc.">
-      <div className="space-y-3">{draft.skills.length === 0 && <EmptyHint label="kỹ năng" />}{draft.skills.map(({ key, value }, index) => <ItemCard key={key} label={`kỹ năng ${index + 1}`} onRemove={() => onChange({ ...draft, skills: removeRow(draft.skills, key) })}>
+    <Section id="cv-review-skills" title="Kỹ năng" description="Giữ mỗi kỹ năng thành một mục riêng để hồ sơ dễ đọc.">
+      <div className={draft.skills.length === 0 ? '' : 'grid gap-3 sm:grid-cols-2'}>{draft.skills.length === 0 && <EmptyHint label="kỹ năng" />}{draft.skills.map(({ key, value }, index) => <ItemCard key={key} label={`kỹ năng ${index + 1}`} onRemove={() => onChange({ ...draft, skills: removeRow(draft.skills, key) })}>
         <Field label="Tên kỹ năng" required><input required className={fieldClass} value={value.name} maxLength={100} onChange={(event) => onChange({ ...draft, skills: updateRow<CVSkillItem>(draft.skills, key, { name: event.target.value }) })} /></Field>
       </ItemCard>)}</div>
       <AddButton onClick={() => onChange({ ...draft, skills: [...draft.skills, newReviewRow({ name: '', level: null })] })}>Thêm kỹ năng</AddButton>
     </Section>
 
-    <Section title="Dự án" description="Kiểm tra vai trò, công nghệ và liên kết của từng dự án.">
+    <Section id="cv-review-projects" title="Dự án" description="Kiểm tra vai trò, công nghệ và liên kết của từng dự án.">
       <div className="space-y-3">{draft.projects.length === 0 && <EmptyHint label="dự án" />}{draft.projects.map(({ key, value }, index) => <ItemCard key={key} label={`dự án ${index + 1}`} onRemove={() => onChange({ ...draft, projects: removeRow(draft.projects, key) })}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Tên dự án" required><input required className={fieldClass} value={value.name} maxLength={255} onChange={(event) => onChange({ ...draft, projects: updateRow<CVProjectItem>(draft.projects, key, { name: event.target.value }) })} /></Field>
@@ -182,7 +183,7 @@ export default function CVAIReviewForm({ draft, submitting, submitError, onChang
       <AddButton onClick={() => onChange({ ...draft, projects: [...draft.projects, newReviewRow({ name: '', technologies: [] })] })}>Thêm dự án</AddButton>
     </Section>
 
-    <Section title="Chứng chỉ" description="Bổ sung tổ chức cấp và thời hạn nếu cần.">
+    <Section id="cv-review-certificates" title="Chứng chỉ" description="Bổ sung tổ chức cấp và thời hạn nếu cần.">
       <div className="space-y-3">{draft.certificates.length === 0 && <EmptyHint label="chứng chỉ" />}{draft.certificates.map(({ key, value }, index) => <ItemCard key={key} label={`chứng chỉ ${index + 1}`} onRemove={() => onChange({ ...draft, certificates: removeRow(draft.certificates, key) })}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Tên chứng chỉ" required><input required className={fieldClass} value={value.name} maxLength={255} onChange={(event) => onChange({ ...draft, certificates: updateRow<CVCertificateItem>(draft.certificates, key, { name: event.target.value }) })} /></Field>
@@ -195,7 +196,7 @@ export default function CVAIReviewForm({ draft, submitting, submitError, onChang
       <AddButton onClick={() => onChange({ ...draft, certificates: [...draft.certificates, newReviewRow({ name: '' })] })}>Thêm chứng chỉ</AddButton>
     </Section>
 
-    <Section title="Ngoại ngữ" description="Bạn có thể nhập trình độ theo cách quen thuộc.">
+    <Section id="cv-review-languages" title="Ngoại ngữ" description="Bạn có thể nhập trình độ theo cách quen thuộc.">
       <datalist id="cv-language-levels"><option value="Cơ bản" /><option value="Giao tiếp" /><option value="Chuyên nghiệp" /><option value="Thành thạo" /><option value="Bản ngữ" /></datalist>
       <div className="space-y-3">{draft.languages.length === 0 && <EmptyHint label="ngoại ngữ" />}{draft.languages.map(({ key, value }, index) => <ItemCard key={key} label={`ngoại ngữ ${index + 1}`} onRemove={() => onChange({ ...draft, languages: removeRow(draft.languages, key) })}>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -206,9 +207,12 @@ export default function CVAIReviewForm({ draft, submitting, submitError, onChang
       <AddButton onClick={() => onChange({ ...draft, languages: [...draft.languages, newReviewRow({ name: '', proficiency: null })] })}>Thêm ngoại ngữ</AddButton>
     </Section>
 
-    <section className="rounded-2xl bg-slate-950 p-5 text-white shadow-lg shadow-slate-950/10 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
-      <div><h3 className="font-bold">Lưu thông tin đã kiểm tra?</h3><p className="mt-1 max-w-xl text-sm leading-6 text-slate-300">Các chỉnh sửa của bạn sẽ được dùng làm thông tin chính thức cho CV này.</p></div>
-      <button type="submit" disabled={submitting} className="mt-4 inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-xl bg-[#49BBBD] px-5 py-2.5 text-sm font-bold text-white transition-[background-color,transform] duration-[var(--motion-feedback)] ease-[var(--ease-gjob)] hover:bg-[#49BBBD]/90 active:bg-[#49BBBD]/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-wait disabled:opacity-60 sm:mt-0 sm:w-auto">
+    <section className="rounded-2xl border border-teal-200/80 bg-gradient-to-r from-teal-50/75 via-white to-white p-5 shadow-xs sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
+      <div>
+        <h3 className="text-base font-bold text-slate-950">Lưu thông tin đã kiểm tra?</h3>
+        <p className="mt-1 max-w-xl text-sm leading-6 text-slate-600">Các chỉnh sửa của bạn sẽ được dùng làm thông tin chính thức cho CV này.</p>
+      </div>
+      <button type="submit" disabled={submitting} className="mt-4 inline-flex h-11 w-full shrink-0 items-center justify-center rounded-xl bg-[#49BBBD] px-5 text-sm font-bold text-white shadow-xs transition-[background-color,transform] duration-[var(--motion-feedback)] ease-[var(--ease-gjob)] hover:bg-[#3fa8aa] active:bg-[#389799] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 sm:mt-0 sm:w-auto">
         {submitting ? 'Đang lưu…' : 'Lưu thông tin CV'}
       </button>
     </section>

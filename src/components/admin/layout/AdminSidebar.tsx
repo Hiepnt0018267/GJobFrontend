@@ -58,7 +58,7 @@ export default function AdminSidebar({ collapsed = false, hoverExpanded = false,
                         className={active ? 'text-[#1C1C1C] shrink-0' : 'text-slate-400 shrink-0 transition-colors group-hover:text-slate-600'}
                         aria-hidden="true"
                       />
-                      <span className={expanded ? undefined : 'sr-only'}>{label}</span>
+                      <span className={expanded ? 'whitespace-nowrap transition-opacity duration-150 opacity-100' : 'sr-only'}>{label}</span>
                     </NavLink>
                   )
                 })}

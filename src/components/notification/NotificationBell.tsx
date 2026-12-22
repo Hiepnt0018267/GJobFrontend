@@ -171,16 +171,17 @@ export default function NotificationBell({ open, onOpenChange }: Props) {
 
       {open && (
         <div className="fixed inset-x-3 top-[4.5rem] z-[70] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:w-[25rem] sm:pt-1">
-          <span
-            aria-hidden="true"
-            className="absolute right-[14px] top-1 z-10 hidden h-3.5 w-3.5 -translate-y-1/2 rotate-45 border-l border-t border-slate-200/80 bg-white sm:block"
-          />
-          <section
-            id={panelId}
-            role="dialog"
-            aria-label="Thông báo gần đây"
-            className="motion-dropdown overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-premium ring-1 ring-slate-900/5"
-          >
+          <div className="motion-dropdown relative">
+            <span
+              aria-hidden="true"
+              className="absolute right-[14px] top-0 z-10 hidden h-3.5 w-3.5 -translate-y-1/2 rotate-45 border-l border-t border-slate-200/80 bg-white sm:block"
+            />
+            <section
+              id={panelId}
+              role="dialog"
+              aria-label="Thông báo gần đây"
+              className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-premium ring-1 ring-slate-900/5"
+            >
           <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5">
             <div>
               <h2 className="text-sm font-extrabold text-slate-950 font-[Plus_Jakarta_Sans,sans-serif]">Thông báo</h2>
@@ -235,6 +236,7 @@ export default function NotificationBell({ open, onOpenChange }: Props) {
             </Link>
           </footer>
           </section>
+          </div>
         </div>
       )}
     </div>

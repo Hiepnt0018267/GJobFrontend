@@ -174,7 +174,7 @@ export default function AdminMultiSelect({
 
       {/* Dropdown panel */}
       {isOpen && (
-        <div className="absolute left-0 right-0 top-full z-40 mt-1.5 rounded-xl border border-slate-200 bg-white p-3 shadow-xl ring-1 ring-black/5 animate-in fade-in-50 zoom-in-95 duration-100">
+        <div className="motion-dropdown-left absolute left-0 right-0 top-full z-40 mt-1.5 rounded-xl border border-slate-200 bg-white p-3 shadow-xl ring-1 ring-black/5">
           {/* Search bar inside dropdown */}
           <div className="relative mb-2.5">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />

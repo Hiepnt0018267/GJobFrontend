@@ -20,7 +20,7 @@ export function QuickDockBadge({ count }: { count: number }) {
   if (count <= 0) return null
   return (
     <span
-      className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[11px] font-bold text-white shadow-xs animate-in fade-in zoom-in-75 duration-150"
+      className="motion-badge-pop absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[11px] font-bold text-white shadow-xs"
       aria-hidden="true"
     >
       {count > 99 ? '99+' : count}
@@ -203,7 +203,11 @@ export default function CandidateQuickDock({ onOpenFeedback, onOpenSupport }: Ca
       />
 
       {/* 4. Scroll to top: only when scrolled > 300px */}
-      {showScrollTop && <ScrollToTopButton onClick={handleScrollToTop} />}
+      {showScrollTop && (
+        <div className="motion-popover-up">
+          <ScrollToTopButton onClick={handleScrollToTop} />
+        </div>
+      )}
 
       {/* 5. Support Popover */}
       {isSupportOpen && (

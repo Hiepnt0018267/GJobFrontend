@@ -80,16 +80,20 @@ export default function SupportFAQAccordion() {
                 aria-hidden="true"
               />
             </button>
-            {isOpen && (
-              <div
-                id={panelId}
-                role="region"
-                aria-labelledby={controlId}
-                className="px-4 pb-3 pt-0 text-xs sm:text-sm leading-relaxed text-slate-600 animate-in fade-in-50 duration-150"
-              >
-                {faq.answer}
+            <div
+              id={panelId}
+              role="region"
+              aria-labelledby={controlId}
+              aria-hidden={!isOpen}
+              data-open={isOpen ? 'true' : 'false'}
+              className="motion-accordion-panel"
+            >
+              <div>
+                <div className="px-4 pb-3 pt-0 text-xs sm:text-sm leading-relaxed text-slate-600">
+                  {faq.answer}
+                </div>
               </div>
-            )}
+            </div>
           </div>
         )
       })}

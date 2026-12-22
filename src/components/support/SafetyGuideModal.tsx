@@ -34,7 +34,7 @@ export default function SafetyGuideModal({ isOpen, onClose }: SafetyGuideModalPr
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 sm:z-[70] flex items-center justify-center p-4 sm:p-6 sm:py-10 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="motion-backdrop fixed inset-0 z-50 sm:z-[70] flex items-center justify-center p-4 sm:p-6 sm:py-10 bg-slate-950/60 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -44,7 +44,7 @@ export default function SafetyGuideModal({ isOpen, onClose }: SafetyGuideModalPr
         role="dialog"
         aria-modal="true"
         aria-labelledby="safety-guide-title"
-        className="relative flex flex-col w-full max-w-xl max-h-[90vh] rounded-2xl bg-white shadow-2xl border border-slate-200/90 overflow-hidden animate-in zoom-in-95 duration-200"
+        className="motion-dialog relative flex flex-col w-full max-w-xl max-h-[90vh] rounded-2xl bg-white shadow-2xl border border-slate-200/90 overflow-hidden"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50/70">

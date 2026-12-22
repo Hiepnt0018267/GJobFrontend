@@ -288,17 +288,18 @@ function CandidateJobsDropdown({
           style={{ left: widePanelLeft }}
           className="fixed top-16 w-[min(1000px,calc(100vw-2rem))] pt-1"
         >
-          <span
-            aria-hidden="true"
-            style={{ left: anchorX }}
-            className="fixed top-[4.25rem] z-10 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-l border-t border-slate-200/80 bg-white"
-          />
-          <div
-            id="candidate-jobs-mega-menu"
-            role="menu"
-            aria-label="Khám phá việc làm"
-            className="motion-dropdown grid overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-premium ring-1 ring-slate-900/5 md:grid-cols-[260px_1fr_0.85fr]"
-          >
+          <div className="motion-dropdown-left relative">
+            <span
+              aria-hidden="true"
+              style={{ left: Math.max(24, anchorX - widePanelLeft) }}
+              className="absolute top-0 z-10 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-l border-t border-slate-200/80 bg-white"
+            />
+            <div
+              id="candidate-jobs-mega-menu"
+              role="menu"
+              aria-label="Khám phá việc làm"
+              className="grid overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-premium ring-1 ring-slate-900/5 md:grid-cols-[260px_1fr_0.85fr]"
+            >
             <section className="border-b border-slate-100 p-4 md:border-b-0 md:border-r" aria-labelledby="candidate-jobs-main-title">
               <h2 id="candidate-jobs-main-title" className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">
                 Việc làm
@@ -399,6 +400,7 @@ function CandidateJobsDropdown({
                   : 'Chưa thể tải danh mục. Bạn vẫn có thể mở trang Tìm việc làm để tìm kiếm.'}
               </div>
             )}
+            </div>
           </div>
         </div>
       )}
@@ -477,17 +479,18 @@ function CandidateCVDropdown({
           style={{ left: panelLeft }}
           className="fixed top-16 w-[min(680px,calc(100vw-2rem))] pt-1"
         >
-          <span
-            aria-hidden="true"
-            style={{ left: anchorX }}
-            className="fixed top-[4.25rem] z-10 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-l border-t border-slate-200/80 bg-white"
-          />
-          <div
-            id="candidate-cv-mega-menu"
-            role="menu"
-            aria-label="Tạo và quản lý CV"
-            className="motion-dropdown grid overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-premium ring-1 ring-slate-900/5 md:grid-cols-[1.15fr_1fr]"
-          >
+          <div className="motion-dropdown-left relative">
+            <span
+              aria-hidden="true"
+              style={{ left: Math.max(24, anchorX - panelLeft) }}
+              className="absolute top-0 z-10 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-l border-t border-slate-200/80 bg-white"
+            />
+            <div
+              id="candidate-cv-mega-menu"
+              role="menu"
+              aria-label="Tạo và quản lý CV"
+              className="grid overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-premium ring-1 ring-slate-900/5 md:grid-cols-[1.15fr_1fr]"
+            >
             <div className="space-y-4 p-4">
               <section aria-labelledby="candidate-cv-style-title">
                 <Link
@@ -515,6 +518,7 @@ function CandidateCVDropdown({
             <div className="border-t border-slate-100 bg-slate-50/55 p-4 md:border-l md:border-t-0">
               <p className="px-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-400">CV của bạn</p>
               <div className="mt-2 space-y-1">{candidateCVActionItems.map(renderLink)}</div>
+            </div>
             </div>
           </div>
         </div>
@@ -791,8 +795,8 @@ export default function Header() {
   return (
     <header
       ref={menuRootRef}
-      className={`sticky top-0 z-50 transition-all duration-300 ${isScrolled
-          ? 'border-b border-slate-200/80 bg-white/95 shadow-md shadow-slate-900/5 backdrop-blur-2xl py-0.5'
+      className={`sticky top-0 z-50 transition-[background-color,box-shadow,border-color] duration-200 ${isScrolled
+          ? 'border-b border-slate-200/80 bg-white/95 shadow-md shadow-slate-900/5 backdrop-blur-2xl'
           : 'border-b border-slate-200/60 bg-white/85 shadow-xs backdrop-blur-xl'
         }`}
     >

@@ -322,44 +322,49 @@ function ArticleAccordionItem({
         />
       </button>
 
-      {isExpanded && (
-        <div
-          id={contentId}
-          role="region"
-          aria-labelledby={triggerId}
-          className="border-t border-gray-100 bg-gray-50/30 px-5 py-4 space-y-3 text-sm text-gray-700 leading-relaxed animate-in fade-in-50 duration-150"
-        >
-          <p>{article.content}</p>
+      <div
+        id={contentId}
+        role="region"
+        aria-labelledby={triggerId}
+        aria-hidden={!isExpanded}
+        data-open={isExpanded ? 'true' : 'false'}
+        className="motion-accordion-panel"
+      >
+        <div>
+          <div className="border-t border-gray-100 bg-gray-50/30 px-5 py-4 space-y-3 text-sm text-gray-700 leading-relaxed">
+            <p>{article.content}</p>
 
-          {article.bullets && article.bullets.length > 0 && (
-            <ul className="list-disc pl-5 space-y-1.5 text-gray-600">
-              {article.bullets.map((bullet, idx) => (
-                <li key={idx}>{bullet}</li>
-              ))}
-            </ul>
-          )}
+            {article.bullets && article.bullets.length > 0 && (
+              <ul className="list-disc pl-5 space-y-1.5 text-gray-600">
+                {article.bullets.map((bullet, idx) => (
+                  <li key={idx}>{bullet}</li>
+                ))}
+              </ul>
+            )}
 
-          {article.note && (
-            <div className="p-3 bg-amber-50/90 border border-amber-200/60 text-amber-900 rounded-md text-xs font-medium">
-              {article.note}
-            </div>
-          )}
+            {article.note && (
+              <div className="p-3 bg-amber-50/90 border border-amber-200/60 text-amber-900 rounded-md text-xs font-medium">
+                {article.note}
+              </div>
+            )}
 
-          {article.actionLink && (
-            <div className="pt-1">
-              <Link
-                to={article.actionLink.url}
-                className={`inline-flex items-center gap-1 text-xs font-semibold hover:underline ${
-                  isRecruiter ? 'text-[#1C1C1C] hover:text-black' : 'text-[#15999B] hover:text-[#117D7F]'
-                }`}
-              >
-                <span>{article.actionLink.text}</span>
-                <ArrowRight size={13} aria-hidden="true" />
-              </Link>
-            </div>
-          )}
+            {article.actionLink && (
+              <div className="pt-1">
+                <Link
+                  to={article.actionLink.url}
+                  tabIndex={isExpanded ? undefined : -1}
+                  className={`inline-flex items-center gap-1 text-xs font-semibold hover:underline ${
+                    isRecruiter ? 'text-[#1C1C1C] hover:text-black' : 'text-[#15999B] hover:text-[#117D7F]'
+                  }`}
+                >
+                  <span>{article.actionLink.text}</span>
+                  <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </div>
   )
 }

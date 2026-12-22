@@ -14,6 +14,7 @@ export default function ScrollReveal({
   direction = 'up',
 }: Props) {
   const [isVisible, setIsVisible] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [settled, setSettled] = useState(isVisible)
   const domRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -32,8 +33,8 @@ export default function ScrollReveal({
         })
       },
       {
-        threshold: 0.12,
-        rootMargin: '0px 0px -40px 0px',
+        threshold: 0.1,
+        rootMargin: '0px 0px -32px 0px',
       }
     )
 
@@ -41,17 +42,24 @@ export default function ScrollReveal({
     return () => observer.disconnect()
   }, [])
 
+  useEffect(() => {
+    if (!isVisible || settled) return
+    const timer = window.setTimeout(() => setSettled(true), 460 + delayMs)
+    return () => window.clearTimeout(timer)
+  }, [delayMs, isVisible, settled])
+
   const getTransform = () => {
+    if (settled) return undefined
     if (isVisible) return 'translate3d(0, 0, 0)'
     switch (direction) {
       case 'up':
-        return 'translate3d(0, 24px, 0)'
+        return 'translate3d(0, 14px, 0)'
       case 'down':
-        return 'translate3d(0, -24px, 0)'
+        return 'translate3d(0, -14px, 0)'
       case 'left':
-        return 'translate3d(24px, 0, 0)'
+        return 'translate3d(14px, 0, 0)'
       case 'right':
-        return 'translate3d(-24px, 0, 0)'
+        return 'translate3d(-14px, 0, 0)'
       default:
         return 'none'
     }
@@ -60,12 +68,16 @@ export default function ScrollReveal({
   return (
     <div
       ref={domRef}
-      className={`transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${className}`}
-      style={{
-        opacity: isVisible ? 1 : 0,
-        transform: getTransform(),
-        transitionDelay: `${delayMs}ms`,
-      }}
+      className={settled ? className : `transition-[opacity,transform] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${className}`}
+      style={
+        settled
+          ? undefined
+          : {
+              opacity: isVisible ? 1 : 0,
+              transform: getTransform(),
+              transitionDelay: `${Math.min(delayMs, 240)}ms`,
+            }
+      }
     >
       {children}
     </div>

@@ -67,7 +67,7 @@ export default function RecruiterQuickDock({ onOpenFeedback }: RecruiterQuickDoc
         <div
           role="menu"
           aria-label="Tác vụ góp ý và hỗ trợ"
-          className="flex flex-col items-end gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150"
+          className="flex flex-col items-end gap-2"
         >
           <Link
             to="/help/recruiter?category=recruiter-jobs"
@@ -75,7 +75,8 @@ export default function RecruiterQuickDock({ onOpenFeedback }: RecruiterQuickDoc
             rel="noopener noreferrer"
             role="menuitem"
             onClick={() => setExpanded(false)}
-            className="btn-press group flex items-center gap-2.5 focus-visible:outline-none"
+            style={{ animationDelay: '60ms' }}
+            className="motion-dropdown-up btn-press group flex items-center gap-2.5 focus-visible:outline-none"
           >
             <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C1C1C] px-3 py-1.5 text-xs font-semibold text-white shadow-md transition-colors group-hover:bg-black">
               Trung tâm trợ giúp
@@ -93,7 +94,8 @@ export default function RecruiterQuickDock({ onOpenFeedback }: RecruiterQuickDoc
               setExpanded(false)
               navigate('/recruiter/plans')
             }}
-            className="btn-press group flex items-center gap-2.5 focus-visible:outline-none"
+            style={{ animationDelay: '30ms' }}
+            className="motion-dropdown-up btn-press group flex items-center gap-2.5 focus-visible:outline-none"
           >
             <span className="rounded-xl bg-[#1C1C1C] px-3 py-1.5 text-xs font-semibold text-white shadow-md transition-colors group-hover:bg-black">
               Gói dịch vụ & nâng cấp
@@ -108,7 +110,7 @@ export default function RecruiterQuickDock({ onOpenFeedback }: RecruiterQuickDoc
             role="menuitem"
             id="recruiter-quick-dock-feedback"
             onClick={handleOpenFeedback}
-            className="btn-press group flex items-center gap-2.5 focus-visible:outline-none"
+            className="motion-dropdown-up btn-press group flex items-center gap-2.5 focus-visible:outline-none"
           >
             <span className="rounded-xl bg-[#1C1C1C] px-3 py-1.5 text-xs font-semibold text-white shadow-md transition-colors group-hover:bg-black">
               Góp ý sản phẩm
@@ -127,7 +129,7 @@ export default function RecruiterQuickDock({ onOpenFeedback }: RecruiterQuickDoc
           onClick={handleScrollToTop}
           aria-label="Cuộn lên đầu trang"
           title="Lên đầu trang"
-          className="btn-press flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/90 bg-white/95 text-slate-600 shadow-md backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#1C1C1C] hover:text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
+          className="motion-popover-up btn-press flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/90 bg-white/95 text-slate-600 shadow-md backdrop-blur-md transition-[transform,border-color,color] duration-150 hover:-translate-y-0.5 hover:border-[#1C1C1C] hover:text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
         >
           <ArrowUp size={17} aria-hidden="true" />
         </button>

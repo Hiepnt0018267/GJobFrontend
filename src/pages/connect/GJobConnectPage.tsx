@@ -1085,7 +1085,7 @@ export default function GJobConnectPage({ role, emptyStateIllustration }: Props)
                 <div
                   role="dialog"
                   aria-label="Cài đặt GJob Connect"
-                  className="absolute right-0 top-11 z-40 w-64 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xl shadow-slate-900/10"
+                  className="motion-dropdown absolute right-0 top-11 z-40 w-64 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xl shadow-slate-900/10"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-3">
@@ -1502,7 +1502,7 @@ export default function GJobConnectPage({ role, emptyStateIllustration }: Props)
                       return (
                         <div
                           key={msg.id}
-                          className={`flex flex-col ${own ? 'items-end' : 'items-start'} ${
+                          className={`motion-message-enter flex flex-col ${own ? 'items-end' : 'items-start'} ${
                             idx === 0 ? '' : isFirstInGroup ? 'mt-4' : 'mt-1.5'
                           }`}
                         >
@@ -1583,7 +1583,7 @@ export default function GJobConnectPage({ role, emptyStateIllustration }: Props)
                       <div
                         role="status"
                         aria-live="polite"
-                        className="mt-4 flex items-start gap-2.5"
+                        className="motion-message-enter mt-4 flex items-start gap-2.5"
                       >
                         <div className="w-10 shrink-0">
                           {renderCounterpartAvatar(
@@ -1622,23 +1622,25 @@ export default function GJobConnectPage({ role, emptyStateIllustration }: Props)
                 </div>
 
                 {(showScrollToBottom || hasNewMessageBelow) && (
-                  <button
-                    type="button"
-                    onClick={() => scrollToBottom('smooth')}
-                    aria-label={
-                      hasNewMessageBelow
-                        ? 'Có tin nhắn mới, cuộn xuống cuối'
-                        : 'Cuộn xuống tin nhắn mới nhất'
-                    }
-                    className={`absolute bottom-4 left-1/2 z-20 inline-flex -translate-x-1/2 items-center justify-center gap-1.5 rounded-full shadow-lg transition-all hover:scale-105 active:scale-95 ${
-                      hasNewMessageBelow
-                        ? `${theme.accentBg} ${theme.accentHover} px-3.5 py-2 text-xs font-bold text-white`
-                        : 'h-10 w-10 border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-950'
-                    }`}
-                  >
-                    {hasNewMessageBelow && <span>Tin mới</span>}
-                    <ArrowDown size={17} aria-hidden="true" />
-                  </button>
+                  <div className="pointer-events-none absolute bottom-4 left-1/2 z-20 -translate-x-1/2">
+                    <button
+                      type="button"
+                      onClick={() => scrollToBottom('smooth')}
+                      aria-label={
+                        hasNewMessageBelow
+                          ? 'Có tin nhắn mới, cuộn xuống cuối'
+                          : 'Cuộn xuống tin nhắn mới nhất'
+                      }
+                      className={`motion-popover-up pointer-events-auto inline-flex items-center justify-center gap-1.5 rounded-full shadow-lg transition-[transform,background-color,color] duration-150 hover:scale-105 active:scale-95 ${
+                        hasNewMessageBelow
+                          ? `${theme.accentBg} ${theme.accentHover} px-3.5 py-2 text-xs font-bold text-white`
+                          : 'h-10 w-10 border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-950'
+                      }`}
+                    >
+                      {hasNewMessageBelow && <span>Tin mới</span>}
+                      <ArrowDown size={17} aria-hidden="true" />
+                    </button>
+                  </div>
                 )}
               </div>
 
@@ -1819,7 +1821,7 @@ export default function GJobConnectPage({ role, emptyStateIllustration }: Props)
                           <div
                             role="menu"
                             aria-label="Chọn loại tệp đính kèm"
-                            className="absolute bottom-13 left-0 z-40 w-60 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/10"
+                            className="motion-dropdown-up absolute bottom-13 left-0 z-40 w-60 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/10"
                           >
                             <button
                               type="button"
@@ -2205,7 +2207,7 @@ export default function GJobConnectPage({ role, emptyStateIllustration }: Props)
           role="dialog"
           aria-modal="true"
           aria-label={`Xem ảnh ${lightboxImage.filename}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs"
+          className="motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs"
           onClick={() => setLightboxImage(null)}
         >
           <button
@@ -2217,7 +2219,7 @@ export default function GJobConnectPage({ role, emptyStateIllustration }: Props)
             <X size={20} />
           </button>
           <div
-            className="flex max-h-[90vh] max-w-[92vw] flex-col items-center gap-3"
+            className="motion-dialog flex max-h-[90vh] max-w-[92vw] flex-col items-center gap-3"
             onClick={(e) => e.stopPropagation()}
           >
             <img

@@ -1082,7 +1082,7 @@ export default function AdminCVTemplateForm({
       {isFullscreen && (
         <AdminViewportPortal><div
           role="presentation"
-          className="fixed inset-0 z-[100] flex min-h-dvh flex-col bg-slate-950/80 backdrop-blur-md animate-in fade-in-50 duration-200"
+          className="motion-backdrop fixed inset-0 z-[100] flex min-h-dvh flex-col bg-slate-950/80 backdrop-blur-md"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setIsFullscreen(false)
           }}

@@ -63,7 +63,7 @@ export default function RecruiterSidebar({ collapsed = false, hoverExpanded = fa
                         className={active ? 'text-[#1C1C1C] shrink-0' : 'text-slate-400 shrink-0 transition-colors group-hover:text-slate-600'}
                         aria-hidden="true"
                       />
-                      <span className={expanded ? 'flex-1 truncate' : 'sr-only'}>{label}</span>
+                      <span className={expanded ? 'flex-1 truncate whitespace-nowrap transition-opacity duration-150 opacity-100' : 'sr-only'}>{label}</span>
                       {isConnectItem && connectBadge && (
                         expanded ? (
                           <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#1C1C1C] px-1.5 text-[10px] font-bold text-white">

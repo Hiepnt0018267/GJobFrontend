@@ -6,6 +6,7 @@ import FeedbackModal from '../components/feedback/FeedbackModal'
 import Header from '../components/layout/Header'
 import Footer from '../components/layout/Footer'
 import CandidateQuickDock from '../components/navigation/CandidateQuickDock'
+import UnsavedCVDraftPrompt from '../components/cv/UnsavedCVDraftPrompt'
 import CandidateNavigationFeedback from '../components/motion/CandidateNavigationFeedback'
 import CandidateScrollManager from '../components/motion/CandidateScrollManager'
 import PageTransition from '../components/motion/PageTransition'
@@ -36,6 +37,7 @@ export default function MainLayout() {
       </main>
       {!isCVEditor && <Footer />}
       {!isCVEditor && <CandidateQuickDock />}
+      {!isCVEditor && <UnsavedCVDraftPrompt />}
       <FeedbackIntentModal
         open={intentOpen}
         onClose={() => setIntentOpen(false)}

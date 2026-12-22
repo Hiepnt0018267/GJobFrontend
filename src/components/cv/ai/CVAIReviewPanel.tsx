@@ -1,5 +1,5 @@
-import { AlertCircle, CheckCircle2, ClipboardCheck, LoaderCircle, RefreshCw } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { AlertCircle, CheckCircle2, ClipboardCheck, LoaderCircle, RefreshCw, Save } from 'lucide-react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useBeforeUnload } from 'react-router-dom'
 import { useDataRefreshVersion } from '../../../hooks/useDataRefreshVersion'
 import { cvService } from '../../../services/cvService'
@@ -40,8 +40,10 @@ export default function CVAIReviewPanel({ cv, onCVConfirmed, onDirtyChange }: Pr
   const [isFetching, setIsFetching] = useState(false)
   const [triggering, setTriggering] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const reviewFormId = useId()
   const requestId = useRef(0)
   const extractionRef = useRef<CVExtraction | null>(null)
   const dirtyRef = useRef(false)
@@ -64,6 +66,7 @@ export default function CVAIReviewPanel({ cv, onCVConfirmed, onDirtyChange }: Pr
     if (next?.status === 'SUCCEEDED' && next.result && !next.confirmed_at) setDraft(createCVReviewDraft(next.result))
     else setDraft(null)
     dirtyRef.current = false
+    setHasUnsavedChanges(false)
     onDirtyChange?.(false)
   }, [onDirtyChange])
 
@@ -167,6 +170,7 @@ export default function CVAIReviewPanel({ cv, onCVConfirmed, onDirtyChange }: Pr
       const response = await cvService.confirmExtraction(cv.id, extraction.id, toCVStructuredData(draft), controller.signal)
       onCVConfirmed(response.cv)
       dirtyRef.current = false
+      setHasUnsavedChanges(false)
       onDirtyChange?.(false)
       setPendingLatest(null)
       setMessage(null)
@@ -190,9 +194,15 @@ export default function CVAIReviewPanel({ cv, onCVConfirmed, onDirtyChange }: Pr
 
   const updateDraft = (next: CVReviewDraft) => {
     dirtyRef.current = true
+    setHasUnsavedChanges(true)
     onDirtyChange?.(true)
     setDraft(next)
     setSubmitError(null)
+  }
+
+  const jumpToSection = (sectionId: string) => {
+    const target = document.getElementById(sectionId)
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   const viewState = stateOf(extraction, initialLoading, cv.is_matchable === true, cv.is_verified === true)
@@ -224,11 +234,62 @@ export default function CVAIReviewPanel({ cv, onCVConfirmed, onDirtyChange }: Pr
 
     {viewState === 'CONFIRMED' && <div className="rounded-2xl bg-emerald-50 p-6 ring-1 ring-emerald-100 sm:p-8"><CheckCircle2 size={30} className="text-emerald-600" aria-hidden="true" /><h3 className="mt-4 text-lg font-bold text-emerald-950">Thông tin CV đã được cập nhật</h3><p className="mt-2 text-sm leading-6 text-emerald-900">Thông tin bạn đã kiểm tra được lưu thành công{extraction?.confirmed_at ? ` lúc ${formatDateTime(extraction.confirmed_at)}` : ''}.</p></div>}
 
-    {viewState === 'SUCCEEDED_REVIEW' && draft && extraction && <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
-      <div className="min-w-0"><CVAIReviewForm draft={draft} submitting={confirming} submitError={submitError} onChange={updateDraft} onSubmit={() => void confirm()} /></div>
-      <aside className="order-first rounded-2xl bg-teal-50 p-5 ring-1 ring-teal-100 lg:sticky lg:top-24 lg:order-last" aria-label="Hướng dẫn kiểm tra CV">
-        <div className="flex items-center gap-3"><LucyMascot variant="confident" size="sm" /><div><LucyBrandBadge size="xs" className="bg-white" /><h3 className="mt-1 font-bold text-slate-950">Kiểm tra tùy chọn</h3></div></div><p className="mt-2.5 text-sm leading-6 text-slate-700">CV đã sẵn sàng để sử dụng. Bạn có thể đọc lại từng phần và sửa thông tin chưa chính xác.</p>
-        <dl className="mt-5 grid grid-cols-2 gap-3 text-sm lg:grid-cols-1"><div><dt className="text-xs font-semibold text-[#49BBBD]">Kinh nghiệm</dt><dd className="mt-0.5 font-bold tabular-nums text-slate-950">{draft.experiences.length}</dd></div><div><dt className="text-xs font-semibold text-[#49BBBD]">Học vấn</dt><dd className="mt-0.5 font-bold tabular-nums text-slate-950">{draft.educations.length}</dd></div><div><dt className="text-xs font-semibold text-[#49BBBD]">Kỹ năng</dt><dd className="mt-0.5 font-bold tabular-nums text-slate-950">{draft.skills.length}</dd></div><div><dt className="text-xs font-semibold text-[#49BBBD]">Dự án</dt><dd className="mt-0.5 font-bold tabular-nums text-slate-950">{draft.projects.length}</dd></div></dl>
+    {viewState === 'SUCCEEDED_REVIEW' && draft && extraction && <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19.5rem]">
+      <div className="min-w-0"><CVAIReviewForm formId={reviewFormId} draft={draft} submitting={confirming} submitError={submitError} onChange={updateDraft} onSubmit={() => void confirm()} /></div>
+      <aside className="order-first overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 lg:sticky lg:top-24 lg:order-last" aria-label="Hướng dẫn kiểm tra CV">
+        <div className="border-b border-teal-100/80 bg-teal-50/70 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <LucyMascot variant="confident" size="sm" />
+            <div>
+              <LucyBrandBadge size="xs" className="bg-white" />
+              <h3 className="mt-1 text-sm font-bold text-slate-950">Kiểm tra tùy chọn</h3>
+            </div>
+          </div>
+          <p className="mt-2.5 text-xs leading-5 text-slate-600">
+            CV đã sẵn sàng để sử dụng. Bấm vào từng mục bên dưới để cuộn nhanh và chỉnh sửa nếu cần.
+          </p>
+        </div>
+
+        <div className="p-5">
+          <div className="grid grid-cols-2 gap-2.5">
+            {[
+              { id: 'cv-review-experiences', label: 'Kinh nghiệm', count: draft.experiences.length },
+              { id: 'cv-review-educations', label: 'Học vấn', count: draft.educations.length },
+              { id: 'cv-review-skills', label: 'Kỹ năng', count: draft.skills.length },
+              { id: 'cv-review-projects', label: 'Dự án', count: draft.projects.length },
+              { id: 'cv-review-certificates', label: 'Chứng chỉ', count: draft.certificates.length },
+              { id: 'cv-review-languages', label: 'Ngoại ngữ', count: draft.languages.length },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => jumpToSection(item.id)}
+                className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 text-left transition-colors hover:border-teal-200 hover:bg-teal-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
+              >
+                <span className="block text-[11px] font-semibold text-slate-500">{item.label}</span>
+                <span className="mt-0.5 block text-base font-bold tabular-nums text-slate-950">{item.count}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-4 border-t border-slate-100 pt-4">
+            {hasUnsavedChanges && (
+              <p className="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-[#2b8789]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#49BBBD]" aria-hidden="true" />
+                Bạn có thay đổi chưa lưu
+              </p>
+            )}
+            <button
+              type="submit"
+              form={reviewFormId}
+              disabled={confirming}
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#49BBBD] px-4 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#3fa8aa] active:bg-[#389799] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60"
+            >
+              {confirming ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : <Save size={15} aria-hidden="true" />}
+              {confirming ? 'Đang lưu…' : 'Lưu thông tin CV'}
+            </button>
+          </div>
+        </div>
       </aside>
     </div>}
   </section>

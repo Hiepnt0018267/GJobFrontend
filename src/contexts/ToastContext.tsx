@@ -1,20 +1,45 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react'
 import { ToastContext, type ToastItem, type ToastType } from './toastContextValue'
 
+type AnimatedToastItem = ToastItem & { leaving?: boolean }
+
+const TOAST_VISIBLE_MS = 3500
+const TOAST_EXIT_MS = 160
+
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toasts, setToasts] = useState<ToastItem[]>([])
+  const [toasts, setToasts] = useState<AnimatedToastItem[]>([])
+  const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
+
+  useEffect(() => {
+    const timers = timersRef.current
+    return () => {
+      for (const timer of timers.values()) clearTimeout(timer)
+      timers.clear()
+    }
+  }, [])
 
   const removeToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id))
+    const existing = timersRef.current.get(id)
+    if (existing) {
+      clearTimeout(existing)
+      timersRef.current.delete(id)
+    }
+    setToasts((prev) => prev.map((t) => (t.id === id ? { ...t, leaving: true } : t)))
+    const exitTimer = setTimeout(() => {
+      timersRef.current.delete(`exit:${id}`)
+      setToasts((prev) => prev.filter((t) => t.id !== id))
+    }, TOAST_EXIT_MS)
+    timersRef.current.set(`exit:${id}`, exitTimer)
   }, [])
 
   const showToast = useCallback((message: string, type: ToastType = 'info') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
     setToasts((prev) => [...prev, { id, message, type }])
-    setTimeout(() => {
+    const autoCloseTimer = setTimeout(() => {
       removeToast(id)
-    }, 3500)
+    }, TOAST_VISIBLE_MS)
+    timersRef.current.set(id, autoCloseTimer)
   }, [removeToast])
 
   const success = useCallback((message: string) => showToast(message, 'success'), [showToast])
@@ -37,7 +62,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={toast.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-3 rounded-2xl p-4 shadow-xl ring-1 backdrop-blur-md transition-all duration-300 ${
+              className={`pointer-events-auto flex items-start gap-3 rounded-2xl p-4 shadow-xl ring-1 backdrop-blur-md ${
+                toast.leaving ? 'motion-toast-exit' : 'motion-toast-enter'
+              } ${
                 isSuccess
                   ? 'bg-[#1C1C1C] text-white ring-black/10 shadow-2xl'
                   : isError

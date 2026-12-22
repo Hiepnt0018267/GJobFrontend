@@ -11,9 +11,9 @@ export default function CompanyMarquee({ companies }: Props) {
 
   return (
     <div className="relative w-full overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-      <div className="animate-marquee flex gap-5 py-2 hover:[animation-play-state:paused]">
+      <div className="animate-marquee flex py-2 hover:[animation-play-state:paused]">
         {loopList.map((company, index) => (
-          <div key={`${company.id}-${index}`} className="w-[190px] sm:w-[220px] shrink-0">
+          <div key={`${company.id}-${index}`} className="w-[210px] sm:w-[240px] shrink-0 pr-5">
             <CompanyCard company={company} />
           </div>
         ))}

@@ -240,7 +240,9 @@ export default function RecruiterApplicationsPage() {
         </section>
       ) : data ? (
         <>
-          {showRanking ? <RecruiterRankingResults data={data} returnTo={returnTo} /> : <RecruiterApplicationList applications={data.items} returnTo={returnTo} />}
+          <div key={`${statusFilter ?? 'all'}-${selectedJobId ?? 'all'}-${page}-${showRanking ? 'rank' : 'list'}`} className="motion-content-enter">
+            {showRanking ? <RecruiterRankingResults data={data} returnTo={returnTo} /> : <RecruiterApplicationList applications={data.items} returnTo={returnTo} />}
+          </div>
           {showRanking && !data.ranking_snapshot && data.total_pages > 1 && <p role="status" className="mt-4 text-xs text-slate-500">Chưa có mã phiên xếp hạng để chuyển trang an toàn. Hãy làm mới xếp hạng hoặc chọn thứ tự mới nhất.</p>}
           {data.total_pages > 1 && (
             <nav className="mt-6 flex items-center justify-between gap-4" aria-label="Phân trang danh sách ứng viên">

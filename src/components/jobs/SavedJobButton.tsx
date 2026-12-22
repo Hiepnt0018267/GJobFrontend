@@ -94,7 +94,13 @@ export default function SavedJobButton({ jobId, jobStatus }: Props) {
         ) : error && isCandidate && !status ? (
           <AlertCircle size={17} aria-hidden="true" />
         ) : (
-          <Bookmark size={17} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+          <Bookmark
+            key={saved ? 'saved' : 'unsaved'}
+            size={17}
+            fill={saved ? 'currentColor' : 'none'}
+            className={saved ? 'motion-badge-pop' : undefined}
+            aria-hidden="true"
+          />
         )}
         {isMutating ? pendingLabel : label}
       </button>

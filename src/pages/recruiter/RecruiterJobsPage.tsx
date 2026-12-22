@@ -220,7 +220,7 @@ export default function RecruiterJobsPage() {
         </section>
       ) : data ? (
         <>
-          <section className="mt-5 space-y-3" aria-label="Danh sách tin tuyển dụng">
+          <section key={`${jobStatus ?? 'all'}-${sort}-${page}`} className="motion-content-enter mt-5 space-y-3" aria-label="Danh sách tin tuyển dụng">
             {data.items.map((job) => (
               <article key={job.id} className="group rounded-2xl bg-[#F7F9FB] p-5 border border-black/[0.04] transition-all duration-150 hover:border-black/[0.08] hover:shadow-xs">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

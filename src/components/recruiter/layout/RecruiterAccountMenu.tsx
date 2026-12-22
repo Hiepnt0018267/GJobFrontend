@@ -80,7 +80,7 @@ export default function RecruiterAccountMenu({
             id={menuId}
             role="menu"
             aria-labelledby={triggerId}
-            className="motion-dropdown origin-bottom-left overflow-hidden rounded-2xl bg-white py-1.5 shadow-premium border border-slate-200/80 font-[Inter,sans-serif]"
+            className="motion-dropdown-up overflow-hidden rounded-2xl bg-white py-1.5 shadow-premium border border-slate-200/80 font-[Inter,sans-serif]"
           >
             <div className="flex items-center gap-3 border-b border-slate-100 bg-slate-50/50 px-4 py-3">
               <button

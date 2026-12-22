@@ -95,7 +95,7 @@ export default function JobQuickPreview({ job, open, anchorRef, returnTo, onEnte
   const taxonomyDisplay = getJobTaxonomyDisplay(job)
   const preview = (
     <>
-      {!placement.desktop && <button type="button" aria-label="Đóng xem nhanh" onClick={onClose} className="fixed inset-0 z-[70] bg-slate-950/35 backdrop-blur-[2px]" />}
+      {!placement.desktop && <button type="button" aria-label="Đóng xem nhanh" onClick={onClose} className="motion-backdrop fixed inset-0 z-[70] bg-slate-950/35 backdrop-blur-[2px]" />}
       <section
         role="region"
         aria-label={`Xem nhanh ${job.title}`}
@@ -103,8 +103,8 @@ export default function JobQuickPreview({ job, open, anchorRef, returnTo, onEnte
         onMouseLeave={onLeave}
         style={placement.desktop ? placement.style : undefined}
         className={placement.desktop
-          ? 'fixed z-[80] flex max-h-[76vh] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 animate-in fade-in zoom-in-95 duration-150'
-          : 'fixed inset-x-0 bottom-0 z-[80] flex max-h-[88vh] flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl animate-in slide-in-from-bottom-5 duration-200 sm:inset-x-4 sm:bottom-4 sm:rounded-3xl'}
+          ? 'fixed z-[80] flex max-h-[76vh] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 motion-dropdown-left'
+          : 'fixed inset-x-0 bottom-0 z-[80] flex max-h-[88vh] flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:inset-x-4 sm:bottom-4 sm:rounded-3xl motion-popover-up'}
       >
         {!placement.desktop && <div className="mx-auto mt-2.5 h-1 w-12 rounded-full bg-slate-300" aria-hidden="true" />}
 

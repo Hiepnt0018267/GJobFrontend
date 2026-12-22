@@ -68,7 +68,7 @@ export default function SupportPopover({
       role="dialog"
       aria-modal="true"
       aria-label="Trung tâm hỗ trợ GJob"
-      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-20 z-50 flex w-[calc(100vw-2rem)] max-w-sm sm:w-84 max-h-[calc(100vh-7rem)] overflow-y-auto flex-col rounded-3xl border border-slate-200/90 bg-white shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200"
+      className="motion-popover-up fixed bottom-4 right-4 sm:bottom-6 sm:right-20 z-50 flex w-[calc(100vw-2rem)] max-w-sm sm:w-84 max-h-[calc(100vh-7rem)] overflow-y-auto flex-col rounded-3xl border border-slate-200/90 bg-white shadow-2xl"
     >
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 p-4 sm:px-5 sm:py-3.5">

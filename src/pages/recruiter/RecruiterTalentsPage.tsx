@@ -1201,7 +1201,10 @@ export default function RecruiterTalentsPage() {
               </div>
             ) : data ? (
               <>
-                <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
+                <div
+                  key={`${sortBy}-${experienceBand}-${appliedSearch}-${page}`}
+                  className="motion-content-enter divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs"
+                >
                   {data.items.map((item) => (
                     <TalentCVRowCard
                       key={item.candidate_id}

@@ -207,7 +207,7 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-3 p-3.5 mb-4 bg-red-50 border border-red-200 rounded-2xl text-xs sm:text-sm text-red-700 animate-in fade-in duration-200"
+              className="motion-error flex items-start gap-3 p-3.5 mb-4 bg-red-50 border border-red-200 rounded-2xl text-xs sm:text-sm text-red-700"
             >
               <AlertCircle size={16} className="shrink-0 mt-0.5 text-red-500" />
               <span>{error}</span>
@@ -216,7 +216,7 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
 
           {/* Registration Success Overlay */}
           {regSuccess ? (
-            <div className="py-8 text-center bg-[#49BBBD]/10 rounded-3xl border border-[#49BBBD]/30 animate-in zoom-in-95 duration-300 shadow-sm">
+            <div className="motion-dialog py-8 text-center bg-[#49BBBD]/10 rounded-3xl border border-[#49BBBD]/30 shadow-sm">
               <div className="w-14 h-14 bg-[#49BBBD]/20 rounded-full flex items-center justify-center mx-auto mb-3 text-[#49BBBD]">
                 <CheckCircle2 size={32} />
               </div>
@@ -338,7 +338,7 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
                     >
                       {loginSuccess ? (
                         <>
-                          <CheckCircle2 size={18} className="animate-in zoom-in-75 duration-200" />
+                          <CheckCircle2 size={18} className="motion-badge-pop" />
                           <span>Đăng nhập thành công!</span>
                         </>
                       ) : loginLoading ? (
@@ -610,12 +610,12 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
 
       {/* ── Forgot Password Modal ── */}
       {forgotOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="motion-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="forgot-modal-title"
-            className="relative w-full max-w-md rounded-3xl bg-white p-6 sm:p-8 shadow-2xl ring-1 ring-slate-200 animate-in zoom-in-95 duration-200"
+            className="motion-dialog relative w-full max-w-md rounded-3xl bg-white p-6 sm:p-8 shadow-2xl ring-1 ring-slate-200"
           >
             <button
               type="button"

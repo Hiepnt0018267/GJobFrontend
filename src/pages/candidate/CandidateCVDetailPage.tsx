@@ -107,17 +107,68 @@ export default function CandidateCVDetailPage() {
     <div className="flex items-center justify-between gap-4"><Link to="/candidate/cvs" onClick={guardReviewNavigation} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-slate-600 transition-colors hover:text-[#49BBBD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"><ArrowLeft size={16} aria-hidden="true" />CV của tôi</Link>{isFetching && <span role="status" className="inline-flex items-center gap-2 text-xs font-medium text-slate-500"><LoaderCircle size={14} className="animate-spin" aria-hidden="true" />Đang cập nhật</span>}</div>
     {activeError && <p role="alert" className="motion-error mt-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-100">{activeError} Nội dung hiện tại vẫn được giữ nguyên.</p>}
 
-    <header className="mt-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6">
-      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
-        <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h1 className="max-w-3xl break-words text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{activeCV.title}</h1>{activeCV.is_default && <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-[#49BBBD]">Mặc định</span>}</div><p className="mt-2 text-sm text-slate-600">{isBuilderCV(activeCV) ? `CV GJob · ${activeCV.template.name}` : `${cvFileTypeLabel(activeCV.mime_type)} · ${formatFileSize(activeCV.file_size)}`}</p></div>
-        <div className="flex flex-wrap gap-2">{isBuilderCV(activeCV) ? <><button type="button" disabled={printing || printPhotoLoading} onClick={() => void printCV()} title="Mở hộp thoại in để chọn Save as PDF" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 disabled:cursor-wait disabled:opacity-60">{printing || printPhotoLoading ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : <FileDown size={15} aria-hidden="true" />}{printing || printPhotoLoading ? 'Đang chuẩn bị' : 'Xuất PDF'}</button><Link to={`/candidate/cvs/${activeCV.id}/edit`} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#49BBBD] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#49BBBD]/90 active:bg-[#49BBBD]/80"><Pencil size={15} aria-hidden="true" />Chỉnh sửa</Link></> : <><button type="button" onClick={() => void download(true)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#49BBBD] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#49BBBD]/90 active:bg-[#49BBBD]/80"><Eye size={15} aria-hidden="true" />Xem CV</button><button type="button" onClick={() => void download()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"><Download size={15} aria-hidden="true" />Tải xuống</button></>}{!activeCV.is_default && <button type="button" disabled={busy} onClick={() => void setDefault()} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold text-[#49BBBD] hover:bg-teal-50 disabled:opacity-50"><Star size={15} aria-hidden="true" />Đặt mặc định</button>}<button type="button" disabled={busy} onClick={() => void remove()} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"><Trash2 size={15} aria-hidden="true" />Xóa</button></div>
+    <header className="mt-5 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+        <div className="flex min-w-0 items-start gap-3.5">
+          {!isBuilderCV(activeCV) && (
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#49BBBD] ring-1 ring-teal-100">
+              <FileText size={20} aria-hidden="true" />
+            </span>
+          )}
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="break-words text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">{activeCV.title}</h1>
+              {activeCV.is_default && <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-[#49BBBD] ring-1 ring-teal-100">Mặc định</span>}
+            </div>
+            {isBuilderCV(activeCV) ? (
+              <p className="mt-1.5 text-sm text-slate-600">{`CV GJob · ${activeCV.template.name}`}</p>
+            ) : (
+              <div className="mt-1.5 space-y-1">
+                <p className="break-words text-sm text-slate-600">
+                  {activeCV.original_filename ? `${activeCV.original_filename} · ` : ''}{cvFileTypeLabel(activeCV.mime_type)} · {formatFileSize(activeCV.file_size)}
+                </p>
+                <p className="text-xs text-slate-500">Tệp gốc luôn được giữ nguyên khi bạn kiểm tra hoặc chỉnh sửa thông tin CV.</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {isBuilderCV(activeCV) ? (
+            <>
+              <button type="button" disabled={printing || printPhotoLoading} onClick={() => void printCV()} title="Mở hộp thoại in để chọn Save as PDF" className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-3.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50 disabled:cursor-wait disabled:opacity-60">
+                {printing || printPhotoLoading ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : <FileDown size={15} aria-hidden="true" />}
+                {printing || printPhotoLoading ? 'Đang chuẩn bị' : 'Xuất PDF'}
+              </button>
+              <Link to={`/candidate/cvs/${activeCV.id}/edit`} className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#49BBBD] px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#3fa8aa] active:bg-[#389799]">
+                <Pencil size={15} aria-hidden="true" />Chỉnh sửa
+              </Link>
+            </>
+          ) : (
+            <>
+              <button type="button" onClick={() => void download(true)} className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#49BBBD] px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#3fa8aa] active:bg-[#389799]">
+                <Eye size={15} aria-hidden="true" />Xem CV
+              </button>
+              <button type="button" onClick={() => void download()} className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-3.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-50">
+                <Download size={15} aria-hidden="true" />Tải xuống
+              </button>
+            </>
+          )}
+          {!activeCV.is_default && (
+            <button type="button" disabled={busy} onClick={() => void setDefault()} className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-3.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition-colors hover:border-teal-200 hover:bg-teal-50/60 hover:text-[#2b8789] disabled:opacity-50">
+              <Star size={15} className="text-[#49BBBD]" aria-hidden="true" />Đặt mặc định
+            </button>
+          )}
+          <button type="button" disabled={busy} onClick={() => void remove()} className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-3.5 text-sm font-semibold text-red-600 ring-1 ring-red-200/80 transition-colors hover:bg-red-50 disabled:opacity-50">
+            <Trash2 size={15} aria-hidden="true" />Xóa
+          </button>
+        </div>
       </div>
     </header>
 
     {printError && <p role="alert" className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 ring-1 ring-red-100">{printError}</p>}
-    {isBuilderCV(activeCV) ? <><CVBuilderPreview cv={previewData} template={activeCV.template} presentation={{ locale: activeCV.presentation.locale, templateConfigSnapshot: activeCV.presentation.template_config_snapshot, candidateOverrides: activeCV.presentation.candidate_overrides }} hasManagedPhoto={activeCV.has_managed_photo} photoEndpoint={`/api/v1/candidate/cvs/${activeCV.id}/photo`} photoVersion={activeCV.updated_at} className="mt-7 rounded-xl" /><CVPrintSurface rootRef={printRootRef} cv={previewData} template={activeCV.template} presentation={{ locale: activeCV.presentation.locale, templateConfigSnapshot: activeCV.presentation.template_config_snapshot, candidateOverrides: activeCV.presentation.candidate_overrides }} photoUrl={printPhotoUrl} /></> : <>
-      <section className="mt-5 flex items-start gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#49BBBD]"><FileText size={21} aria-hidden="true" /></span><div className="min-w-0"><h2 className="font-bold text-slate-950">Tệp CV đã tải lên</h2><p className="mt-1 break-words text-sm text-slate-600">{activeCV.original_filename}</p><p className="mt-2 text-xs text-slate-500">Tệp gốc luôn được giữ nguyên khi bạn kiểm tra hoặc chỉnh sửa thông tin CV.</p></div></section>
-      {isUploadedCV(activeCV) && <CVAIReviewPanel key={activeCV.id} cv={activeCV} onDirtyChange={handleReviewDirtyChange} onCVConfirmed={(updated) => { if (routeId.current === updated.id) setCV(updated) }} />}
-    </>}
+    {isBuilderCV(activeCV) ? <><CVBuilderPreview cv={previewData} template={activeCV.template} presentation={{ locale: activeCV.presentation.locale, templateConfigSnapshot: activeCV.presentation.template_config_snapshot, candidateOverrides: activeCV.presentation.candidate_overrides }} hasManagedPhoto={activeCV.has_managed_photo} photoEndpoint={`/api/v1/candidate/cvs/${activeCV.id}/photo`} photoVersion={activeCV.updated_at} className="mt-7 rounded-xl" /><CVPrintSurface rootRef={printRootRef} cv={previewData} template={activeCV.template} presentation={{ locale: activeCV.presentation.locale, templateConfigSnapshot: activeCV.presentation.template_config_snapshot, candidateOverrides: activeCV.presentation.candidate_overrides }} photoUrl={printPhotoUrl} /></> : (
+      isUploadedCV(activeCV) && <CVAIReviewPanel key={activeCV.id} cv={activeCV} onDirtyChange={handleReviewDirtyChange} onCVConfirmed={(updated) => { if (routeId.current === updated.id) setCV(updated) }} />
+    )}
   </main></div>
 }
