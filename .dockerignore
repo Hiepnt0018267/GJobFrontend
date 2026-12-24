@@ -1,0 +1,25 @@
+# Git & IDE
+.git/
+.gitignore
+.vscode/
+.idea/
+.agent/
+.agents/
+.claude/
+.codex/
+.gemini/
+.impeccable/
+
+# Local dependencies, build output & env files
+node_modules/
+dist/
+.env
+.env.*
+tmp/
+.tmp/
+__pycache__/
+
+# Tests & docs
+tests/
+evaluation/
+*.md

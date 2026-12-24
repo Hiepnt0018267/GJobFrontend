@@ -4,6 +4,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { createPortal } from 'react-dom'
 import { useDataRefreshVersion } from '../../hooks/useDataRefreshVersion'
 import { isSupportedCVTemplateLayout } from '../../components/cv/cvTemplateRegistry'
+import { CandidateATSFriendlyBadge } from '../../components/cv/CVATSQualification'
 import CVPreview from '../../components/cv/CVPreview'
 import { createSampleCVData } from '../../components/cv/sampleCVData'
 import { cvTemplateService } from '../../services/cvTemplateService'
@@ -653,7 +654,7 @@ function TemplatePreviewDialog({ template, onClose, onUse }: { template: CVTempl
               <p className="mt-2 font-semibold text-slate-900">{template.name}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {template.styles.map((style) => <span key={style} className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">{styleLabels[style]}</span>)}
-                {template.ats_status === 'ATS_FRIENDLY' && <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">Thân thiện ATS</span>}
+                <CandidateATSFriendlyBadge status={template.ats_status} />
               </div>
             </div>
           </div>

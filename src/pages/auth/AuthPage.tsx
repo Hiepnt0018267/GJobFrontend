@@ -79,7 +79,10 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
   function handleSwitchMode(targetMode: 'login' | 'register') {
     if (targetMode === mode) return
     setError(null)
-    navigate(targetMode === 'login' ? '/login' : '/register', { replace: true })
+    navigate(targetMode === 'login' ? '/login' : '/register', {
+      replace: true,
+      state: location.state,
+    })
   }
 
   // ── Login States ──────────────────────────────────────────────────────────

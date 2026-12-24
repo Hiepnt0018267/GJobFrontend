@@ -46,7 +46,7 @@ function getSenderRoleBadge(role: string | null | undefined): { label: string; c
     return { label: 'Nhà tuyển dụng', className: 'bg-[#1C1C1C] text-white' }
   }
   if (role === 'CANDIDATE') {
-    return { label: 'Ứng viên', className: 'bg-teal-50 text-teal-700 border border-teal-200' }
+    return { label: 'Ứng viên', className: 'bg-sky-50 text-sky-700 border border-sky-200' }
   }
   if (role === 'ADMIN') {
     return { label: 'Quản trị viên', className: 'bg-slate-200 text-slate-800' }

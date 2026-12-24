@@ -1,11 +1,12 @@
 import { useEffect, useRef, type FormEvent } from 'react'
 import {
-  BriefcaseBusiness, Calendar, Globe, GraduationCap, MapPin,
+  BriefcaseBusiness, Calendar, Globe, GraduationCap,
   Play, Search, Sparkles, Star, Users, X
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { User } from '../../types/auth'
 import DeepTealHeroBackdrop from '../brand/DeepTealHeroBackdrop'
+import VietnamLocationInput from '../job/VietnamLocationInput'
 import TiltCard from '../motion/TiltCard'
 
 type Props = {
@@ -217,26 +218,13 @@ export default function PersonalizedHomeHero({
           {/* Divider */}
           <div className="hidden sm:block w-px h-8 bg-slate-200" />
 
-          {/* Location Field */}
-          <div className="flex flex-1 w-full items-center gap-3 px-4 py-2 sm:py-0">
-            <MapPin size={20} className="text-[#49BBBD] shrink-0" />
-            <input
-              type="text"
-              value={location}
-              onChange={(e) => onLocationChange(e.target.value)}
-              placeholder="Địa điểm (Hà Nội, TP.HCM, Remote...)"
-              className="w-full text-sm sm:text-base font-medium text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
-            />
-            {location && (
-              <button
-                type="button"
-                onClick={() => onLocationChange('')}
-                className="text-slate-400 hover:text-slate-600 p-1"
-              >
-                <X size={16} />
-              </button>
-            )}
-          </div>
+          {/* Location Field + Vietnam Provinces Picker */}
+          <VietnamLocationInput
+            value={location}
+            onChange={onLocationChange}
+            placeholder="Địa điểm (Hà Nội, TP.HCM, Remote...)"
+            variant="hero"
+          />
 
           {/* Search Button (Figma Pill) */}
           <button

@@ -1,5 +1,15 @@
 import React from 'react'
-import * as LucideIcons from 'lucide-react'
+import {
+  Briefcase,
+  Code2,
+  Folder,
+  Megaphone,
+  Palette,
+  TrendingUp,
+  Truck,
+  Users,
+  Wrench,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Category } from '../../types/job'
 
@@ -8,7 +18,19 @@ interface CategoryCardProps {
   index?: number
 }
 
-type IconComponent = React.FC<{ size?: number; className?: string }>
+type IconComponent = React.FC<{ size?: number; className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>
+
+const CATEGORY_ICON_MAP: Record<string, IconComponent> = {
+  Code2,
+  Megaphone,
+  Briefcase,
+  Palette,
+  TrendingUp,
+  Users,
+  Wrench,
+  Truck,
+  Folder,
+}
 
 const PASTEL_PALETTES = [
   { bg: 'bg-emerald-50/80', iconBg: 'bg-emerald-100/90 text-emerald-700', border: 'border-emerald-100/80', hover: 'hover:border-emerald-300' },
@@ -22,9 +44,7 @@ const PASTEL_PALETTES = [
 ]
 
 export default function CategoryCard({ category, index = 0 }: CategoryCardProps) {
-  const IconMap = LucideIcons as unknown as Record<string, IconComponent>
-  const Icon: IconComponent = IconMap[category.icon] ?? IconMap['Folder'] ?? LucideIcons.Folder
-
+  const Icon: IconComponent = CATEGORY_ICON_MAP[category.icon] ?? Folder
   const palette = PASTEL_PALETTES[index % PASTEL_PALETTES.length]
 
   return (
