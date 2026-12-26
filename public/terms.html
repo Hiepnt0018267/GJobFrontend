@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Điều khoản sử dụng / Terms of Service — GJob</title>
+    <meta
+      name="description"
+      content="Terms of Service for GJob (https://gjob.nthspace.click) governing candidate, recruiter, and platform usage."
+    />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <style>
+      :root {
+        --brand: #49bbbd;
+        --brand-dark: #2b8789;
+        --ink: #0f172a;
+        --muted: #64748b;
+        --bg: #fafbfd;
+        --card: #ffffff;
+        --soft: #f5f6fa;
+        --border: #e2e8f0;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.7;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+      .header-inner {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--ink);
+        font-weight: 800;
+        font-size: 20px;
+        letter-spacing: -0.02em;
+      }
+      .brand img { height: 32px; width: 32px; border-radius: 8px; }
+      .brand span { color: var(--brand-dark); }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        padding: 6px 12px;
+        border-radius: 10px;
+      }
+      .nav-links a.active {
+        background: rgba(73, 187, 189, 0.12);
+        color: var(--brand-dark);
+      }
+      .nav-links a:hover { color: var(--brand-dark); }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 36px 20px 64px;
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+      @media (max-width: 860px) {
+        main { grid-template-columns: 1fr; }
+        .toc { position: static !important; }
+      }
+      .toc {
+        position: sticky;
+        top: 84px;
+        background: var(--soft);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+      }
+      .toc h2 {
+        margin: 0 0 12px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      .toc a {
+        display: block;
+        padding: 7px 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #334155;
+        text-decoration: none;
+      }
+      .toc a:hover {
+        background: rgba(73, 187, 189, 0.1);
+        color: var(--brand-dark);
+      }
+      article {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 36px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+      @media (max-width: 640px) {
+        article { padding: 24px 20px; }
+      }
+      .badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(73, 187, 189, 0.12);
+        color: var(--brand-dark);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      h1 {
+        margin: 14px 0 8px;
+        font-size: 28px;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+      }
+      .meta {
+        margin: 0 0 24px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      section {
+        padding-top: 24px;
+        margin-top: 24px;
+        border-top: 1px solid #f1f5f9;
+      }
+      section:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
+      h2 { margin: 0 0 10px; font-size: 18px; color: var(--ink); }
+      p { margin: 0 0 12px; color: #334155; font-size: 14.5px; }
+      ul { margin: 0 0 14px; padding-left: 20px; color: #334155; font-size: 14.5px; }
+      li { margin-bottom: 6px; }
+      footer {
+        border-top: 1px solid var(--border);
+        background: #ffffff;
+        padding: 24px 20px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      footer a { color: var(--brand-dark); text-decoration: none; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <a href="https://gjob.nthspace.click" class="brand">
+          <img src="/gjob-oauth-logo.png" alt="GJob Logo" />
+          <span>GJob</span>
+        </a>
+        <nav class="nav-links" aria-label="Legal navigation">
+          <a href="https://gjob.nthspace.click">Trang chủ / Home</a>
+          <a href="https://gjob.nthspace.click/privacy">Bảo mật / Privacy</a>
+          <a href="https://gjob.nthspace.click/terms" class="active">Điều khoản / Terms</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <aside class="toc" aria-label="Mục lục">
+        <h2>Mục lục / Contents</h2>
+        <a href="#acceptance">1. Chấp nhận điều khoản / Acceptance</a>
+        <a href="#accounts">2. Tài khoản người dùng / User Accounts</a>
+        <a href="#candidates">3. Quy định cho Ứng viên / Candidates</a>
+        <a href="#recruiters">4. Quy định cho Nhà tuyển dụng / Recruiters</a>
+        <a href="#ai-tools">5. Tính năng AI hỗ trợ / AI Features</a>
+        <a href="#payments">6. Gói dịch vụ &amp; Thanh toán / Billing</a>
+        <a href="#prohibited">7. Hành vi bị cấm / Prohibited Conduct</a>
+        <a href="#contact">8. Liên hệ / Contact</a>
+      </aside>
+
+      <article>
+        <span class="badge">GJob Legal · Bilingual (VI / EN)</span>
+        <h1>Điều khoản sử dụng / Terms of Service</h1>
+        <p class="meta">
+          Ứng dụng / Application: <strong>GJob</strong> (<code>https://gjob.nthspace.click</code>) ·
+          Hiệu lực / Effective date: <strong>2026</strong> ·
+          Liên hệ / Support: <a href="mailto:hiepbosv2@gmail.com">hiepbosv2@gmail.com</a>
+        </p>
+
+        <section id="acceptance">
+          <h2>1. Chấp nhận điều khoản / Acceptance of Terms</h2>
+          <p>
+            Khi truy cập hoặc sử dụng nền tảng <strong>GJob</strong> tại <code>https://gjob.nthspace.click</code>, bạn
+            đồng ý tuân thủ các Điều khoản sử dụng này và
+            <a href="https://gjob.nthspace.click/privacy">Chính sách bảo mật</a> của GJob.
+          </p>
+          <p>
+            By accessing or using <strong>GJob</strong>, you agree to be bound by these Terms of Service and our
+            Privacy Policy. If you do not agree, please discontinue use of the platform.
+          </p>
+        </section>
+
+        <section id="accounts">
+          <h2>2. Tài khoản người dùng / User Accounts</h2>
+          <ul>
+            <li>Bạn có trách nhiệm cung cấp thông tin đăng ký trung thực, chính xác và bảo mật thông tin đăng nhập (mật khẩu hoặc tài khoản Google đã liên kết).</li>
+            <li>Mỗi người dùng chịu trách nhiệm cho mọi hoạt động phát sinh dưới tài khoản của mình.</li>
+            <li>GJob có quyền tạm khóa hoặc vô hiệu hóa tài khoản vi phạm nghiêm trọng điều khoản sử dụng, giả mạo danh tính hoặc gây ảnh hưởng tới an toàn cộng đồng.</li>
+          </ul>
+        </section>
+
+        <section id="candidates">
+          <h2>3. Quy định đối với Ứng viên / For Candidates</h2>
+          <ul>
+            <li>Ứng viên cam kết thông tin trong CV và hồ sơ ứng tuyển là trung thực, không chứa mã độc hoặc nội dung vi phạm pháp luật.</li>
+            <li>Ứng viên tự chịu trách nhiệm khi trao đổi, phỏng vấn và ký kết hợp đồng lao động với Nhà tuyển dụng.</li>
+          </ul>
+        </section>
+
+        <section id="recruiters">
+          <h2>4. Quy định đối với Nhà tuyển dụng / For Recruiters</h2>
+          <ul>
+            <li>Tin tuyển dụng phải rõ ràng, hợp pháp, không lừa đảo, không thu phí trái quy định từ ứng viên.</li>
+            <li>Mọi tin tuyển dụng đều có thể trải qua bước kiểm duyệt từ Quản trị viên GJob trước khi hiển thị công khai.</li>
+            <li>Nhà tuyển dụng chỉ được sử dụng dữ liệu CV ứng viên cho mục đích tuyển dụng hợp pháp, nghiêm cấm sao chép, mua bán hoặc phát tán thông tin ứng viên ra ngoài.</li>
+          </ul>
+        </section>
+
+        <section id="ai-tools">
+          <h2>5. Tính năng AI hỗ trợ / AI-Assisted Features</h2>
+          <p>
+            Các tính năng trích xuất CV, gợi ý việc làm và xếp hạng/so khớp CV–JD bằng AI chỉ mang tính chất
+            <strong>hỗ trợ tham khảo</strong>. Quyết định ứng tuyển và quyết định tuyển dụng cuối cùng luôn thuộc về
+            Ứng viên và Nhà tuyển dụng.
+          </p>
+        </section>
+
+        <section id="payments">
+          <h2>6. Gói dịch vụ &amp; Thanh toán / Subscriptions &amp; Payments</h2>
+          <ul>
+            <li>Gói dịch vụ nâng cấp của Nhà tuyển dụng được công khai rõ mức giá, chu kỳ và quyền lợi trước khi thanh toán.</li>
+            <li>Giao dịch chuyển khoản qua SePay được đối soát tự động và cấp biên lai điện tử trong mục Lịch sử giao dịch.</li>
+          </ul>
+        </section>
+
+        <section id="prohibited">
+          <h2>7. Hành vi bị cấm / Prohibited Conduct</h2>
+          <ul>
+            <li>Khai thác lỗ hổng, tấn công hệ thống, thu thập dữ liệu trái phép (scraping) hoặc gửi thư rác (spam).</li>
+            <li>Đăng tải nội dung lừa đảo, xúc phạm, vi phạm bản quyền hoặc trái pháp luật Việt Nam.</li>
+          </ul>
+        </section>
+
+        <section id="contact">
+          <h2>8. Liên hệ hỗ trợ / Contact</h2>
+          <p>
+            Mọi thắc mắc hoặc khiếu nại liên quan đến Điều khoản sử dụng, vui lòng liên hệ:
+            <a href="mailto:hiepbosv2@gmail.com">hiepbosv2@gmail.com</a>.
+          </p>
+        </section>
+      </article>
+    </main>
+
+    <footer>
+      &copy; 2026 GJob Platform ·
+      <a href="https://gjob.nthspace.click">Trang chủ</a> ·
+      <a href="https://gjob.nthspace.click/privacy">Chính sách bảo mật</a> ·
+      <a href="https://gjob.nthspace.click/terms">Điều khoản sử dụng</a>
+    </footer>
+  </body>
+</html>
