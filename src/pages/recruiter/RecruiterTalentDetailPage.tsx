@@ -421,7 +421,7 @@ export default function RecruiterTalentDetailPage() {
           </p>
           <Link
             to="/recruiter/talents"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#1C1C1C] px-4 py-2 text-xs font-semibold text-white hover:bg-black"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#49BBBD] px-4 py-2 text-xs font-semibold text-white hover:bg-[#35A7A9]"
           >
             <ArrowLeft size={14} />
             Quay lại kho tìm CV
@@ -496,7 +496,7 @@ export default function RecruiterTalentDetailPage() {
                 to={`/recruiter/connect?conversation=${encodeURIComponent(outreachStatus.conversation_id)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1C1C1C] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#49BBBD] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#35A7A9]"
               >
                 <MessageSquare size={16} />
                 {outreachStatus.status === 'PENDING'
@@ -508,7 +508,7 @@ export default function RecruiterTalentDetailPage() {
             <button
               type="button"
               onClick={handleConnectClick}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1C1C1C] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#49BBBD] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#35A7A9]"
             >
               <MessageSquarePlus size={16} />
               Kết nối ứng viên
@@ -561,7 +561,7 @@ export default function RecruiterTalentDetailPage() {
                 type="button"
                 disabled={fileBusy}
                 onClick={() => void openOrDownloadCVFile(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C1C1C] px-3.5 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#49BBBD] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#35A7A9] disabled:opacity-50"
               >
                 <Download size={13} />
                 Tải xuống

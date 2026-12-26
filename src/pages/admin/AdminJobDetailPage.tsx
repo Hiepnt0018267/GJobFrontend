@@ -10,11 +10,23 @@ import { adminJobErrorMessage, getApiErrorStatus } from '../../utils/apiError'
 
 function DetailSkeleton() {
   return (
-    <div className="space-y-6" aria-label="Đang tải tin tuyển dụng" aria-busy="true">
-      <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="h-96 animate-pulse rounded-2xl bg-slate-200" />
-        <div className="h-72 animate-pulse rounded-2xl bg-slate-200" />
+    <div className="animate-pulse space-y-6" aria-label="Đang tải tin tuyển dụng" aria-busy="true">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
+        <div className="p-6 sm:p-7">
+          <div className="h-6 w-28 rounded-full bg-slate-200" />
+          <div className="mt-4 h-8 w-2/3 rounded-lg bg-slate-200" />
+          <div className="mt-3 h-4 w-48 rounded bg-slate-100" />
+        </div>
+        <div className="grid grid-cols-2 gap-4 border-t border-slate-100 bg-[#FAFBFD] p-5 sm:grid-cols-4">
+          <div className="h-12 rounded-xl bg-slate-200/70" />
+          <div className="h-12 rounded-xl bg-slate-200/70" />
+          <div className="h-12 rounded-xl bg-slate-200/70" />
+          <div className="h-12 rounded-xl bg-slate-200/70" />
+        </div>
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="h-80 rounded-2xl border border-slate-200/80 bg-white" />
+        <div className="h-72 rounded-2xl border border-slate-200/70 bg-[#F5F6FA]" />
       </div>
     </div>
   )
@@ -84,31 +96,31 @@ export default function AdminJobDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFBFD]">
       <AdminHeader />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <Link to={returnTo} className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition-colors hover:text-black">
+      <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8">
+        <Link to={returnTo} className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition-colors hover:text-[#1C1C1C]">
           <ArrowLeft size={16} aria-hidden="true" />
           Quay lại danh sách
         </Link>
 
-        {isLoading && !job && <div className="mt-6"><DetailSkeleton /></div>}
+        {isLoading && !job && <div className="mt-5"><DetailSkeleton /></div>}
 
         {!isLoading && error && !job && (
-          <section role="alert" className="mt-6 rounded-2xl bg-white px-6 py-14 text-center shadow-sm ring-1 ring-slate-200">
+          <section role="alert" className="mt-5 rounded-2xl border border-slate-200/80 bg-white px-6 py-14 text-center shadow-2xs">
             <AlertCircle className="mx-auto text-red-600" size={34} aria-hidden="true" />
             <h1 className="mt-4 text-xl font-bold text-slate-950">{isNotFound ? 'Tin tuyển dụng không còn tồn tại.' : 'Không thể tải tin tuyển dụng.'}</h1>
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">{error}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link to={returnTo} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Quay lại danh sách</Link>
-              {!isNotFound && <button type="button" onClick={() => reload()} className="inline-flex items-center gap-2 rounded-xl bg-[#1C1C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-black"><RefreshCw size={16} aria-hidden="true" />Thử lại</button>}
+              {!isNotFound && <button type="button" onClick={() => reload()} className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#1C1C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-black"><RefreshCw size={16} aria-hidden="true" />Thử lại</button>}
             </div>
           </section>
         )}
 
         {job && (
-          <div className="mt-6">
-            {notice && <p role="status" className="mb-6 rounded-xl bg-black/[0.04] px-4 py-3 text-sm font-semibold text-[#1C1C1C] ring-1 ring-black/[0.08]">{notice}</p>}
+          <div className="mt-5">
+            {notice && <p role="status" className="mb-5 rounded-xl bg-black/[0.04] px-4 py-3 text-sm font-semibold text-[#1C1C1C] ring-1 ring-black/[0.08]">{notice}</p>}
             <AdminJobReviewContent job={job} onUpdated={handleUpdated} onConflict={handleConflict} />
           </div>
         )}

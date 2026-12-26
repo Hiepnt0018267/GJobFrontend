@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, Building2, LayoutDashboard, MessageSquare, UserSearch, UsersRound, type LucideIcon } from 'lucide-react'
+import { BriefcaseBusiness, Building2, LayoutDashboard, MessageSquare, ReceiptText, UserSearch, UsersRound, type LucideIcon } from 'lucide-react'
 
 export type RecruiterNavigationItem = {
   label: string
@@ -28,13 +28,20 @@ export const recruiterNavigationGroups: RecruiterNavigationGroup[] = [
       { label: 'Tin nhắn', to: '/recruiter/connect', icon: MessageSquare, isActive: within('/recruiter/connect') },
     ],
   },
-  { label: 'Doanh nghiệp', items: [{ label: 'Hồ sơ công ty', to: '/recruiter/profile', icon: Building2, isActive: within('/recruiter/profile') }] },
+  {
+    label: 'Doanh nghiệp',
+    items: [
+      { label: 'Hồ sơ công ty', to: '/recruiter/profile', icon: Building2, isActive: within('/recruiter/profile') },
+      { label: 'Lịch sử giao dịch', to: '/recruiter/payments', icon: ReceiptText, isActive: within('/recruiter/payments') },
+    ],
+  },
 ]
 
 export type RecruiterPageMeta = { title: string; context: string }
 
 const pageMeta: Array<{ matches: (pathname: string) => boolean; meta: RecruiterPageMeta }> = [
   { matches: within('/recruiter/settings'), meta: { title: 'Cài đặt', context: 'Tài khoản' } },
+  { matches: exact('/recruiter/payments'), meta: { title: 'Lịch sử giao dịch', context: 'Doanh nghiệp' } },
   { matches: within('/recruiter/payments'), meta: { title: 'Thanh toán dịch vụ', context: 'Nhà tuyển dụng' } },
   { matches: within('/recruiter/plans'), meta: { title: 'Quản lý dịch vụ', context: 'Nhà tuyển dụng' } },
   { matches: exact('/recruiter'), meta: { title: 'Tổng quan', context: 'Khu vực nhà tuyển dụng' } },

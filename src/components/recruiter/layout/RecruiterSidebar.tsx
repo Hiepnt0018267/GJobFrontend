@@ -25,7 +25,7 @@ export default function RecruiterSidebar({ collapsed = false, hoverExpanded = fa
 
   return (
     <aside
-      className={mobile ? 'flex h-full w-72 flex-col bg-white' : `sticky top-0 hidden h-screen min-w-0 flex-col border-r border-slate-200/80 bg-white lg:flex ${accountOpen ? 'z-40' : ''}`}
+      className={mobile ? 'flex h-full w-72 flex-col bg-[#F5F6FA]' : `sticky top-0 hidden h-screen min-w-0 flex-col border-r border-slate-200/80 bg-[#F5F6FA] lg:flex ${accountOpen ? 'z-40' : ''}`}
       aria-label="Điều hướng nhà tuyển dụng"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
@@ -34,11 +34,11 @@ export default function RecruiterSidebar({ collapsed = false, hoverExpanded = fa
         <Link
           to="/recruiter"
           onClick={onNavigate}
-          className={`group flex min-w-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C] ${expanded ? 'gap-3' : 'justify-center'}`}
+          className={`group flex min-w-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] ${expanded ? 'gap-3' : 'justify-center'}`}
           aria-label="GJob — Trang chủ tuyển dụng"
           title={compact && !hoverExpanded ? 'GJob' : undefined}
         >
-          <GJobLogo palette="monochrome" variant={expanded ? 'wordmark' : 'mark'} className={expanded ? 'h-8 w-auto transition-transform duration-200 group-hover:scale-[1.03]' : 'h-9 w-9 transition-transform duration-200 group-hover:scale-105'} />
+          <GJobLogo palette="brand" variant={expanded ? 'wordmark' : 'mark'} className={expanded ? 'h-8 w-auto transition-transform duration-200 group-hover:scale-[1.03]' : 'h-9 w-9 transition-transform duration-200 group-hover:scale-105'} />
         </Link>
       </div>
       <nav className={`flex-1 overflow-y-auto py-5 ${expanded ? 'px-3' : 'px-2'}`} aria-label="Các khu vực nhà tuyển dụng">
@@ -51,27 +51,27 @@ export default function RecruiterSidebar({ collapsed = false, hoverExpanded = fa
               <div className={expanded ? 'mt-1.5 space-y-1' : 'space-y-2'}>
                 {group.items.map(({ to, label, icon: Icon, isActive }) => {
                   const active = isActive(pathname)
-                  const activeClass = 'bg-[#1C1C1C]/[0.05] text-[#1C1C1C] font-medium'
-                  const inactiveClass = 'text-slate-600 hover:bg-[#1C1C1C]/[0.025] hover:text-[#1C1C1C]'
+                  const activeClass = 'bg-[#49BBBD] text-white font-medium shadow-xs'
+                  const inactiveClass = 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
 
                   const isConnectItem = to === '/recruiter/connect'
-                  const linkClass = `group relative flex h-9.5 items-center rounded-xl text-sm transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C] font-[Inter,sans-serif] ${expanded ? 'gap-3 px-3' : 'justify-center px-0'} ${active ? activeClass : inactiveClass}`
+                  const linkClass = `group relative flex h-9.5 items-center rounded-xl text-sm transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] font-[Inter,sans-serif] ${expanded ? 'gap-3 px-3' : 'justify-center px-0'} ${active ? activeClass : inactiveClass}`
                   const content = (
                     <>
                       <Icon
                         size={17}
-                        className={active ? 'text-[#1C1C1C] shrink-0' : 'text-slate-400 shrink-0 transition-colors group-hover:text-slate-600'}
+                        className={active ? 'text-white shrink-0' : 'text-slate-400 shrink-0 transition-colors group-hover:text-[#49BBBD]'}
                         aria-hidden="true"
                       />
                       <span className={expanded ? 'flex-1 truncate whitespace-nowrap transition-opacity duration-150 opacity-100' : 'sr-only'}>{label}</span>
                       {isConnectItem && connectBadge && (
                         expanded ? (
-                          <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#1C1C1C] px-1.5 text-[10px] font-bold text-white">
+                          <span className={`inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full px-1.5 text-[10px] font-bold ${active ? 'bg-white text-[#49BBBD]' : 'bg-[#49BBBD] text-white'}`}>
                             {connectBadge}
                           </span>
                         ) : (
                           <span
-                            className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#1C1C1C] ring-2 ring-white"
+                            className={`absolute right-1.5 top-1.5 h-2 w-2 rounded-full ring-2 ${active ? 'bg-white ring-[#49BBBD]' : 'bg-[#49BBBD] ring-[#F5F6FA]'}`}
                             aria-hidden="true"
                           />
                         )
@@ -135,7 +135,7 @@ export default function RecruiterSidebar({ collapsed = false, hoverExpanded = fa
           <button
             type="button"
             onClick={onToggleCollapse}
-            className={`mt-1 flex h-10 w-full items-center rounded-xl text-sm font-medium text-slate-600 transition-colors duration-150 hover:bg-[#1C1C1C]/[0.03] hover:text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C] ${expanded ? 'gap-3 px-3' : 'justify-center px-0'}`}
+            className={`mt-1 flex h-10 w-full items-center rounded-xl text-sm font-medium text-slate-600 transition-colors duration-150 hover:bg-[#49BBBD]/[0.08] hover:text-[#2b8789] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] ${expanded ? 'gap-3 px-3' : 'justify-center px-0'}`}
             aria-label={compact ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
             title={!expanded ? 'Mở rộng thanh điều hướng' : undefined}
           >

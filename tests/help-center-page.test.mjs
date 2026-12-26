@@ -105,8 +105,8 @@ test('8. Hai tuyến đường /help (Ứng viên) và /help/recruiter (Nhà tuy
   // Đảm bảo /help nằm ngoài khối <Route element={<MainLayout />}>
   const mainLayoutBlock = appSource.split('<Route element={<MainLayout />}>')[1]?.split('Standalone Help Centers')[0] || ''
   assert.doesNotMatch(mainLayoutBlock, /path="\/help"/)
-  // HelpCenterPage dùng GJobLogo đổi palette theo audience
-  assert.match(helpPageSource, /<GJobLogo palette=\{isRecruiter \? 'monochrome' : 'brand'\}/)
+  // HelpCenterPage dùng GJobLogo bản brand đồng bộ cho cả Ứng viên và Nhà tuyển dụng
+  assert.match(helpPageSource, /<GJobLogo palette="brand"/)
 })
 
 test('9. Kho dữ liệu Nhà tuyển dụng định nghĩa đủ 5 chuyên mục thực tế (kèm Blind Recruitment & VietQR)', () => {

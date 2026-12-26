@@ -599,13 +599,23 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
           {/* Terms info */}
           <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-400 sm:text-xs">
             Bằng cách nhấn {isLogin ? 'Đăng nhập' : 'Đăng ký'}, bạn đồng ý với{' '}
-            <span className="text-[#49BBBD] hover:text-[#2a8284] underline cursor-pointer font-medium">
-              Điều khoản
-            </span>{' '}
+            <Link
+              to="/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#49BBBD] hover:text-[#2a8284] underline font-medium transition-colors"
+            >
+              Điều khoản sử dụng
+            </Link>{' '}
             và{' '}
-            <span className="text-[#49BBBD] hover:text-[#2a8284] underline cursor-pointer font-medium">
+            <Link
+              to="/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#49BBBD] hover:text-[#2a8284] underline font-medium transition-colors"
+            >
               Chính sách bảo mật
-            </span>{' '}
+            </Link>{' '}
             của GJob.
           </p>
         </div>

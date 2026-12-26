@@ -36,7 +36,7 @@ export default function RecruiterLayout() {
   const changeNotificationOpen = (open: boolean) => { setNotificationOpen(open); if (open) setDrawerOpen(false) }
 
   return (
-    <div className={`min-h-screen bg-white font-recruiter lg:grid lg:transition-[grid-template-columns] lg:duration-[var(--motion-normal)] lg:ease-[var(--ease-gjob)] ${sidebarCollapsed && !sidebarHovered ? 'lg:grid-cols-[4.5rem_minmax(0,1fr)]' : 'lg:grid-cols-[15rem_minmax(0,1fr)]'}`}>
+    <div className={`recruiter-workspace min-h-screen bg-white font-recruiter lg:grid lg:transition-[grid-template-columns] lg:duration-[var(--motion-normal)] lg:ease-[var(--ease-gjob)] ${sidebarCollapsed && !sidebarHovered ? 'lg:grid-cols-[4.5rem_minmax(0,1fr)]' : 'lg:grid-cols-[15rem_minmax(0,1fr)]'}`}>
       <WorkspaceNavigationFeedback />
       <WorkspaceScrollManager />
       <RecruiterSidebar

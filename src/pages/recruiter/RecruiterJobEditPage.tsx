@@ -65,7 +65,7 @@ export default function RecruiterJobEditPage() {
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
         <Link
           to="/recruiter/jobs"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-[#1C1C1C]"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-[#49BBBD]"
         >
           <ArrowLeft size={16} />
           Quản lý tin tuyển dụng

@@ -6,7 +6,7 @@ export default function RecruiterTalentUpgradeGate() {
     <div className="mx-auto max-w-3xl">
       <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#1C1C1C] text-white">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#49BBBD] text-white">
             <Lock size={22} />
           </div>
           <div className="flex-1">
@@ -25,7 +25,7 @@ export default function RecruiterTalentUpgradeGate() {
 
             <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#1C1C1C]" />
+                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#49BBBD]" />
                 <span>
                   <strong className="font-semibold text-slate-900">
                     Lọc sâu trực tiếp trên nội dung CV:
@@ -35,7 +35,7 @@ export default function RecruiterTalentUpgradeGate() {
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#1C1C1C]" />
+                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#49BBBD]" />
                 <span>
                   <strong className="font-semibold text-slate-900">
                     Xem nhanh tóm tắt kinh nghiệm & học vấn:
@@ -44,7 +44,7 @@ export default function RecruiterTalentUpgradeGate() {
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#1C1C1C]" />
+                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#49BBBD]" />
                 <span>
                   <strong className="font-semibold text-slate-900">
                     Kết nối trực tiếp qua GJob Connect:
@@ -57,7 +57,7 @@ export default function RecruiterTalentUpgradeGate() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
                 to="/recruiter/plans"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#1C1C1C] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#49BBBD] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#35A7A9]"
               >
                 Xem & nâng cấp gói dịch vụ
                 <ArrowRight size={15} />

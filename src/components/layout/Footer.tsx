@@ -116,9 +116,29 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-slate-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>
-            &copy; {new Date().getFullYear()} GJob Platform. Bản quyền được bảo lưu.
-          </p>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-2">
+            <p>
+              &copy; {new Date().getFullYear()} GJob Platform. Bản quyền được bảo lưu.
+            </p>
+            <span className="hidden sm:inline text-slate-600">•</span>
+            <Link
+              to="/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+            >
+              Chính sách bảo mật
+            </Link>
+            <span className="text-slate-600">•</span>
+            <Link
+              to="/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+            >
+              Điều khoản sử dụng
+            </Link>
+          </div>
           <div className="flex items-center gap-1 text-slate-400">
             <span>Thiết kế vì cộng đồng nhân tài Việt Nam</span>
             <Heart size={13} className="text-rose-500 fill-rose-500 mx-1" />

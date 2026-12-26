@@ -263,7 +263,7 @@ function TalentCVRowCard({
 
           <Link
             to={detailPath}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1C1C1C] px-4 py-2 text-xs font-semibold text-white transition hover:bg-black"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#49BBBD] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#35A7A9]"
           >
             Xem CV & Hồ sơ
           </Link>
@@ -321,7 +321,7 @@ function MultiTagInput({
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-800 outline-none focus:border-[#1C1C1C]"
+          className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-800 outline-none focus:border-[#49BBBD]"
         />
         <button
           type="button"
@@ -340,7 +340,7 @@ function MultiTagInput({
               key={tag}
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                 tone === 'dark'
-                  ? 'bg-[#1C1C1C] text-white'
+                  ? 'bg-[#49BBBD] text-white'
                   : 'border border-rose-200 bg-rose-50 text-rose-800'
               }`}
             >
@@ -708,7 +708,7 @@ export default function RecruiterTalentsPage() {
           <SlidersHorizontal size={14} />
           Bộ lọc tìm CV
           {activeChips.length > 0 && (
-            <span className="rounded-full bg-[#1C1C1C] px-1.5 py-0.5 text-[10px] font-bold text-white">
+            <span className="rounded-full bg-[#49BBBD] px-1.5 py-0.5 text-[10px] font-bold text-white">
               {activeChips.length}
             </span>
           )}
@@ -738,14 +738,14 @@ export default function RecruiterTalentsPage() {
             <div className="space-y-4 p-5">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2">
-                  <SlidersHorizontal size={15} className="text-[#1C1C1C]" />
+                  <SlidersHorizontal size={15} className="text-[#49BBBD]" />
                   <h2 className="text-sm font-bold text-[#1C1C1C]">Bộ lọc CV</h2>
                 </div>
                 {activeChips.length > 0 && (
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#1C1C1C]"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#49BBBD]"
                   >
                     <RotateCcw size={12} />
                     Xóa lọc
@@ -772,7 +772,7 @@ export default function RecruiterTalentsPage() {
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
                     placeholder="VD: Flutter BigDataTech, bach khoa..."
-                    className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 text-[13px] text-slate-900 outline-none focus:border-[#1C1C1C]"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 text-[13px] text-slate-900 outline-none focus:border-[#49BBBD]"
                   />
                   {searchInput && (
                     <button
@@ -807,7 +807,7 @@ export default function RecruiterTalentsPage() {
                       }}
                       className={`rounded-xl px-2.5 py-2 text-center text-xs font-semibold transition ${
                         experienceBand === opt.value
-                          ? 'bg-[#1C1C1C] text-white shadow-xs'
+                          ? 'bg-[#49BBBD] text-white shadow-xs'
                           : 'border border-slate-200 bg-slate-50/70 text-slate-700 hover:bg-slate-100'
                       }`}
                     >
@@ -847,7 +847,7 @@ export default function RecruiterTalentsPage() {
                       value={locationInput}
                       onChange={(e) => setLocationInput(e.target.value)}
                       placeholder="Hà Nội, TP.HCM, Đà Nẵng..."
-                      className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 text-[13px] text-slate-900 outline-none focus:border-[#1C1C1C]"
+                      className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 text-[13px] text-slate-900 outline-none focus:border-[#49BBBD]"
                     />
                     {locationInput && (
                       <button
@@ -878,7 +878,7 @@ export default function RecruiterTalentsPage() {
                     }}
                     className={`inline-flex shrink-0 items-center justify-center rounded-xl border px-3 transition ${
                       provinceMenuOpen
-                        ? 'border-[#1C1C1C] bg-[#1C1C1C] text-white'
+                        ? 'border-[#49BBBD] bg-[#49BBBD] text-white'
                         : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
@@ -908,7 +908,7 @@ export default function RecruiterTalentsPage() {
                           onChange={(e) => setProvinceFilterText(e.target.value)}
                           placeholder="Tìm tỉnh / thành phố..."
                           autoFocus
-                          className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-2.5 text-xs text-slate-900 outline-none focus:border-[#1C1C1C] focus:bg-white"
+                          className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-2.5 text-xs text-slate-900 outline-none focus:border-[#49BBBD] focus:bg-white"
                         />
                       </div>
                     </div>
@@ -935,7 +935,7 @@ export default function RecruiterTalentsPage() {
                               }}
                               className={`flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-xs transition ${
                                 selected
-                                  ? 'bg-[#1C1C1C] font-semibold text-white'
+                                  ? 'bg-[#49BBBD] font-semibold text-white'
                                   : 'font-medium text-slate-700 hover:bg-slate-100'
                               }`}
                             >
@@ -968,7 +968,7 @@ export default function RecruiterTalentsPage() {
                         }}
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
                           active
-                            ? 'bg-[#1C1C1C] text-white'
+                            ? 'bg-[#49BBBD] text-white'
                             : 'border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
                         }`}
                       >
@@ -998,7 +998,7 @@ export default function RecruiterTalentsPage() {
                     value={educationInput}
                     onChange={(e) => setEducationInput(e.target.value)}
                     placeholder="VD: Bách Khoa, Kinh tế, CNTT..."
-                    className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-[13px] text-slate-800 outline-none focus:border-[#1C1C1C]"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-[13px] text-slate-800 outline-none focus:border-[#49BBBD]"
                   />
                 </div>
               </div>
@@ -1022,7 +1022,7 @@ export default function RecruiterTalentsPage() {
                     value={langCertInput}
                     onChange={(e) => setLangCertInput(e.target.value)}
                     placeholder="VD: Tiếng Anh, IELTS, Nhật, AWS..."
-                    className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-[13px] text-slate-800 outline-none focus:border-[#1C1C1C]"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-[13px] text-slate-800 outline-none focus:border-[#49BBBD]"
                   />
                 </div>
               </div>
@@ -1033,12 +1033,12 @@ export default function RecruiterTalentsPage() {
                   type="button"
                   aria-expanded={advancedOpen}
                   onClick={() => setAdvancedOpen((prev) => !prev)}
-                  className="flex w-full items-center justify-between text-xs font-bold text-slate-600 hover:text-[#1C1C1C]"
+                  className="flex w-full items-center justify-between text-xs font-bold text-slate-600 hover:text-[#49BBBD]"
                 >
                   <span className="inline-flex items-center gap-1.5">
                     Bộ lọc nâng cao
                     {advancedCount > 0 && (
-                      <span className="rounded-full bg-[#1C1C1C] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                      <span className="rounded-full bg-[#49BBBD] px-1.5 py-0.5 text-[10px] font-bold text-white">
                         {advancedCount}
                       </span>
                     )}
@@ -1066,7 +1066,7 @@ export default function RecruiterTalentsPage() {
                           value={companyInput}
                           onChange={(e) => setCompanyInput(e.target.value)}
                           placeholder="VD: FPT, Viettel, Shopee..."
-                          className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-[13px] text-slate-800 outline-none focus:border-[#1C1C1C]"
+                          className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-[13px] text-slate-800 outline-none focus:border-[#49BBBD]"
                         />
                       </div>
                     </div>
@@ -1089,7 +1089,7 @@ export default function RecruiterTalentsPage() {
             <div className="rounded-b-2xl border-t border-slate-100 bg-slate-50/80 p-4">
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1C1C1C] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#49BBBD] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#35A7A9]"
               >
                 <Search size={15} />
                 Tìm CV
@@ -1121,7 +1121,7 @@ export default function RecruiterTalentsPage() {
                       setSortBy(opt.value)
                       setPage(1)
                     }}
-                    className="h-4 w-4 accent-[#1C1C1C]"
+                    className="h-4 w-4 accent-[#49BBBD]"
                   />
                   <span>{opt.label}</span>
                 </label>
@@ -1140,7 +1140,7 @@ export default function RecruiterTalentsPage() {
                   key={chip.key}
                   type="button"
                   onClick={chip.remove}
-                  className="inline-flex min-h-[28px] items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-800 transition hover:border-[#1C1C1C] hover:bg-slate-50"
+                  className="inline-flex min-h-[28px] items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-800 transition hover:border-[#49BBBD] hover:bg-slate-50"
                 >
                   {chip.label}
                   <X size={12} aria-hidden="true" />
@@ -1149,7 +1149,7 @@ export default function RecruiterTalentsPage() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="ml-1 text-xs font-semibold text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-[#1C1C1C]"
+                className="ml-1 text-xs font-semibold text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-[#49BBBD]"
               >
                 Xóa tất cả
               </button>
@@ -1192,7 +1192,7 @@ export default function RecruiterTalentsPage() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#1C1C1C] px-4 py-2 text-xs font-semibold text-white hover:bg-black"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#49BBBD] px-4 py-2 text-xs font-semibold text-white hover:bg-[#35A7A9]"
                   >
                     <RotateCcw size={13} />
                     Xem tất cả CV công khai

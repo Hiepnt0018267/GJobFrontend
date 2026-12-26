@@ -13,9 +13,9 @@ function CompanyLogo({ name, url }: { name: string; url: string | null }) {
   const initial = name.trim().charAt(0).toUpperCase() || 'C'
 
   return (
-    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-black/[0.04] text-base font-bold text-[#1C1C1C] ring-1 ring-black/[0.08]">
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1 text-base font-bold text-[#1C1C1C] shadow-2xs">
       {imageUrl && !imageFailed
-        ? <img src={imageUrl} alt={`Logo ${name}`} onError={() => setImageFailed(true)} className="h-full w-full object-cover" />
+        ? <img src={imageUrl} alt={`Logo ${name}`} onError={() => setImageFailed(true)} className="h-full w-full object-contain" />
         : initial}
     </div>
   )
@@ -32,10 +32,9 @@ export default function AdminJobPublisherInfo({ job }: AdminJobPublisherInfoProp
   const website = safeExternalUrl(company?.company_website)
 
   return (
-    <aside className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200" aria-labelledby="job-publisher-heading">
-      <div className="border-b border-slate-100 px-6 py-5">
-        <h2 id="job-publisher-heading" className="text-lg font-bold text-slate-950">Nguồn đăng tin</h2>
-        <p className="mt-1 text-sm leading-5 text-slate-500">Đối chiếu doanh nghiệp và tài khoản chịu trách nhiệm cho tin này.</p>
+    <aside className="overflow-hidden rounded-2xl border border-slate-200/70 bg-[#F5F6FA]" aria-labelledby="job-publisher-heading">
+      <div className="border-b border-slate-200/70 px-6 py-4">
+        <h2 id="job-publisher-heading" className="text-xs font-bold uppercase tracking-wider text-slate-400">Nguồn đăng tin</h2>
       </div>
 
       <section className="px-6 py-5" aria-labelledby="job-company-heading">
@@ -73,7 +72,7 @@ export default function AdminJobPublisherInfo({ job }: AdminJobPublisherInfoProp
         {!company && <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2.5 text-xs leading-5 text-amber-800 ring-1 ring-amber-100">Tài khoản này chưa hoàn thiện hồ sơ công ty. Tên phía trên được lấy từ nội dung tin tuyển dụng.</p>}
       </section>
 
-      <section className="border-t border-slate-100 px-6 py-5" aria-labelledby="job-account-heading">
+      <section className="border-t border-slate-200/70 px-6 py-5" aria-labelledby="job-account-heading">
         <div className="flex items-center justify-between gap-3">
           <h3 id="job-account-heading" className="font-bold text-slate-950">Tài khoản đăng tin</h3>
           {account && <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${account.is_active ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-red-50 text-red-700 ring-1 ring-red-200'}`}>{account.is_active ? 'Đang hoạt động' : 'Đã vô hiệu hóa'}</span>}

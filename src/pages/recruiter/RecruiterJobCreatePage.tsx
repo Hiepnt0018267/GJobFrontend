@@ -36,7 +36,7 @@ export default function RecruiterJobCreatePage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <Link to="/recruiter/jobs" className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-[#1C1C1C]"><ArrowLeft size={16} />Quản lý tin tuyển dụng</Link>
+        <Link to="/recruiter/jobs" className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-[#49BBBD]"><ArrowLeft size={16} />Quản lý tin tuyển dụng</Link>
 
         {!profile && !profileError && (
           <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-8 text-center" aria-busy="true">
@@ -50,7 +50,7 @@ export default function RecruiterJobCreatePage() {
             <AlertCircle className="mx-auto text-red-500" size={34} />
             <h1 className="mt-4 text-xl font-bold text-slate-950">Không thể kiểm tra hồ sơ công ty</h1>
             <p className="mt-2 text-sm text-slate-600">{profileError}</p>
-            <button type="button" onClick={retryProfile} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#1C1C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-black">
+            <button type="button" onClick={retryProfile} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#49BBBD] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#35A7A9]">
               <RefreshCw size={15} />Thử lại
             </button>
           </section>
@@ -58,7 +58,7 @@ export default function RecruiterJobCreatePage() {
 
         {profile && !profile.profile_completed && (
           <section className="mt-7 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <div className="bg-[#1C1C1C] px-6 py-7 text-white sm:px-8">
+            <div className="bg-gradient-to-r from-[#49BBBD] to-[#35A7A9] px-6 py-7 text-white sm:px-8">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
                 <Building2 size={22} aria-hidden="true" />
               </span>
@@ -78,7 +78,7 @@ export default function RecruiterJobCreatePage() {
                 ))}
               </ul>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <Link to="/recruiter/profile/edit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1C1C1C] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-black">
+                <Link to="/recruiter/profile/edit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#49BBBD] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#35A7A9]">
                   <CheckCircle2 size={16} />Hoàn thiện hồ sơ ngay
                 </Link>
                 <Link to="/recruiter" className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50">

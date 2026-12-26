@@ -970,35 +970,29 @@ export default function GJobConnectPage({ role, emptyStateIllustration }: Props)
     return null
   }, [messages, currentUserId])
 
-  // Role-specific theme tokens (strict Candidate Teal vs Recruiter Monochrome)
+  // Shared GJob cyan accent tokens for both Candidate and Recruiter; only the slogan differs
+  const accentTheme = {
+    accentBg: 'bg-[#49BBBD]',
+    accentHover: 'hover:bg-[#3aa5a7]',
+    accentText: 'text-[#49BBBD]',
+    accentSoftBg: 'bg-[#49BBBD]/10',
+    accentSoftText: 'text-[#2b8789]',
+    activeItemBg: 'bg-[#49BBBD]/[0.08] border-[#49BBBD]/35',
+    bubbleOwn: 'bg-[#49BBBD] text-white',
+    toggleOn: 'bg-[#49BBBD]',
+    ringFocus: 'focus:border-[#49BBBD] focus:ring-[#49BBBD]/20',
+    palette: 'brand' as const,
+  }
   const theme = isCandidate
     ? {
-        accentBg: 'bg-[#49BBBD]',
-        accentHover: 'hover:bg-[#3aa5a7]',
-        accentText: 'text-[#49BBBD]',
-        accentSoftBg: 'bg-[#49BBBD]/10',
-        accentSoftText: 'text-[#2b8789]',
-        activeItemBg: 'bg-[#49BBBD]/[0.08] border-[#49BBBD]/35',
-        bubbleOwn: 'bg-[#49BBBD] text-white',
-        toggleOn: 'bg-[#49BBBD]',
-        ringFocus: 'focus:border-[#49BBBD] focus:ring-[#49BBBD]/20',
+        ...accentTheme,
         sloganPrefix: 'Kết nối trực tiếp cùng nhà tuyển dụng.',
         sloganHighlight: 'Chủ động hơn, cơ hội rộng mở hơn',
-        palette: 'brand' as const,
       }
     : {
-        accentBg: 'bg-[#1C1C1C]',
-        accentHover: 'hover:bg-black',
-        accentText: 'text-[#1C1C1C]',
-        accentSoftBg: 'bg-slate-100',
-        accentSoftText: 'text-[#1C1C1C]',
-        activeItemBg: 'bg-slate-100/90 border-slate-300',
-        bubbleOwn: 'bg-[#1C1C1C] text-white',
-        toggleOn: 'bg-[#1C1C1C]',
-        ringFocus: 'focus:border-[#1C1C1C] focus:ring-slate-900/10',
+        ...accentTheme,
         sloganPrefix: 'Kết nối trực tiếp cùng ứng viên tiềm năng.',
         sloganHighlight: 'Nhanh hơn, chính xác hơn',
-        palette: 'monochrome' as const,
       }
 
   const renderCounterpartAvatar = (
@@ -1030,7 +1024,7 @@ export default function GJobConnectPage({ role, emptyStateIllustration }: Props)
     // Recruiter side: NEVER render candidate avatar_url (private endpoint / TopCV clean monogram)
     return (
       <div
-        className={`${sizeClass} flex shrink-0 items-center justify-center ${shapeClass} bg-slate-900 ${textSizeClass} font-bold text-white`}
+        className={`${sizeClass} flex shrink-0 items-center justify-center ${shapeClass} bg-[#49BBBD]/12 ${textSizeClass} font-bold text-[#2b8789]`}
       >
         {getInitials(conv.candidate.full_name)}
       </div>
@@ -2124,7 +2118,7 @@ export default function GJobConnectPage({ role, emptyStateIllustration }: Props)
                         to={`/recruiter/applications/${activeConversation.application.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#1C1C1C] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-black"
+                        className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#49BBBD] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3aa5a7]"
                       >
                         Xem đơn ứng tuyển & CV
                         <ExternalLink size={12} />
@@ -2138,7 +2132,7 @@ export default function GJobConnectPage({ role, emptyStateIllustration }: Props)
                         className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
                           activeConversation.application
                             ? 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
-                            : 'bg-[#1C1C1C] text-white hover:bg-black'
+                            : 'bg-[#49BBBD] text-white hover:bg-[#3aa5a7]'
                         }`}
                       >
                         Xem chi tiết CV công khai
@@ -2191,7 +2185,7 @@ export default function GJobConnectPage({ role, emptyStateIllustration }: Props)
                   to="/recruiter/talents"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#1C1C1C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-black"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#49BBBD] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#3aa5a7]"
                 >
                   Tìm CV ứng viên
                 </Link>

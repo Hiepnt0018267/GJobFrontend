@@ -118,6 +118,16 @@ export type GrantSubscriptionRequest = {
 
 export type PaymentOrderStatus = 'PENDING' | 'PAID' | 'EXPIRED' | 'CANCELLED'
 
+export type RecruiterPaymentTransaction = {
+  id: string
+  provider: string
+  provider_transaction_id: string
+  reference_code: string | null
+  amount: string
+  transaction_date: string
+  disposition: string
+}
+
 export type PaymentOrder = {
   id: string
   status: PaymentOrderStatus
@@ -147,4 +157,47 @@ export type PaymentOrder = {
   expires_at: string
   paid_at: string | null
   created_at: string
+  transactions?: RecruiterPaymentTransaction[]
+}
+
+export type RecruiterPaymentOrderItem = {
+  id: string
+  payment_code: string
+  status: PaymentOrderStatus
+  plan_code: string
+  plan_name: string
+  billing_period: BillingPeriod
+  duration_days: number
+  amount: string
+  original_amount: string
+  discount_percent: number
+  discount_amount: string
+  currency: string
+  expires_at: string
+  paid_at: string | null
+  created_at: string
+}
+
+export type RecruiterPaymentOrderSummary = {
+  total_orders: number
+  paid_orders: number
+  pending_orders: number
+  total_spent: string
+}
+
+export type RecruiterPaymentOrderListResponse = {
+  items: RecruiterPaymentOrderItem[]
+  summary: RecruiterPaymentOrderSummary
+  total: number
+  page: number
+  page_size: number
+}
+
+export type RecruiterPaymentOrderListParams = {
+  search?: string
+  order_status?: PaymentOrderStatus
+  date_from?: string
+  date_to?: string
+  page?: number
+  page_size?: number
 }

@@ -35,7 +35,7 @@ export default function RecruiterTopbar({ drawerOpen, notificationOpen, onToggle
             onClick={onToggleDrawer}
             aria-expanded={drawerOpen}
             aria-controls="recruiter-mobile-drawer"
-            className="rounded-xl p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C] lg:hidden"
+            className="rounded-xl p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] lg:hidden"
           >
             {drawerOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             <span className="sr-only">{drawerOpen ? 'Đóng điều hướng nhà tuyển dụng' : 'Mở điều hướng nhà tuyển dụng'}</span>
@@ -66,12 +66,16 @@ export default function RecruiterTopbar({ drawerOpen, notificationOpen, onToggle
           {subscriptionQuery.data ? (
             <Link
               to="/recruiter/plans"
-              className="hidden max-w-44 items-center gap-1.5 rounded-full bg-[#F7F9FB] px-3 py-1.5 text-xs text-slate-500 ring-1 ring-black/[0.06] transition-colors hover:bg-slate-100 hover:text-slate-700 sm:inline-flex"
+              className={`hidden max-w-44 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs ring-1 transition-colors sm:inline-flex ${
+                subscriptionQuery.data.effective_plan.code !== 'FREE'
+                  ? 'bg-[#49BBBD]/10 text-[#2b8789] ring-[#49BBBD]/25 hover:bg-[#49BBBD]/15'
+                  : 'bg-[#F7F9FB] text-slate-500 ring-black/[0.06] hover:bg-slate-100 hover:text-slate-700'
+              }`}
               aria-label={`Gói hiện tại: ${planDisplayName(subscriptionQuery.data.effective_plan)} — Nhấn để quản lý dịch vụ`}
             >
               <span className="md:hidden">Gói:</span>
               <span className="hidden md:inline">Gói hiện tại:</span>
-              <strong className="truncate font-semibold text-[#1C1C1C]">{planDisplayName(subscriptionQuery.data.effective_plan)}</strong>
+              <strong className={`truncate font-semibold ${subscriptionQuery.data.effective_plan.code !== 'FREE' ? 'text-[#49BBBD]' : 'text-[#1C1C1C]'}`}>{planDisplayName(subscriptionQuery.data.effective_plan)}</strong>
             </Link>
           ) : subscriptionQuery.isFetching ? (
             <span className="hidden h-7 w-24 animate-pulse rounded-full bg-slate-100 sm:block" aria-label="Đang tải gói hiện tại" />

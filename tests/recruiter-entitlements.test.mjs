@@ -107,15 +107,21 @@ test('company profile does not duplicate the current subscription section', () =
   assert.doesNotMatch(source, /RecruiterSubscriptionSection|Gói đang sử dụng/)
 })
 
-test('settings hub exposes company profile, service management and the real password form', () => {
+test('settings hub exposes company profile, service management and the real password modal trigger', async () => {
+  const AccountSecurityForm = (await server.ssrLoadModule('/src/components/account/AccountSecurityForm.tsx')).default
   const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(SettingsPage)))
   assert.match(html, /Cài đặt/)
   assert.match(html, /href="\/recruiter\/profile\/edit"/)
   assert.match(html, /href="\/recruiter\/plans"/)
+  assert.match(html, /href="\/recruiter\/payments"/)
   assert.match(html, /Quản lý dịch vụ/)
   assert.match(html, /Đổi mật khẩu/)
-  assert.match(html, /Mật khẩu hiện tại/)
-  assert.match(html, /Cập nhật mật khẩu/)
+  assert.match(html, /Mật khẩu đăng nhập/)
   assert.doesNotMatch(html, /Sắp có/)
+  const modalHtml = renderToStaticMarkup(
+    createElement(MemoryRouter, null, createElement(AccountSecurityForm, { variant: 'recruiter', defaultOpen: true })),
+  )
+  assert.match(modalHtml, /Mật khẩu hiện tại/)
+  assert.match(modalHtml, /Cập nhật mật khẩu/)
   assert.deepEqual(recruiterNavigation.getRecruiterPageMeta('/recruiter/settings'), { title: 'Cài đặt', context: 'Tài khoản' })
 })

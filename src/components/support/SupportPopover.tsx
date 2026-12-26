@@ -74,7 +74,7 @@ export default function SupportPopover({
       <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 p-4 sm:px-5 sm:py-3.5">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white p-1 shadow-sm border border-slate-100">
-            <GJobLogo palette={isRecruiter ? 'monochrome' : 'brand'} variant="mark" className="h-6 w-6" />
+            <GJobLogo palette="brand" variant="mark" className="h-6 w-6" />
           </div>
           <div>
             <h2 className="text-sm font-bold text-slate-950 font-[Plus_Jakarta_Sans,sans-serif]">
@@ -105,10 +105,10 @@ export default function SupportPopover({
               target="_blank"
               rel="noopener noreferrer"
               onClick={onClose}
-              className="btn-press flex w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
+              className="btn-press flex w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors hover:bg-[#49BBBD]/6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
             >
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#1C1C1C] ring-1 ring-slate-200">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#49BBBD]/12 text-[#2b8789] ring-1 ring-[#49BBBD]/25">
                   <FileCheck2 size={18} aria-hidden="true" />
                 </span>
                 <div>
@@ -130,10 +130,10 @@ export default function SupportPopover({
                 onClose()
                 navigate('/recruiter/plans')
               }}
-              className="btn-press flex w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
+              className="btn-press flex w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors hover:bg-[#49BBBD]/6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
             >
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#1C1C1C] ring-1 ring-slate-200">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#49BBBD]/12 text-[#2b8789] ring-1 ring-[#49BBBD]/25">
                   <CreditCard size={18} aria-hidden="true" />
                 </span>
                 <div>

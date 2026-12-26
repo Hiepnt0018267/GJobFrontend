@@ -150,7 +150,7 @@ export default function RecruiterConnectOutreachModal({
               value={selectedJobId}
               onChange={(e) => setSelectedJobId(e.target.value)}
               disabled={jobsLoading || submitting}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#1C1C1C] focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#49BBBD] focus:outline-none focus:ring-2 focus:ring-[#49BBBD]/15"
             >
               <option value="">
                 {jobsLoading ? 'Đang tải danh sách tin tuyển dụng...' : '-- Không đính kèm tin --'}
@@ -195,7 +195,7 @@ export default function RecruiterConnectOutreachModal({
               disabled={submitting}
               maxLength={2000}
               placeholder="Giới thiệu ngắn gọn về công ty, vị trí tuyển dụng và lý do bạn muốn kết nối với ứng viên (tối thiểu 10 ký tự)..."
-              className="mt-1.5 w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#1C1C1C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+              className="mt-1.5 w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#49BBBD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#49BBBD]/15"
             />
             <div className="mt-1 flex items-center justify-between text-[11px]">
               <span className={trimmedLength > 0 && trimmedLength < 10 ? 'text-amber-700' : 'text-slate-400'}>
@@ -230,7 +230,7 @@ export default function RecruiterConnectOutreachModal({
             <button
               type="submit"
               disabled={!isValid || submitting}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C1C1C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#49BBBD] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#35A7A9] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? (
                 <LoaderCircle size={14} className="animate-spin" />

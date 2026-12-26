@@ -32,13 +32,13 @@ export function RecruiterFilterPill<T extends string>({
         disabled
           ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed opacity-60'
           : isSelected
-          ? 'border-[#1C1C1C] bg-slate-100 text-slate-900 ring-1 ring-slate-900/10 font-semibold cursor-pointer'
+          ? 'border-[#49BBBD] bg-[#49BBBD]/10 text-[#49BBBD] ring-1 ring-[#49BBBD]/15 font-semibold cursor-pointer'
           : 'border-slate-200/90 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50/70 cursor-pointer'
       }`}
     >
       <span className="pointer-events-none flex items-center gap-1.5 pl-3 pr-7 whitespace-nowrap max-w-[200px] truncate">
         {isSelected && (
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#1C1C1C]" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#49BBBD]" aria-hidden="true" />
         )}
         <span className="truncate">{displayLabel}</span>
       </span>

@@ -95,7 +95,7 @@ export default function NotificationBell({ open, onOpenChange }: Props) {
 
   if (!user) return null
   const centerPath = notificationCenterPath(user.role)
-  const neutralTone = user.role !== 'CANDIDATE'
+  const neutralTone = user.role === 'ADMIN'
   const triggerAccentClass = neutralTone ? 'focus-visible:ring-slate-950' : 'focus-visible:ring-[#49BBBD]'
   const triggerOpenClass = neutralTone
     ? 'border-slate-300 bg-slate-950 text-white'

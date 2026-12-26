@@ -56,7 +56,7 @@ function CopyRow({ label, value, prominent = false, copied, onCopy }: CopyRowPro
         <button
           type="button"
           onClick={onCopy}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
         >
           {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
           {copied ? 'Đã sao chép' : 'Sao chép'}
@@ -205,7 +205,7 @@ export default function RecruiterPaymentPage() {
           <p className="mt-2 text-sm leading-6 text-slate-600">{error ?? 'Đơn thanh toán không hợp lệ.'}</p>
           <div className="mt-6 flex justify-center gap-3">
             <Link to="/recruiter/plans" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Quay lại gói dịch vụ</Link>
-            <button type="button" onClick={() => window.location.reload()} className="inline-flex items-center gap-2 rounded-xl bg-[#1C1C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-black"><RefreshCw size={15} />Thử lại</button>
+            <button type="button" onClick={() => window.location.reload()} className="inline-flex items-center gap-2 rounded-xl bg-[#49BBBD] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#35A7A9]"><RefreshCw size={15} />Thử lại</button>
           </div>
         </section>
       </main>
@@ -222,7 +222,11 @@ export default function RecruiterPaymentPage() {
   return (
     <main className="min-h-[calc(100vh-68px)] bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
-        <Link to="/recruiter/plans" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-950"><ArrowLeft size={16} />Quay lại quản lý dịch vụ</Link>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <Link to="/recruiter/payments" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-950"><ArrowLeft size={16} />Lịch sử giao dịch</Link>
+          <span className="text-slate-300" aria-hidden="true">•</span>
+          <Link to="/recruiter/plans" className="text-sm font-semibold text-slate-600 hover:text-slate-950">Quản lý dịch vụ</Link>
+        </div>
 
         <header className="mt-6 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
@@ -244,12 +248,33 @@ export default function RecruiterPaymentPage() {
         ) : null}
 
         {order.status === 'PAID' && (
-          <section className="mt-7 rounded-3xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8">
-            <CheckCircle2 className="text-emerald-600" size={34} />
-            <h2 className="mt-4 text-2xl font-bold text-emerald-950">Thanh toán thành công</h2>
-            <p className="mt-2 text-sm leading-6 text-emerald-800">Gói dịch vụ đã được xác nhận bởi backend và quyền lợi tài khoản đang được làm mới.</p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link to="/recruiter/plans" className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">Xem gói hiện tại</Link>
+          <section className="mt-7 space-y-5 rounded-3xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8">
+            <div>
+              <CheckCircle2 className="text-emerald-600" size={34} />
+              <h2 className="mt-4 text-2xl font-bold text-emerald-950">Thanh toán thành công</h2>
+              <p className="mt-2 text-sm leading-6 text-emerald-800">Gói dịch vụ đã được xác nhận bởi backend và quyền lợi tài khoản đang được làm mới.</p>
+            </div>
+            <dl className="grid gap-3 rounded-2xl border border-emerald-200/80 bg-white/90 p-4 text-xs sm:grid-cols-2 sm:p-5">
+              <div>
+                <dt className="text-slate-400">Mã giao dịch</dt>
+                <dd className="mt-0.5 font-mono font-semibold text-slate-900">{order.payment_code}</dd>
+              </div>
+              <div>
+                <dt className="text-slate-400">Số tiền đã thanh toán</dt>
+                <dd className="mt-0.5 font-bold text-slate-950">{formatVnd(order.amount)}</dd>
+              </div>
+              <div>
+                <dt className="text-slate-400">Ngân hàng thụ hưởng</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">{order.bank.bank_name} · {order.bank.account_number}</dd>
+              </div>
+              <div>
+                <dt className="text-slate-400">Thời điểm xác nhận</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">{order.paid_at ? new Date(order.paid_at).toLocaleString('vi-VN') : '—'}</dd>
+              </div>
+            </dl>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/recruiter/payments" className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">Xem lịch sử giao dịch</Link>
+              <Link to="/recruiter/plans" className="rounded-xl border border-emerald-300 px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-100">Xem gói hiện tại</Link>
               <Link to="/recruiter" className="rounded-xl border border-emerald-300 px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-100">Về tổng quan</Link>
             </div>
           </section>
@@ -260,7 +285,7 @@ export default function RecruiterPaymentPage() {
             <XCircle className="text-slate-500" size={34} />
             <h2 className="mt-4 text-2xl font-bold text-slate-950">{order.status === 'EXPIRED' ? 'Phiên thanh toán đã hết hạn.' : 'Đơn thanh toán đã được hủy.'}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">Đơn này không còn nhận thanh toán. Hãy tạo một đơn mới để nhận đúng mã và thời hạn.</p>
-            <Link to="/recruiter/plans" className="mt-5 inline-flex rounded-xl bg-[#1C1C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-black">Tạo đơn thanh toán mới</Link>
+            <Link to="/recruiter/plans" className="mt-5 inline-flex rounded-xl bg-[#49BBBD] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#35A7A9]">Tạo đơn thanh toán mới</Link>
           </section>
         )}
 
@@ -293,7 +318,7 @@ export default function RecruiterPaymentPage() {
                 <CopyRow label="Nội dung chuyển khoản" value={order.transfer_content} prominent copied={copiedField === 'content'} onCopy={() => void copy('content', order.transfer_content)} />
               </div>
 
-              <div className="mt-5 flex items-start gap-3 rounded-2xl bg-slate-950 px-4 py-4 text-white">
+              <div className="mt-5 flex items-start gap-3 rounded-2xl bg-[#2C8C8E] px-4 py-4 text-white">
                 <ShieldCheck className="mt-0.5 shrink-0 text-amber-300" size={20} />
                 <div><p className="font-semibold">Vui lòng giữ nguyên nội dung chuyển khoản.</p><p className="mt-1 text-sm leading-5 text-slate-300">Hệ thống chỉ kích hoạt gói khi mã đơn, tài khoản nhận và số tiền khớp chính xác.</p></div>
               </div>

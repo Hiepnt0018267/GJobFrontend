@@ -149,13 +149,11 @@ test('admin form protects unsaved drafts and thumbnail selection stays local unt
   assert.doesNotMatch(editPage, /handleThumbnailSelected/)
 })
 
-test('admin template detail keeps the template name readable on the dark hero', () => {
+test('admin template detail keeps the template name readable on the white header card', () => {
   const detailPage = readFileSync(
     new URL('../src/pages/admin/AdminCVTemplateDetailPage.tsx', import.meta.url),
     'utf8'
   )
-  assert.match(
-    detailPage,
-    /<h1 className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">/
-  )
+  assert.match(detailPage, /<header className="mt-5 overflow-hidden rounded-2xl border border-slate-200\/80 bg-white/)
+  assert.match(detailPage, /<h1 className="[^"]*text-\[#1C1C1C\][^"]*">/)
 })

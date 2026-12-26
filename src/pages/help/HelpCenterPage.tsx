@@ -100,7 +100,7 @@ export default function HelpCenterPage({ audience = 'candidate' }: HelpCenterPag
             aria-label={isRecruiter ? 'Recruiter Center GJob' : 'Trang chủ GJob'}
             className="inline-flex items-center gap-2.5"
           >
-            <GJobLogo palette={isRecruiter ? 'monochrome' : 'brand'} className="h-9 w-auto" />
+            <GJobLogo palette="brand" className="h-9 w-auto" />
           </Link>
         </div>
       </header>
@@ -119,7 +119,7 @@ export default function HelpCenterPage({ audience = 'candidate' }: HelpCenterPag
                   className={`shrink-0 rounded-md px-3.5 py-2 text-xs font-medium transition-all ${
                     isActive
                       ? isRecruiter
-                        ? 'bg-[#1C1C1C] text-white shadow-xs'
+                        ? 'bg-[#49BBBD] text-white shadow-xs'
                         : 'bg-[#15999B] text-white shadow-xs'
                       : 'bg-white text-gray-700 border border-gray-200/80 hover:bg-gray-50'
                   }`}
@@ -139,7 +139,7 @@ export default function HelpCenterPage({ audience = 'candidate' }: HelpCenterPag
               <div className="px-6 pt-5 pb-3">
                 <h2
                   className={`text-base sm:text-lg font-bold ${
-                    isRecruiter ? 'text-[#1C1C1C]' : 'text-[#15999B]'
+                    isRecruiter ? 'text-[#2b8789]' : 'text-[#15999B]'
                   }`}
                 >
                   Chuyên mục
@@ -156,10 +156,10 @@ export default function HelpCenterPage({ audience = 'candidate' }: HelpCenterPag
                       className={`w-full text-left px-6 py-3.5 text-sm sm:text-[15px] transition-colors cursor-pointer ${
                         isActive
                           ? isRecruiter
-                            ? 'bg-slate-100 text-[#1C1C1C] font-semibold border-l-4 border-[#1C1C1C]'
+                            ? 'bg-[#49BBBD]/10 text-[#2b8789] font-semibold border-l-4 border-[#49BBBD]'
                             : 'bg-teal-50/90 text-[#15999B] font-semibold border-l-4 border-[#15999B]'
                           : isRecruiter
-                            ? 'text-gray-700 hover:text-[#1C1C1C] hover:bg-gray-50/70 font-normal border-l-4 border-transparent'
+                            ? 'text-gray-700 hover:text-[#2b8789] hover:bg-gray-50/70 font-normal border-l-4 border-transparent'
                             : 'text-gray-700 hover:text-[#15999B] hover:bg-gray-50/70 font-normal border-l-4 border-transparent'
                       }`}
                     >
@@ -187,7 +187,7 @@ export default function HelpCenterPage({ audience = 'candidate' }: HelpCenterPag
                 placeholder="Tìm kiếm câu hỏi..."
                 className={`w-full rounded-xl border border-gray-200/90 bg-white py-3.5 pl-11 pr-10 text-sm text-gray-800 placeholder-gray-400 shadow-2xs focus:outline-none focus:ring-1 transition-all ${
                   isRecruiter
-                    ? 'focus:border-[#1C1C1C] focus:ring-[#1C1C1C]'
+                    ? 'focus:border-[#49BBBD] focus:ring-[#49BBBD]'
                     : 'focus:border-[#15999B] focus:ring-[#15999B]'
                 }`}
               />
@@ -225,7 +225,7 @@ export default function HelpCenterPage({ audience = 'candidate' }: HelpCenterPag
                       type="button"
                       onClick={handleClearSearch}
                       className={`inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-colors ${
-                        isRecruiter ? 'bg-[#1C1C1C] hover:bg-black' : 'bg-[#15999B] hover:bg-[#117D7F]'
+                        isRecruiter ? 'bg-[#49BBBD] hover:bg-[#35A7A9]' : 'bg-[#15999B] hover:bg-[#117D7F]'
                       }`}
                     >
                       Xem tất cả chuyên mục
@@ -293,16 +293,14 @@ function ArticleAccordionItem({
         aria-expanded={isExpanded}
         aria-controls={contentId}
         onClick={onToggle}
-        className={`flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-gray-50/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset ${
-          isRecruiter ? 'focus-visible:ring-[#1C1C1C]' : 'focus-visible:ring-[#49BBBD]'
-        }`}
+        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-gray-50/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#49BBBD]"
       >
         <div className="flex-1">
           {categoryName && (
             <span
               className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded mb-1 ${
                 isRecruiter
-                  ? 'text-[#1C1C1C] bg-slate-100'
+                  ? 'text-[#2b8789] bg-[#49BBBD]/12'
                   : 'text-[#15999B] bg-teal-50'
               }`}
             >
@@ -316,7 +314,7 @@ function ArticleAccordionItem({
         <ChevronRight
           size={16}
           className={`shrink-0 text-gray-400 transition-transform duration-200 ${
-            isExpanded ? (isRecruiter ? 'rotate-90 text-[#1C1C1C]' : 'rotate-90 text-[#15999B]') : ''
+            isExpanded ? (isRecruiter ? 'rotate-90 text-[#49BBBD]' : 'rotate-90 text-[#15999B]') : ''
           }`}
           aria-hidden="true"
         />
@@ -354,7 +352,7 @@ function ArticleAccordionItem({
                   to={article.actionLink.url}
                   tabIndex={isExpanded ? undefined : -1}
                   className={`inline-flex items-center gap-1 text-xs font-semibold hover:underline ${
-                    isRecruiter ? 'text-[#1C1C1C] hover:text-black' : 'text-[#15999B] hover:text-[#117D7F]'
+                    isRecruiter ? 'text-[#2b8789] hover:text-[#49BBBD]' : 'text-[#15999B] hover:text-[#117D7F]'
                   }`}
                 >
                   <span>{article.actionLink.text}</span>

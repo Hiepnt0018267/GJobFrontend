@@ -14,7 +14,7 @@ export default function AdminSidebar({ collapsed = false, hoverExpanded = false,
 
   return (
     <aside
-      className={mobile ? 'flex h-full w-72 flex-col bg-white' : 'sticky top-0 hidden h-screen min-w-0 flex-col border-r border-slate-200/80 bg-white lg:flex'}
+      className={mobile ? 'flex h-full w-72 flex-col bg-[#F5F6FA]' : 'sticky top-0 hidden h-screen min-w-0 flex-col border-r border-slate-200/80 bg-[#F5F6FA] lg:flex'}
       aria-label="Điều hướng quản trị"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
@@ -40,8 +40,8 @@ export default function AdminSidebar({ collapsed = false, hoverExpanded = false,
               <div className={expanded ? 'mt-1.5 space-y-1' : 'space-y-2'}>
                 {group.items.map(({ to, label, icon: Icon, isActive }) => {
                   const active = isActive(pathname)
-                  const activeClass = 'bg-[#1C1C1C]/[0.05] text-[#1C1C1C] font-medium'
-                  const inactiveClass = 'text-slate-600 hover:bg-[#1C1C1C]/[0.025] hover:text-[#1C1C1C]'
+                  const activeClass = 'bg-[#1C1C1C] text-white font-medium shadow-xs'
+                  const inactiveClass = 'text-slate-600 hover:bg-black/[0.04] hover:text-[#1C1C1C]'
 
                   return (
                     <NavLink
@@ -55,7 +55,7 @@ export default function AdminSidebar({ collapsed = false, hoverExpanded = false,
                     >
                       <Icon
                         size={17}
-                        className={active ? 'text-[#1C1C1C] shrink-0' : 'text-slate-400 shrink-0 transition-colors group-hover:text-slate-600'}
+                        className={active ? 'text-white shrink-0' : 'text-slate-400 shrink-0 transition-colors group-hover:text-[#1C1C1C]'}
                         aria-hidden="true"
                       />
                       <span className={expanded ? 'whitespace-nowrap transition-opacity duration-150 opacity-100' : 'sr-only'}>{label}</span>

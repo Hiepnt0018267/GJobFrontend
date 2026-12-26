@@ -75,7 +75,7 @@ const workOptions = [
   ['REMOTE', 'Từ xa'],
 ]
 const inputClass =
-  'mt-2 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#1C1C1C] focus:ring-2 focus:ring-[#1C1C1C]/10 disabled:bg-slate-100'
+  'mt-2 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/15 disabled:bg-slate-100'
 const labelClass = 'text-sm font-semibold text-slate-700'
 
 function initialState(job?: RecruiterJob): FormState {
@@ -333,7 +333,7 @@ export default function RecruiterJobForm({
 
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-[#1C1C1C]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#49BBBD]/10 text-[#49BBBD]">
             <FileText size={20} />
           </span>
           <div>
@@ -344,7 +344,7 @@ export default function RecruiterJobForm({
 
         {taxonomyLoading && (
           <div className="mt-4 flex items-center gap-2 text-xs font-medium text-slate-500" aria-busy="true">
-            <LoaderCircle size={14} className="animate-spin text-[#1C1C1C]" />
+            <LoaderCircle size={14} className="animate-spin text-[#49BBBD]" />
             <span>Đang tải danh mục nghề nghiệp...</span>
           </div>
         )}
@@ -486,7 +486,7 @@ export default function RecruiterJobForm({
 
       <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-[#1C1C1C]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#49BBBD]/10 text-[#49BBBD]">
             <CircleDollarSign size={21} />
           </span>
           <div>
@@ -508,7 +508,7 @@ export default function RecruiterJobForm({
                 key={value}
                 className={`cursor-pointer rounded-xl border p-3 text-sm font-semibold transition ${
                   form.salary_type === value
-                    ? 'border-[#1C1C1C] bg-slate-100 text-[#1C1C1C] ring-1 ring-black/10'
+                    ? 'border-[#49BBBD] bg-[#49BBBD]/10 text-[#49BBBD] ring-1 ring-[#49BBBD]/20'
                     : 'border-slate-200 text-slate-600 hover:border-slate-300'
                 }`}
               >
@@ -518,7 +518,7 @@ export default function RecruiterJobForm({
                   value={value}
                   checked={form.salary_type === value}
                   onChange={() => changeSalaryType(value)}
-                  className="mr-2 accent-[#1C1C1C]"
+                  className="mr-2 accent-[#49BBBD]"
                 />
                 {label}
               </label>
@@ -640,7 +640,7 @@ export default function RecruiterJobForm({
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1C1C1C] px-5 py-2.5 text-sm font-semibold text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#49BBBD] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#35A7A9] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting ? (
             <LoaderCircle size={17} className="animate-spin" />

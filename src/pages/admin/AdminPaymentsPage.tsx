@@ -1,6 +1,6 @@
 import {
   AlertTriangle, ArrowLeft, ArrowRight, Banknote, CheckCircle2, Clock3,
-  Eye, FileClock, RefreshCw, Search, X,
+  Eye, FileClock, LoaderCircle, Printer, RefreshCw, Search, X,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -18,6 +18,7 @@ import {
   formatPaymentDate, formatVnd, paymentDateBounds, paymentDispositionLabel,
   paymentOrderStatusLabel, paymentTone,
 } from '../../utils/adminPayment'
+import { printAdminPaymentInvoice } from '../../utils/printPaymentInvoice'
 
 type View = 'transactions' | 'orders'
 type Detail = { kind: 'transaction'; value: AdminPaymentTransaction } | { kind: 'order'; value: AdminPaymentOrderDetail }
@@ -37,7 +38,19 @@ function SummaryCard({ label, value, hint, icon: Icon }: { label: string; value:
   </article>
 }
 
-function DetailDrawer({ detail, loading, onClose }: { detail: Detail | null; loading: boolean; onClose: () => void }) {
+function DetailDrawer({
+  detail,
+  loading,
+  printingId,
+  onPrintOrder,
+  onClose,
+}: {
+  detail: Detail | null
+  loading: boolean
+  printingId: string | null
+  onPrintOrder: (orderId: string, fallbackOrder: AdminPaymentOrder | AdminPaymentOrderDetail, fallbackTx?: AdminPaymentTransaction | null) => void
+  onClose: () => void
+}) {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   // Reset vị trí cuộn bên trong modal và hỗ trợ đóng bằng bàn phím.
@@ -137,6 +150,32 @@ function DetailDrawer({ detail, loading, onClose }: { detail: Detail | null; loa
             </div>
           )}
         </div>
+
+        {/* Footer thao tác in chứng từ & đóng modal */}
+        <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
+          {!loading && order && order.status === 'PAID' && (
+            <button
+              type="button"
+              disabled={printingId === order.id}
+              onClick={() => onPrintOrder(order.id, order, transaction)}
+              className="btn-press inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#1C1C1C] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {printingId === order.id ? (
+                <LoaderCircle size={14} className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Printer size={14} aria-hidden="true" />
+              )}
+              In hóa đơn
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+          >
+            Đóng
+          </button>
+        </footer>
       </div>
     </div></AdminViewportPortal>
 }
@@ -156,6 +195,7 @@ export default function AdminPaymentsPage() {
   const [refreshKey, setRefreshKey] = useState(0)
   const [detail, setDetail] = useState<Detail | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
+  const [printingId, setPrintingId] = useState<string | null>(null)
 
   const filters = useMemo(() => {
     const dates = paymentDateBounds(params.get('from') ?? '', params.get('to') ?? '')
@@ -253,6 +293,30 @@ export default function AdminPaymentsPage() {
       else setDetail({ kind, value: await adminPaymentService.getOrder(id) })
     } catch { setError('Không thể tải chi tiết thanh toán.') }
     finally { setDetailLoading(false) }
+  }
+
+  const handlePrintOrder = async (
+    orderId: string,
+    fallbackOrder: AdminPaymentOrder | AdminPaymentOrderDetail,
+    fallbackTx?: AdminPaymentTransaction | null,
+  ) => {
+    if (printingId) return
+    if ('duration_days' in fallbackOrder) {
+      printAdminPaymentInvoice({ order: fallbackOrder })
+      return
+    }
+    setPrintingId(orderId)
+    try {
+      const fullOrder = await adminPaymentService.getOrder(orderId)
+      printAdminPaymentInvoice({ order: fullOrder })
+    } catch {
+      printAdminPaymentInvoice({
+        order: fallbackOrder,
+        transactions: fallbackTx ? [fallbackTx] : [],
+      })
+    } finally {
+      setPrintingId(null)
+    }
   }
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
@@ -355,8 +419,8 @@ export default function AdminPaymentsPage() {
 
       {error && <div role="alert" className="m-5 flex items-center justify-between gap-4 rounded-xl bg-red-50 p-4 text-sm text-red-700"><span>{error}</span><button type="button" onClick={() => setRefreshKey((key) => key + 1)} className="font-semibold underline">Thử lại</button></div>}
       {loading ? <div className="space-y-3 p-5">{[1, 2, 3, 4, 5].map((key) => <div key={key} className="h-14 animate-pulse rounded-xl bg-slate-100" />)}</div> : !error && total === 0 ? <div className="py-16 text-center"><FileClock className="mx-auto text-slate-300" size={36} /><h2 className="mt-4 font-semibold text-slate-950">Chưa có dữ liệu phù hợp</h2><p className="mt-1 text-sm text-slate-500">Thử thay đổi bộ lọc hoặc khoảng thời gian.</p></div> : !error && <div className="overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr>{view === 'transactions' ? <><th className="px-5 py-3">Giao dịch</th><th className="px-5 py-3">Nhà tuyển dụng / Đơn</th><th className="px-5 py-3">Số tiền</th><th className="px-5 py-3">Kết quả</th><th className="px-5 py-3">Thời gian</th></> : <><th className="px-5 py-3">Mã đơn</th><th className="px-5 py-3">Nhà tuyển dụng</th><th className="px-5 py-3">Gói / Số tiền</th><th className="px-5 py-3">Trạng thái</th><th className="px-5 py-3">Khởi tạo</th></>}<th className="px-5 py-3 text-right">Chi tiết</th></tr></thead><tbody key={`${view}-${params.get('status') ?? ''}-${params.get('disposition') ?? ''}-${params.get('plan') ?? ''}-${page}`} className="motion-content-enter divide-y divide-slate-100">
-        {view === 'transactions' ? transactions.map((item) => <tr key={item.id} className="hover:bg-slate-50"><td className="px-5 py-4"><strong className="block text-slate-950">{item.provider_transaction_id}</strong><span className="mt-1 block max-w-56 truncate text-xs text-slate-500">{item.content || item.reference_code || 'Không có nội dung'}</span></td><td className="px-5 py-4">{item.order ? <><strong className="block text-slate-800">{item.order.recruiter.full_name}</strong><span className="text-xs text-slate-500">{item.order.payment_code}</span></> : <span className="text-slate-400">Chưa khớp đơn</span>}</td><td className="px-5 py-4 font-semibold tabular-nums">{formatVnd(item.amount)}</td><td className="px-5 py-4"><StatusBadge value={item.disposition} /></td><td className="px-5 py-4 whitespace-nowrap text-slate-600">{formatPaymentDate(item.transaction_date)}</td><td className="px-5 py-4 text-right"><button type="button" onClick={() => void openDetail('transaction', item.id)} aria-label={`Xem giao dịch ${item.provider_transaction_id}`} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-950"><Eye size={17} /></button></td></tr>) : orders.map((item) => <tr key={item.id} className="hover:bg-slate-50"><td className="px-5 py-4 font-semibold text-slate-950">{item.payment_code}</td><td className="px-5 py-4"><strong className="block text-slate-800">{item.recruiter.full_name}</strong><span className="text-xs text-slate-500">{item.recruiter.email}</span></td><td className="px-5 py-4"><strong className="block text-slate-800">{item.plan_name}</strong><span className="text-xs tabular-nums text-slate-500">{formatVnd(item.amount)}</span></td><td className="px-5 py-4"><StatusBadge value={item.status} /></td><td className="px-5 py-4 whitespace-nowrap text-slate-600">{formatPaymentDate(item.created_at)}</td><td className="px-5 py-4 text-right"><button type="button" onClick={() => void openDetail('order', item.id)} aria-label={`Xem đơn ${item.payment_code}`} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-950"><Eye size={17} /></button></td></tr>)}</tbody></table></div>}
+        {view === 'transactions' ? transactions.map((item) => <tr key={item.id} className="hover:bg-slate-50"><td className="px-5 py-4"><strong className="block text-slate-950">{item.provider_transaction_id}</strong><span className="mt-1 block max-w-56 truncate text-xs text-slate-500">{item.content || item.reference_code || 'Không có nội dung'}</span></td><td className="px-5 py-4">{item.order ? <><strong className="block text-slate-800">{item.order.recruiter.full_name}</strong><span className="text-xs text-slate-500">{item.order.payment_code}</span></> : <span className="text-slate-400">Chưa khớp đơn</span>}</td><td className="px-5 py-4 font-semibold tabular-nums">{formatVnd(item.amount)}</td><td className="px-5 py-4"><StatusBadge value={item.disposition} /></td><td className="px-5 py-4 whitespace-nowrap text-slate-600">{formatPaymentDate(item.transaction_date)}</td><td className="px-5 py-4 text-right"><div className="inline-flex items-center justify-end gap-1">{item.order?.status === 'PAID' && <button type="button" disabled={printingId === item.order.id} onClick={() => void handlePrintOrder(item.order!.id, item.order!, item)} title="In hóa đơn" aria-label={`In hóa đơn ${item.order.payment_code}`} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-950 disabled:opacity-50">{printingId === item.order.id ? <LoaderCircle size={16} className="animate-spin" /> : <Printer size={16} />}</button>}<button type="button" onClick={() => void openDetail('transaction', item.id)} title="Xem chi tiết" aria-label={`Xem giao dịch ${item.provider_transaction_id}`} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-950"><Eye size={17} /></button></div></td></tr>) : orders.map((item) => <tr key={item.id} className="hover:bg-slate-50"><td className="px-5 py-4 font-semibold text-slate-950">{item.payment_code}</td><td className="px-5 py-4"><strong className="block text-slate-800">{item.recruiter.full_name}</strong><span className="text-xs text-slate-500">{item.recruiter.email}</span></td><td className="px-5 py-4"><strong className="block text-slate-800">{item.plan_name}</strong><span className="text-xs tabular-nums text-slate-500">{formatVnd(item.amount)}</span></td><td className="px-5 py-4"><StatusBadge value={item.status} /></td><td className="px-5 py-4 whitespace-nowrap text-slate-600">{formatPaymentDate(item.created_at)}</td><td className="px-5 py-4 text-right"><div className="inline-flex items-center justify-end gap-1">{item.status === 'PAID' && <button type="button" disabled={printingId === item.id} onClick={() => void handlePrintOrder(item.id, item)} title="In hóa đơn" aria-label={`In hóa đơn ${item.payment_code}`} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-950 disabled:opacity-50">{printingId === item.id ? <LoaderCircle size={16} className="animate-spin" /> : <Printer size={16} />}</button>}<button type="button" onClick={() => void openDetail('order', item.id)} title="Xem chi tiết" aria-label={`Xem đơn ${item.payment_code}`} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-950"><Eye size={17} /></button></div></td></tr>)}</tbody></table></div>}
       {!loading && totalPages > 1 && <nav aria-label="Phân trang lịch sử thanh toán" className="flex items-center justify-between border-t border-slate-200 px-5 py-4"><button type="button" disabled={page <= 1} onClick={() => updateParam('page', String(page - 1))} className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-35"><ArrowLeft size={16} />Trước</button><span className="text-sm text-slate-500">Trang <strong className="text-slate-950">{page}</strong> / {totalPages}</span><button type="button" disabled={page >= totalPages} onClick={() => updateParam('page', String(page + 1))} className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-35">Sau<ArrowRight size={16} /></button></nav>}
     </section>
-  </main><DetailDrawer detail={detail} loading={detailLoading} onClose={() => { setDetail(null); setDetailLoading(false) }} /></div>
+  </main><DetailDrawer detail={detail} loading={detailLoading} printingId={printingId} onPrintOrder={(orderId, fallbackOrder, fallbackTx) => void handlePrintOrder(orderId, fallbackOrder, fallbackTx)} onClose={() => { setDetail(null); setDetailLoading(false) }} /></div>
 }

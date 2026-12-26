@@ -1,4 +1,4 @@
-import { AlertCircle, ArrowLeft, Building2, CheckCircle2, ExternalLink } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Building2, CheckCircle2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import RecruiterProfileForm from '../../components/recruiter/RecruiterProfileForm'
@@ -33,12 +33,12 @@ export default function RecruiterProfileEditPage() {
           <button
             type="button"
             onClick={() => finishOnboarding('Bạn có thể hoàn thiện hồ sơ công ty bất cứ lúc nào trước khi đăng tin.')}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 transition-colors hover:text-[#1C1C1C]"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 transition-colors hover:text-[#49BBBD]"
           >
             Hoàn thiện sau
           </button>
         ) : (
-          <Link to="/recruiter/profile" className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#1C1C1C]">
+          <Link to="/recruiter/profile" className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#49BBBD]">
             <ArrowLeft size={16} />Quay lại hồ sơ công ty
           </Link>
         )}
@@ -46,7 +46,7 @@ export default function RecruiterProfileEditPage() {
         <section className="mt-5 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
           {onboarding && (
             <div className="mb-7 flex items-start gap-4 rounded-2xl bg-[#F4F6F8] p-5 ring-1 ring-black/[0.04]">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1C1C1C] text-white">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#49BBBD] text-white">
                 <Building2 size={21} aria-hidden="true" />
               </span>
               <div>
@@ -59,7 +59,7 @@ export default function RecruiterProfileEditPage() {
             </div>
           )}
 
-          {!onboarding && <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start"><div><h1 className="text-2xl font-bold text-slate-900">Cập nhật hồ sơ công ty</h1><p className="mt-2 text-sm leading-6 text-slate-500">Hoàn thiện thông tin công khai để ứng viên hiểu rõ hơn về doanh nghiệp của bạn.</p></div>{profile && <Link to={`/companies/${profile.company_id}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"><ExternalLink size={16} />Xem trang công ty</Link>}</div>}
+          {!onboarding && <div><h1 className="text-2xl font-bold text-slate-900">Cập nhật hồ sơ công ty</h1><p className="mt-2 text-sm leading-6 text-slate-500">Hoàn thiện thông tin công khai để ứng viên hiểu rõ hơn về doanh nghiệp của bạn.</p></div>}
 
           <div className={onboarding ? '' : 'mt-8'}>
             {!profile && !error && <Skeleton />}

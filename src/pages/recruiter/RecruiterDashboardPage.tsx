@@ -93,7 +93,7 @@ export default function RecruiterDashboardPage() {
         </div>
         <Link
           to="/recruiter/jobs/create"
-          className="btn-press inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1C1C1C] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
+          className="btn-press inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#49BBBD] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:bg-[#35A7A9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
         >
           <Plus size={16} aria-hidden="true" />
           Đăng tin mới
@@ -110,7 +110,7 @@ export default function RecruiterDashboardPage() {
           <button
             type="button"
             onClick={() => setRetry((value) => value + 1)}
-            className="btn-press mt-5 inline-flex items-center gap-2 rounded-xl bg-[#1C1C1C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-black"
+            className="btn-press mt-5 inline-flex items-center gap-2 rounded-xl bg-[#49BBBD] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#35A7A9]"
           >
             <RefreshCw size={14} aria-hidden="true" />
             Thử lại
@@ -131,19 +131,19 @@ export default function RecruiterDashboardPage() {
           )}
 
           {data && !data.profile.profile_completed && (
-            <section className="flex flex-col gap-5 rounded-2xl bg-[#1C1C1C] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <section className="flex flex-col gap-5 rounded-2xl bg-gradient-to-r from-[#49BBBD] to-[#35A7A9] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6">
               <div className="flex items-start gap-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
                   <Building2 size={19} aria-hidden="true" />
                 </span>
                 <div>
                   <h2 className="text-sm font-semibold">Hoàn thiện hồ sơ để bắt đầu đăng tin</h2>
-                  <p className="mt-1 text-xs leading-5 text-slate-300">
+                  <p className="mt-1 text-xs leading-5 text-white/90">
                     Bạn còn {data.profile.missing_required_fields.length} thông tin doanh nghiệp cần bổ sung. Các chức năng khác vẫn sử dụng bình thường.
                   </p>
                 </div>
               </div>
-              <Link to="/recruiter/profile/edit" className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-[#1C1C1C] transition-colors hover:bg-slate-100">
+              <Link to="/recruiter/profile/edit" className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-[#2b8789] transition-colors hover:bg-white/90">
                 Hoàn thiện hồ sơ
               </Link>
             </section>
@@ -155,7 +155,7 @@ export default function RecruiterDashboardPage() {
               <Link
                 key={label}
                 to={to}
-                className={`group flex flex-col justify-between rounded-2xl p-5 sm:p-6 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C] ${cardBg}`}
+                className={`group flex flex-col justify-between rounded-2xl p-5 sm:p-6 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] ${cardBg}`}
               >
                 <div>
                   <p className="text-sm font-medium text-[#1C1C1C] font-[Inter,sans-serif]">{label}</p>
@@ -166,7 +166,7 @@ export default function RecruiterDashboardPage() {
                   </div>
                 </div>
                 <div className="mt-4">
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1C1C1C] transition-colors group-hover:text-black">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#49BBBD] transition-colors group-hover:text-[#35A7A9]">
                     Quản lý
                     <ArrowUpRight size={14} aria-hidden="true" className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
@@ -198,7 +198,7 @@ export default function RecruiterDashboardPage() {
                       <Link
                         key={to}
                         to={to}
-                        className="group flex items-center gap-3.5 py-3 first:pt-0 last:pb-0 transition-colors hover:text-[#1C1C1C]"
+                        className="group flex items-center gap-3.5 py-3 first:pt-0 last:pb-0 transition-colors hover:text-[#49BBBD]"
                       >
                         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${tone}`}>
                           <Icon size={15} aria-hidden="true" />
@@ -207,7 +207,7 @@ export default function RecruiterDashboardPage() {
                           <span className="font-semibold tabular-nums text-[#1C1C1C]">{count}</span>
                           <span className="ml-1.5 text-xs text-slate-600">{label}</span>
                         </span>
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#1C1C1C] transition-transform duration-150 group-hover:translate-x-0.5">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#49BBBD] transition-transform duration-150 group-hover:translate-x-0.5">
                           Xem tin →
                         </span>
                       </Link>
@@ -215,7 +215,7 @@ export default function RecruiterDashboardPage() {
                   </div>
                 ) : (
                   <div className="mt-4 flex items-center gap-3 rounded-xl bg-white border border-black/[0.04] px-4 py-3 text-xs text-slate-700">
-                    <CheckCircle2 size={16} className="shrink-0 text-[#1C1C1C]" aria-hidden="true" />
+                    <CheckCircle2 size={16} className="shrink-0 text-emerald-600" aria-hidden="true" />
                     <span>Hiện không có tin nào cần xử lý. Tất cả đều hoạt động ổn định!</span>
                   </div>
                 )}
@@ -235,7 +235,7 @@ export default function RecruiterDashboardPage() {
                   </div>
                   <Link
                     to="/recruiter/jobs"
-                    className="text-xs font-medium text-slate-500 transition-colors hover:text-[#1C1C1C]"
+                    className="text-xs font-medium text-[#49BBBD] transition-colors hover:text-[#35A7A9]"
                   >
                     Xem tất cả
                   </Link>
@@ -246,7 +246,7 @@ export default function RecruiterDashboardPage() {
               <aside className="flex flex-col justify-between rounded-2xl bg-[#F7F9FB] p-6 border border-black/[0.04]">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#1C1C1C] shadow-2xs border border-black/[0.04]">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#49BBBD]/10 text-[#49BBBD] shadow-2xs border border-[#49BBBD]/20">
                       <Building2 size={18} aria-hidden="true" />
                     </span>
                     {data.profile.company_logo_url ? (
@@ -281,7 +281,7 @@ export default function RecruiterDashboardPage() {
                 </div>
                 <Link
                   to="/recruiter/profile"
-                  className="btn-press mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-black/[0.06] bg-white px-4 py-2 text-xs font-medium text-[#1C1C1C] shadow-2xs transition-colors hover:bg-slate-50"
+                  className="btn-press mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-[#49BBBD]/30 bg-white px-4 py-2 text-xs font-medium text-[#2b8789] shadow-2xs transition-colors hover:bg-[#49BBBD]/8"
                 >
                   <FilePenLine size={14} aria-hidden="true" />
                   {data.profile.company_name ? 'Xem hồ sơ công ty' : 'Cập nhật hồ sơ'}

@@ -82,13 +82,13 @@ export default function FeedbackIntentModal({
             }}
             className={`btn-press group flex w-full items-start gap-4 rounded-2xl border-2 p-4 text-left transition-all hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 ${
               isRecruiter
-                ? 'border-[#1C1C1C]/80 bg-slate-50 hover:border-[#1C1C1C] hover:bg-slate-100/80 focus-visible:ring-[#1C1C1C]'
+                ? 'border-[#49BBBD]/80 bg-[#49BBBD]/[0.06] hover:border-[#35A7A9] hover:bg-[#49BBBD]/10 focus-visible:ring-[#49BBBD]'
                 : 'border-emerald-500/80 bg-emerald-50/40 hover:border-emerald-600 hover:bg-emerald-50/70 focus-visible:ring-emerald-500'
             }`}
           >
             <span
               className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white shadow-xs group-hover:scale-105 transition-transform ${
-                isRecruiter ? 'bg-[#1C1C1C]' : 'bg-emerald-500'
+                isRecruiter ? 'bg-[#49BBBD]' : 'bg-emerald-500'
               }`}
             >
               <Mail size={24} aria-hidden="true" />
@@ -96,7 +96,7 @@ export default function FeedbackIntentModal({
             <div className="flex-1">
               <h3
                 className={`text-base font-bold text-slate-950 transition-colors ${
-                  isRecruiter ? 'group-hover:text-black' : 'group-hover:text-emerald-700'
+                  isRecruiter ? 'group-hover:text-[#2b8789]' : 'group-hover:text-emerald-700'
                 }`}
               >
                 Góp ý sản phẩm
@@ -142,15 +142,11 @@ export default function FeedbackIntentModal({
           {/* Privacy Assurance Notice */}
           <div
             role="note"
-            className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-xs leading-relaxed ${
-              isRecruiter
-                ? 'border-slate-200 bg-slate-50 text-slate-700'
-                : 'border-teal-200 bg-teal-50/70 text-teal-900'
-            }`}
+            className="flex items-start gap-2.5 rounded-xl border border-[#49BBBD]/25 bg-[#49BBBD]/[0.08] p-3.5 text-xs leading-relaxed text-[#2b8789]"
           >
             <Info
               size={18}
-              className={`mt-0.5 shrink-0 ${isRecruiter ? 'text-slate-600' : 'text-teal-600'}`}
+              className="mt-0.5 shrink-0 text-[#49BBBD]"
               aria-hidden="true"
             />
             <span>

@@ -54,11 +54,21 @@
 
   ::selection {
     background: #ccfbf1;
-    color: #0f766e;
+    color: #49BBBD;
   }
 
   :focus-visible {
     outline: 2px solid #49BBBD;
+    outline-offset: 2px;
+  }
+
+  .admin-workspace ::selection {
+    background: #1c1c1c;
+    color: #ffffff;
+  }
+
+  .admin-workspace :focus-visible {
+    outline: 2px solid #1c1c1c;
     outline-offset: 2px;
   }
 
@@ -194,6 +204,11 @@
     transform-origin: left;
     background: linear-gradient(90deg, #1c1c1c, #64748b);
     box-shadow: 0 0 10px rgb(28 28 28 / 0.24);
+  }
+
+  .recruiter-workspace .workspace-navigation-progress > span {
+    background: linear-gradient(90deg, #49BBBD, #7DD3D4);
+    box-shadow: 0 0 10px rgb(15 118 110 / 0.28);
   }
 
   .workspace-navigation-progress.is-loading {
@@ -590,6 +605,25 @@
 
 .cv-filter-card-enter {
   animation: gjob-cv-filter-card-enter 260ms var(--ease-gjob) both;
+}
+
+@keyframes gjob-legal-enter {
+  from { opacity: 0.25; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gjob-legal-toc-enter {
+  from { opacity: 0.4; transform: translate3d(-4px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+.motion-legal-enter {
+  animation: gjob-legal-enter 280ms var(--ease-gjob) both;
+  will-change: opacity, transform;
+}
+
+.motion-legal-toc-enter {
+  animation: gjob-legal-toc-enter 240ms var(--ease-gjob) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

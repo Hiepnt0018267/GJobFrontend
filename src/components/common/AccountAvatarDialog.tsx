@@ -171,9 +171,7 @@ export default function AccountAvatarDialog({
 
   const displayedImage = previewUrl ?? currentBlobUrl
   const hasExistingAvatar = Boolean(avatarUrl)
-  const primaryBtnClass = isRecruiter
-    ? 'bg-[#1C1C1C] hover:bg-black focus-visible:ring-[#1C1C1C]'
-    : 'bg-[#49BBBD] hover:bg-[#3CA8AA] focus-visible:ring-[#49BBBD]'
+  const primaryBtnClass = 'bg-[#49BBBD] hover:bg-[#35A7A9] focus-visible:ring-[#49BBBD]'
 
   const dialogNode = (
     <div
@@ -229,10 +227,8 @@ export default function AccountAvatarDialog({
             onClick={openFilePicker}
             disabled={isBusy}
             aria-label="Chọn tệp ảnh đại diện từ máy tính"
-            className={`group relative flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-2 border-slate-200 text-3xl font-bold text-white shadow-md ring-4 transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 disabled:pointer-events-none ${
-              isRecruiter ? 'ring-black/[0.06] focus-visible:ring-[#1C1C1C]' : 'ring-[#49BBBD]/15 focus-visible:ring-[#49BBBD]'
-            }`}
-            style={{ backgroundColor: displayedImage ? 'transparent' : isRecruiter ? '#1C1C1C' : '#49BBBD' }}
+            className="group relative flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-2 border-slate-200 text-3xl font-bold text-white shadow-md ring-4 ring-[#49BBBD]/15 transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] disabled:pointer-events-none"
+            style={{ backgroundColor: displayedImage ? 'transparent' : '#49BBBD' }}
           >
             {displayedImage ? (
               <img

@@ -44,7 +44,7 @@ function RecruiterJobSearchInput({ initialValue, onSearchChange }: { initialValu
       <input
         value={value}
         onChange={(event) => setValue(event.target.value)}
-        className="h-9 w-full rounded-xl border border-slate-200/90 bg-white py-1.5 pl-8.5 pr-8 text-xs sm:text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 outline-none transition-all duration-150 hover:border-slate-300 focus:border-[#1C1C1C] focus:ring-2 focus:ring-black/10"
+        className="h-9 w-full rounded-xl border border-slate-200/90 bg-white py-1.5 pl-8.5 pr-8 text-xs sm:text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 outline-none transition-all duration-150 hover:border-slate-300 focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/15"
         placeholder="Tìm tiêu đề, địa điểm..."
       />
       {value && (
@@ -129,7 +129,7 @@ export default function RecruiterJobsPage() {
         </div>
         <Link
           to="/recruiter/jobs/create"
-          className="btn-press inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1C1C1C] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
+          className="btn-press inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#49BBBD] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:bg-[#35A7A9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
         >
           <Plus size={16} aria-hidden="true" />
           Đăng tin mới
@@ -202,7 +202,7 @@ export default function RecruiterJobsPage() {
           <AlertCircle className="mx-auto text-red-500" size={32} />
           <h2 className="mt-3 text-base font-semibold text-[#1C1C1C]">Không thể tải danh sách tin tuyển dụng</h2>
           <p className="mt-1 text-xs text-slate-500">{queryError}</p>
-          <button type="button" onClick={refetch} className="btn-press mt-4 rounded-xl bg-[#1C1C1C] px-4 py-2 text-xs font-semibold text-white hover:bg-black">
+          <button type="button" onClick={refetch} className="btn-press mt-4 rounded-xl bg-[#49BBBD] px-4 py-2 text-xs font-semibold text-white hover:bg-[#35A7A9]">
             Thử lại
           </button>
         </div>
@@ -213,7 +213,7 @@ export default function RecruiterJobsPage() {
           </span>
           <h2 className="mt-4 text-base font-semibold text-[#1C1C1C]">Bạn chưa có tin tuyển dụng nào</h2>
           <p className="mt-1 text-xs text-slate-500">Tạo tin đầu tiên để bắt đầu tiếp cận ứng viên phù hợp.</p>
-          <Link to="/recruiter/jobs/create" className="btn-press mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#1C1C1C] px-4 py-2 text-xs font-semibold text-white hover:bg-black">
+          <Link to="/recruiter/jobs/create" className="btn-press mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#49BBBD] px-4 py-2 text-xs font-semibold text-white hover:bg-[#35A7A9]">
             <Plus size={15} />
             Đăng tin tuyển dụng
           </Link>
@@ -292,7 +292,7 @@ export default function RecruiterJobsPage() {
                         type="button"
                         disabled={busyId === job.id}
                         onClick={() => void act(job, 'close')}
-                        className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-[#1C1C1C] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-black disabled:opacity-50"
+                        className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-[#49BBBD] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#35A7A9] disabled:opacity-50"
                       >
                         <LockKeyhole size={13} />
                         Đóng tin

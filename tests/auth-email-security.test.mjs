@@ -149,15 +149,21 @@ test('missing verification token remains a safe local error', () => {
 test('candidate and recruiter settings reuse the same account security form', async () => {
   const candidateSource = await readFile(new URL('../src/pages/candidate/CandidateSettingsPage.tsx', import.meta.url), 'utf8')
   const recruiterSource = await readFile(new URL('../src/pages/recruiter/RecruiterSettingsPage.tsx', import.meta.url), 'utf8')
+  const AccountSecurityForm = (await server.ssrLoadModule('/src/components/account/AccountSecurityForm.tsx')).default
   assert.match(candidateSource, /AccountSecurityForm/)
   assert.match(recruiterSource, /AccountSecurityForm/)
   const candidateHtml = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CandidateSettings)))
   const recruiterHtml = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(RecruiterSettings)))
   for (const html of [candidateHtml, recruiterHtml]) {
-    assert.match(html, /current-password/)
-    assert.match(html, /new-password/)
-    assert.match(html, /confirm-password/)
+    assert.match(html, /Đổi mật khẩu/)
+    assert.match(html, /Mật khẩu đăng nhập/)
   }
+  const modalHtml = renderToStaticMarkup(
+    createElement(MemoryRouter, null, createElement(AccountSecurityForm, { defaultOpen: true })),
+  )
+  assert.match(modalHtml, /current-password/)
+  assert.match(modalHtml, /new-password/)
+  assert.match(modalHtml, /confirm-password/)
 })
 
 test('router exposes all public and protected auth-security routes', async () => {

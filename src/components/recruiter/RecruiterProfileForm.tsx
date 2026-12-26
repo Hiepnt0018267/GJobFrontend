@@ -60,7 +60,7 @@ function Field({ label, hint, icon: Icon, children }: FieldProps) {
 }
 
 const inputClass =
-  'mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-[#1C1C1C] focus:ring-2 focus:ring-[#1C1C1C]/10 disabled:cursor-not-allowed disabled:bg-slate-50'
+  'mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/15 disabled:cursor-not-allowed disabled:bg-slate-50'
 
 export default function RecruiterProfileForm({ profile, onSaved, onCancel }: Props) {
   const logoInputId = useId()
@@ -317,7 +317,7 @@ export default function RecruiterProfileForm({ profile, onSaved, onCancel }: Pro
         <button type="button" onClick={onCancel} disabled={saving} className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
           Hủy
         </button>
-        <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1C1C1C] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-60">
+        <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#49BBBD] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#35A7A9] disabled:cursor-not-allowed disabled:opacity-60">
           {saving ? <><Loader2 size={16} className="animate-spin" />Đang lưu...</> : <><CheckCircle2 size={16} />Lưu thay đổi</>}
         </button>
       </div>

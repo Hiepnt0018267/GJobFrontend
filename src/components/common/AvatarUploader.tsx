@@ -166,7 +166,8 @@ export default function AvatarUploader({
           <div className="absolute -bottom-1 -right-1 flex items-center gap-1.5">
             <label
               htmlFor={fileInputId}
-              className={`${buttonSizeClasses} rounded-full bg-slate-900 text-white hover:bg-slate-800 shadow-md cursor-pointer flex items-center justify-center transition-transform hover:scale-105 active:scale-95`}
+              className={`${buttonSizeClasses} rounded-full text-white hover:opacity-90 shadow-md cursor-pointer flex items-center justify-center transition-transform hover:scale-105 active:scale-95`}
+              style={{ backgroundColor: accentColor }}
               title="Tải ảnh mới từ máy tính"
             >
               <Camera className="w-full h-full" />
@@ -255,7 +256,8 @@ export default function AvatarUploader({
                 type="button"
                 onClick={handleSaveAvatar}
                 disabled={isUploading}
-                className="flex-1 py-2.5 px-4 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="flex-1 py-2.5 px-4 text-xs font-semibold text-white hover:opacity-90 rounded-xl shadow-xs transition-opacity flex items-center justify-center gap-1.5 disabled:opacity-50"
+                style={{ backgroundColor: accentColor }}
               >
                 {isUploading ? (
                   <>

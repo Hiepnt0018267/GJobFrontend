@@ -60,7 +60,7 @@ export default function NotificationCenterPage() {
 
   const readOnly = filter === 'read'
   const identityId = user?.id ?? null
-  const neutralTone = userRole !== 'CANDIDATE'
+  const neutralTone = userRole === 'ADMIN'
   const focusRingClass = neutralTone ? 'focus-visible:ring-slate-950' : 'focus-visible:ring-[#49BBBD]'
   const actionButtonClass = neutralTone
     ? 'border-slate-200 text-slate-700 hover:bg-slate-100'

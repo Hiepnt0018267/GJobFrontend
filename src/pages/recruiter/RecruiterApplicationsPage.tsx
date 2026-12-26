@@ -154,11 +154,11 @@ export default function RecruiterApplicationsPage() {
       <header className="flex flex-col justify-between gap-4 border-b border-black/[0.06] pb-5 sm:flex-row sm:items-center">
         <div>
           {isJobScoped ? (
-            <Link to={`/recruiter/jobs/${jobId}`} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-[#1C1C1C]">
+            <Link to={`/recruiter/jobs/${jobId}`} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-[#49BBBD]">
               <ArrowLeft size={14} aria-hidden="true" />Quay lại tin tuyển dụng
             </Link>
           ) : (
-            <Link to="/recruiter" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-[#1C1C1C]">
+            <Link to="/recruiter" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-[#49BBBD]">
               <ArrowLeft size={14} aria-hidden="true" />Tổng quan
             </Link>
           )}
@@ -181,7 +181,7 @@ export default function RecruiterApplicationsPage() {
               onClick={() => setDialogOpen(true)}
               disabled={isFetching}
               aria-haspopup="dialog"
-              className="btn-press inline-flex items-center justify-center rounded-xl bg-[#1C1C1C] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C] disabled:cursor-wait disabled:opacity-50"
+              className="btn-press inline-flex items-center justify-center rounded-xl bg-[#49BBBD] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:bg-[#35A7A9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] disabled:cursor-wait disabled:opacity-50"
             >
               Xếp hạng AI
             </button>
@@ -212,8 +212,8 @@ export default function RecruiterApplicationsPage() {
         <div className="mt-4 flex flex-col justify-between gap-2 text-xs leading-5 text-slate-600 sm:flex-row sm:items-start">
           <p className="max-w-2xl">Xếp hạng AI chỉ hỗ trợ sắp xếp. Nhà tuyển dụng vẫn cần xem hồ sơ trước khi quyết định.</p>
           <div className="flex shrink-0 flex-wrap gap-2">
-            <button type="button" onClick={restartRanking} disabled={isFetching} className="rounded-lg px-2 text-xs font-semibold text-[#1C1C1C] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C] disabled:opacity-50">Làm mới kết quả</button>
-            <button type="button" onClick={returnNormal} className="rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1C1C] transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]">Về danh sách thường</button>
+            <button type="button" onClick={restartRanking} disabled={isFetching} className="rounded-lg px-2 text-xs font-semibold text-[#49BBBD] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD] disabled:opacity-50">Làm mới kết quả</button>
+            <button type="button" onClick={returnNormal} className="rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1C1C] transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]">Về danh sách thường</button>
           </div>
         </div>
       )}
@@ -227,8 +227,8 @@ export default function RecruiterApplicationsPage() {
           <h2 className="mt-3 text-base font-semibold text-[#1C1C1C]">{isNotFound && isJobScoped ? 'Không tìm thấy tin tuyển dụng hoặc bạn không có quyền truy cập.' : invalidRanking ? 'Chưa thể tải phiên xếp hạng này.' : 'Không thể tải danh sách ứng viên.'}</h2>
           <p className="mx-auto mt-1 max-w-md text-xs text-slate-500">{isNotFound && isJobScoped ? recruiterJobErrorMessage(scopedJobError) : errorMessage}</p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <button type="button" onClick={retryList} className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-[#1C1C1C] px-4 py-2 text-xs font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"><RefreshCw size={14} aria-hidden="true" />{invalidRanking ? 'Tải lại từ trang 1' : 'Thử lại'}</button>
-            {showRanking && <button type="button" onClick={returnNormal} className="rounded-xl border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1C1C] hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]">Dùng danh sách thường</button>}
+            <button type="button" onClick={retryList} className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-[#49BBBD] px-4 py-2 text-xs font-semibold text-white hover:bg-[#35A7A9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"><RefreshCw size={14} aria-hidden="true" />{invalidRanking ? 'Tải lại từ trang 1' : 'Thử lại'}</button>
+            {showRanking && <button type="button" onClick={returnNormal} className="rounded-xl border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1C1C] hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]">Dùng danh sách thường</button>}
             {isJobScoped && <Link to={`/recruiter/jobs/${jobId}`} className="rounded-xl border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1C1C] hover:bg-slate-50">Quay lại tin tuyển dụng</Link>}
           </div>
         </section>

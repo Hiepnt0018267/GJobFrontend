@@ -130,7 +130,7 @@ export default function FeedbackModal({ open, onClose, audience = 'candidate' }:
           <div className="flex items-center gap-3">
             <span
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                isRecruiter ? 'bg-slate-100 text-[#1C1C1C]' : 'bg-teal-50 text-[#15999B]'
+                isRecruiter ? 'bg-[#49BBBD]/12 text-[#2b8789]' : 'bg-teal-50 text-[#15999B]'
               }`}
             >
               <MessageSquarePlus size={22} aria-hidden="true" />
@@ -190,7 +190,7 @@ export default function FeedbackModal({ open, onClose, audience = 'candidate' }:
                     className={`btn-press rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
                       isSelected
                         ? isRecruiter
-                          ? 'bg-[#1C1C1C] text-white shadow-xs'
+                          ? 'bg-[#49BBBD] text-white shadow-xs'
                           : 'bg-[#15999B] text-white shadow-xs'
                         : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100'
                     }`}
@@ -223,11 +223,7 @@ export default function FeedbackModal({ open, onClose, audience = 'candidate' }:
               value={content}
               onChange={handleContentChange}
               placeholder="Chia sẻ chi tiết vấn đề bạn gặp phải, hoặc tính năng bạn muốn GJob có thêm..."
-              className={`w-full resize-y rounded-xl border border-slate-200 p-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
-                isRecruiter
-                  ? 'focus:border-[#1C1C1C] focus:ring-[#1C1C1C]/15'
-                  : 'focus:border-[#49BBBD] focus:ring-[#49BBBD]/20'
-              }`}
+              className="w-full resize-y rounded-xl border border-slate-200 p-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#49BBBD] focus:outline-none focus:ring-2 focus:ring-[#49BBBD]/20"
             />
           </div>
 
@@ -253,7 +249,7 @@ export default function FeedbackModal({ open, onClose, audience = 'candidate' }:
                     className={`btn-press flex flex-col items-center justify-center rounded-xl p-2.5 transition-all ${
                       isSelected
                         ? isRecruiter
-                          ? 'border-2 border-[#1C1C1C] bg-slate-100/80 shadow-xs'
+                          ? 'border-2 border-[#49BBBD] bg-[#49BBBD]/10 shadow-xs'
                           : 'border-2 border-[#15999B] bg-teal-50/70 shadow-xs'
                         : 'border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
                     }`}
@@ -265,7 +261,7 @@ export default function FeedbackModal({ open, onClose, audience = 'candidate' }:
                       className={`mt-1.5 text-[11px] font-semibold ${
                         isSelected
                           ? isRecruiter
-                            ? 'text-[#1C1C1C]'
+                            ? 'text-[#2b8789]'
                             : 'text-[#15999B]'
                           : 'text-slate-600'
                       }`}
@@ -281,15 +277,11 @@ export default function FeedbackModal({ open, onClose, audience = 'candidate' }:
           {/* Privacy Assurance Note */}
           <div
             role="note"
-            className={`mb-4 flex items-start gap-2 rounded-xl border p-3 text-xs leading-relaxed ${
-              isRecruiter
-                ? 'border-slate-200 bg-slate-50 text-slate-700'
-                : 'border-teal-200/80 bg-teal-50/60 text-teal-900'
-            }`}
+            className="mb-4 flex items-start gap-2 rounded-xl border border-[#49BBBD]/25 bg-[#49BBBD]/[0.08] p-3 text-xs leading-relaxed text-[#2b8789]"
           >
             <ShieldCheck
               size={16}
-              className={`mt-0.5 shrink-0 ${isRecruiter ? 'text-slate-600' : 'text-teal-600'}`}
+              className="mt-0.5 shrink-0 text-[#49BBBD]"
               aria-hidden="true"
             />
             <span>
@@ -314,7 +306,7 @@ export default function FeedbackModal({ open, onClose, audience = 'candidate' }:
               disabled={submitting || !content.trim()}
               className={`btn-press inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-xs disabled:cursor-not-allowed disabled:opacity-50 ${
                 isRecruiter
-                  ? 'bg-[#1C1C1C] hover:bg-black'
+                  ? 'bg-[#49BBBD] hover:bg-[#35A7A9]'
                   : 'bg-[#15999B] hover:bg-[#128284]'
               }`}
             >

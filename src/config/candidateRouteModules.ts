@@ -21,6 +21,8 @@ export const candidateRouteModules = {
   connect: () => import('../pages/candidate/CandidateConnectPage'),
   settings: () => import('../pages/candidate/CandidateSettingsPage'),
   help: () => import('../pages/help/HelpCenterPage'),
+  privacy: () => import('../pages/legal/PrivacyPolicyPage'),
+  terms: () => import('../pages/legal/TermsOfServicePage'),
 }
 
 type CandidateRouteLoader = () => Promise<unknown>
@@ -48,6 +50,8 @@ const candidateRoutePreloaders: Array<[RegExp, CandidateRouteLoader]> = [
   [/^\/candidate\/connect\/?$/, candidateRouteModules.connect],
   [/^\/candidate\/settings\/?$/, candidateRouteModules.settings],
   [/^\/help(?:\?.*)?$/, candidateRouteModules.help],
+  [/^\/privacy\/?$/, candidateRouteModules.privacy],
+  [/^\/terms\/?$/, candidateRouteModules.terms],
 ]
 
 const warmedPaths = new Set<string>()

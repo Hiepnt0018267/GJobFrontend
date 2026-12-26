@@ -21,7 +21,7 @@ type Props = {
 }
 
 const triggerClass =
-  'mt-2 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-left text-sm text-slate-900 outline-none transition hover:border-slate-400 focus:border-[#1C1C1C] focus:ring-2 focus:ring-[#1C1C1C]/10 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500'
+  'mt-2 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-left text-sm text-slate-900 outline-none transition hover:border-slate-400 focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/15 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500'
 
 export default function SearchableTaxonomySelect({
   label,
@@ -131,7 +131,7 @@ export default function SearchableTaxonomySelect({
       {open && !unavailable && (
         <div className="absolute left-0 right-0 z-30 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10">
           <div className="border-b border-slate-100 p-2.5">
-            <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 focus-within:border-[#1C1C1C] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#1C1C1C]/10">
+            <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 focus-within:border-[#49BBBD] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#49BBBD]/15">
               <Search size={16} className="shrink-0 text-slate-400" aria-hidden="true" />
               <input
                 ref={searchRef}
@@ -159,7 +159,7 @@ export default function SearchableTaxonomySelect({
                     onClick={() => choose(option)}
                     className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition ${
                       isSelected
-                        ? 'bg-slate-900 font-semibold text-white'
+                        ? 'bg-[#49BBBD] font-semibold text-white'
                         : 'text-slate-700 hover:bg-slate-100'
                     } disabled:cursor-not-allowed disabled:opacity-50`}
                   >

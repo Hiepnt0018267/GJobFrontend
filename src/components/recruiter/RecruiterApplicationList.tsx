@@ -62,7 +62,7 @@ export default function RecruiterApplicationList({ applications, returnTo, showR
                     <Link
                       to={`/recruiter/applications/${application.id}`}
                       state={{ returnTo }}
-                      className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1C1C] shadow-2xs transition-all hover:bg-[#1C1C1C] hover:text-white"
+                      className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#49BBBD]/30 bg-white px-3 py-1.5 text-xs font-medium text-[#49BBBD] shadow-2xs transition-all hover:border-[#49BBBD] hover:bg-[#49BBBD] hover:text-white"
                     >
                       Chi tiết <Eye size={13} aria-hidden="true" />
                     </Link>
@@ -104,7 +104,7 @@ export default function RecruiterApplicationList({ applications, returnTo, showR
               <Link
                 to={`/recruiter/applications/${application.id}`}
                 state={{ returnTo }}
-                className="btn-press inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1C1C] shadow-2xs transition-all hover:bg-[#1C1C1C] hover:text-white"
+                className="btn-press inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#49BBBD]/30 bg-white px-3 py-1.5 text-xs font-medium text-[#49BBBD] shadow-2xs transition-all hover:border-[#49BBBD] hover:bg-[#49BBBD] hover:text-white"
               >
                 Chi tiết <ArrowRight size={14} aria-hidden="true" />
               </Link>

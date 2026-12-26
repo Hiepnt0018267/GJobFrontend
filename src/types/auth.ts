@@ -12,6 +12,7 @@ export interface User {
   email_verified_at: string | null
   created_at: string
   has_local_password: boolean
+  has_google_linked?: boolean
   // Extended profile fields (present when fetched via GET/PATCH /api/v1/users/me)
   phone?: string | null
   avatar_url?: string | null

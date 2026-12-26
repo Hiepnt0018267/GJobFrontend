@@ -78,11 +78,11 @@ export default function RecruiterQuickDock({ onOpenFeedback }: RecruiterQuickDoc
             style={{ animationDelay: '60ms' }}
             className="motion-dropdown-up btn-press group flex items-center gap-2.5 focus-visible:outline-none"
           >
-            <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C1C1C] px-3 py-1.5 text-xs font-semibold text-white shadow-md transition-colors group-hover:bg-black">
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#49BBBD] px-3 py-1.5 text-xs font-semibold text-white shadow-md transition-colors group-hover:bg-[#35A7A9]">
               Trung tâm trợ giúp
               <ExternalLink size={11} className="opacity-75" aria-hidden="true" />
             </span>
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#1C1C1C] shadow-md transition-all group-hover:scale-105 group-hover:border-[#1C1C1C]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#49BBBD] shadow-md transition-all group-hover:scale-105 group-hover:border-[#49BBBD]">
               <HelpCircle size={18} aria-hidden="true" />
             </span>
           </Link>
@@ -97,10 +97,10 @@ export default function RecruiterQuickDock({ onOpenFeedback }: RecruiterQuickDoc
             style={{ animationDelay: '30ms' }}
             className="motion-dropdown-up btn-press group flex items-center gap-2.5 focus-visible:outline-none"
           >
-            <span className="rounded-xl bg-[#1C1C1C] px-3 py-1.5 text-xs font-semibold text-white shadow-md transition-colors group-hover:bg-black">
+            <span className="rounded-xl bg-[#49BBBD] px-3 py-1.5 text-xs font-semibold text-white shadow-md transition-colors group-hover:bg-[#35A7A9]">
               Gói dịch vụ & nâng cấp
             </span>
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#1C1C1C] shadow-md transition-all group-hover:scale-105 group-hover:border-[#1C1C1C]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#49BBBD] shadow-md transition-all group-hover:scale-105 group-hover:border-[#49BBBD]">
               <CreditCard size={18} aria-hidden="true" />
             </span>
           </button>
@@ -112,10 +112,10 @@ export default function RecruiterQuickDock({ onOpenFeedback }: RecruiterQuickDoc
             onClick={handleOpenFeedback}
             className="motion-dropdown-up btn-press group flex items-center gap-2.5 focus-visible:outline-none"
           >
-            <span className="rounded-xl bg-[#1C1C1C] px-3 py-1.5 text-xs font-semibold text-white shadow-md transition-colors group-hover:bg-black">
+            <span className="rounded-xl bg-[#49BBBD] px-3 py-1.5 text-xs font-semibold text-white shadow-md transition-colors group-hover:bg-[#35A7A9]">
               Góp ý sản phẩm
             </span>
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#1C1C1C] shadow-md transition-all group-hover:scale-105 group-hover:border-[#1C1C1C]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#49BBBD] shadow-md transition-all group-hover:scale-105 group-hover:border-[#49BBBD]">
               <MessageSquarePlus size={18} aria-hidden="true" />
             </span>
           </button>
@@ -129,14 +129,14 @@ export default function RecruiterQuickDock({ onOpenFeedback }: RecruiterQuickDoc
           onClick={handleScrollToTop}
           aria-label="Cuộn lên đầu trang"
           title="Lên đầu trang"
-          className="motion-popover-up btn-press flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/90 bg-white/95 text-slate-600 shadow-md backdrop-blur-md transition-[transform,border-color,color] duration-150 hover:-translate-y-0.5 hover:border-[#1C1C1C] hover:text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
+          className="motion-popover-up btn-press flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/90 bg-white/95 text-slate-600 shadow-md backdrop-blur-md transition-[transform,border-color,color] duration-150 hover:-translate-y-0.5 hover:border-[#49BBBD] hover:text-[#49BBBD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49BBBD]"
         >
           <ArrowUp size={17} aria-hidden="true" />
         </button>
       )}
 
       {/* Compact stacked primary dock: Expand/Close + Tư vấn */}
-      <div className="flex flex-col overflow-hidden rounded-2xl bg-[#1C1C1C] text-white shadow-xl ring-1 ring-black/10">
+      <div className="flex flex-col overflow-hidden rounded-2xl bg-[#49BBBD] text-white shadow-xl ring-1 ring-[#49BBBD]/25">
         <button
           type="button"
           aria-expanded={expanded}
@@ -145,7 +145,7 @@ export default function RecruiterQuickDock({ onOpenFeedback }: RecruiterQuickDoc
             setIsSupportOpen(false)
             setExpanded((prev) => !prev)
           }}
-          className="btn-press flex w-14 flex-col items-center justify-center gap-0.5 py-2.5 transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60"
+          className="btn-press flex w-14 flex-col items-center justify-center gap-0.5 py-2.5 transition-colors hover:bg-[#35A7A9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60"
         >
           {expanded ? <X size={18} aria-hidden="true" /> : <MessageSquarePlus size={18} aria-hidden="true" />}
           <span className="text-[10px] font-semibold leading-tight">{expanded ? 'Đóng' : 'Góp ý'}</span>
@@ -160,7 +160,7 @@ export default function RecruiterQuickDock({ onOpenFeedback }: RecruiterQuickDoc
           aria-label="Mở trung tâm hỗ trợ và tư vấn"
           onClick={handleToggleSupport}
           className={`btn-press flex w-14 flex-col items-center justify-center gap-0.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60 ${
-            isSupportOpen ? 'bg-black' : 'hover:bg-black'
+            isSupportOpen ? 'bg-[#35A7A9]' : 'hover:bg-[#35A7A9]'
           }`}
         >
           <Headset size={18} aria-hidden="true" />

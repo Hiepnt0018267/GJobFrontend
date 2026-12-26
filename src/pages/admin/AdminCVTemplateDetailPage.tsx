@@ -85,12 +85,12 @@ export default function AdminCVTemplateDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAFBFD]">
       <AdminHeader />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8">
         <Link
           to={returnTo}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-black"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition-colors hover:text-[#1C1C1C]"
         >
           <ArrowLeft size={16} />
           Quản lý mẫu CV
@@ -105,7 +105,7 @@ export default function AdminCVTemplateDetailPage() {
         {!loading && error && (
           <section
             role="alert"
-            className="mt-6 rounded-2xl bg-white px-6 py-14 text-center ring-1 ring-slate-200"
+            className="mt-5 rounded-2xl border border-slate-200/80 bg-white px-6 py-14 text-center shadow-2xs"
           >
             <AlertCircle className="mx-auto text-red-600" />
             <h1 className="mt-4 text-xl font-bold text-slate-950">Không thể mở mẫu CV</h1>
@@ -113,7 +113,7 @@ export default function AdminCVTemplateDetailPage() {
             <button
               type="button"
               onClick={() => setRetry((value) => value + 1)}
-              className="mt-5 rounded-xl bg-[#1C1C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-black"
+              className="btn-press mt-5 rounded-xl bg-[#1C1C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-black"
             >
               Thử lại
             </button>
@@ -122,52 +122,6 @@ export default function AdminCVTemplateDetailPage() {
 
         {!loading && template && (
           <>
-            <header
-              className="mt-5 overflow-hidden rounded-2xl p-6 text-white shadow-lg shadow-black/10 sm:p-8"
-              style={{
-                background: 'linear-gradient(135deg, #1C1C1C 0%, #262626 55%, #000000 100%)',
-              }}
-            >
-              <div className="grid gap-6 md:grid-cols-[120px_minmax(0,1fr)_auto] md:items-center">
-                <div className="relative flex h-28 items-center justify-center overflow-hidden rounded-xl bg-white/10 ring-1 ring-white/15">
-                  <FileText className="absolute text-slate-300" size={34} />
-                  {template.thumbnail_url && (
-                    <img
-                      src={resolveApiAssetUrl(template.thumbnail_url)}
-                      alt=""
-                      className="relative h-full w-full object-cover"
-                      onError={(event) => {
-                        event.currentTarget.style.display = 'none'
-                      }}
-                    />
-                  )}
-                </div>
-
-                <div>
-                  <div className="flex flex-wrap gap-2">
-                    <AdminCVTemplateLayoutBadge layoutKey={template.layout_key} />
-                    <AdminCVTemplateStatusBadge active={template.is_active} />
-                    <AdminCVTemplateFeaturedBadge featured={template.is_featured} />
-                    <AdminCVTemplateATSBadge status={template.ats_status} />
-                  </div>
-                  <h1 className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                    {template.name}
-                  </h1>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
-                    {template.description || 'Chưa có mô tả cho mẫu CV này.'}
-                  </p>
-                </div>
-
-                <Link
-                  to={`/admin/cv-templates/${template.id}/edit`}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100"
-                >
-                  <Pencil size={16} />
-                  Chỉnh sửa
-                </Link>
-              </div>
-            </header>
-
             {notice && (
               <p
                 role="status"
@@ -177,53 +131,124 @@ export default function AdminCVTemplateDetailPage() {
               </p>
             )}
 
-            <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
-                <h2 className="text-lg font-bold text-slate-950">Thông tin mẫu</h2>
-                <dl className="mt-5 divide-y divide-slate-100">
-                  <div className="flex items-center justify-between gap-4 py-4">
-                    <dt className="inline-flex items-center gap-2 text-sm text-slate-500">
-                      <SlidersHorizontal size={16} />
-                      Thứ tự hiển thị
-                    </dt>
-                    <dd className="text-sm font-semibold text-slate-900">{template.sort_order}</dd>
+            {/* Clean SaaS White Header Card + 4-Metric KPI Strip */}
+            <header className="mt-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
+              <div className="p-6 sm:p-7">
+                <div className="flex flex-col justify-between gap-5 md:flex-row md:items-start">
+                  <div className="flex min-w-0 items-start gap-5">
+                    <div className="relative flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50 shadow-2xs">
+                      <FileText className="absolute text-slate-300" size={28} />
+                      {template.thumbnail_url && (
+                        <img
+                          src={resolveApiAssetUrl(template.thumbnail_url)}
+                          alt=""
+                          className="relative h-full w-full object-cover"
+                          onError={(event) => {
+                            event.currentTarget.style.display = 'none'
+                          }}
+                        />
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap gap-2">
+                        <AdminCVTemplateLayoutBadge layoutKey={template.layout_key} />
+                        <AdminCVTemplateStatusBadge active={template.is_active} />
+                        <AdminCVTemplateFeaturedBadge featured={template.is_featured} />
+                        <AdminCVTemplateATSBadge status={template.ats_status} />
+                      </div>
+                      <h1 className="mt-2.5 break-words text-2xl font-bold tracking-tight text-[#1C1C1C] sm:text-[28px]">
+                        {template.name}
+                      </h1>
+                      <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-500">
+                        {template.description || 'Chưa có mô tả cho mẫu CV này.'}
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between gap-4 py-4">
-                    <dt className="inline-flex items-center gap-2 text-sm text-slate-500">
-                      <UsersRound size={16} />
-                      Đang sử dụng
-                    </dt>
-                    <dd className="text-sm font-semibold text-slate-900">
-                      {template.usage_count} CV
-                    </dd>
+
+                  <Link
+                    to={`/admin/cv-templates/${template.id}/edit`}
+                    className="btn-press inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1C1C1C] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-black"
+                  >
+                    <Pencil size={15} />
+                    Chỉnh sửa
+                  </Link>
+                </div>
+              </div>
+
+              {/* 4 Key Metrics Strip */}
+              <dl className="grid grid-cols-2 divide-y divide-slate-100 border-t border-slate-100 bg-[#FAFBFD]/80 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                <div className="flex items-center gap-3 px-5 py-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/[0.05] text-[#1C1C1C]">
+                    <SlidersHorizontal size={16} />
+                  </span>
+                  <div className="min-w-0">
+                    <dt className="text-[11px] font-medium text-slate-400">Thứ tự hiển thị</dt>
+                    <dd className="truncate text-sm font-bold text-slate-900">{template.sort_order}</dd>
                   </div>
-                  <div className="flex items-center justify-between gap-4 py-4">
-                    <dt className="inline-flex items-center gap-2 text-sm text-slate-500">
-                      <CalendarClock size={16} />
-                      Phiên bản đánh giá ATS
-                    </dt>
-                    <dd className="text-right text-sm font-semibold text-slate-900">
-                      {template.qualification_version}
-                    </dd>
+                </div>
+
+                <div className="flex items-center gap-3 px-5 py-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/[0.05] text-[#1C1C1C]">
+                    <UsersRound size={16} />
+                  </span>
+                  <div className="min-w-0">
+                    <dt className="text-[11px] font-medium text-slate-400">Đang sử dụng</dt>
+                    <dd className="truncate text-sm font-bold text-slate-900">{template.usage_count} CV</dd>
                   </div>
-                  <div className="flex items-center justify-between gap-4 py-4">
-                    <dt className="inline-flex items-center gap-2 text-sm text-slate-500">
-                      <CalendarClock size={16} />
-                      Cập nhật lúc
-                    </dt>
-                    <dd className="text-right text-sm font-semibold text-slate-900">
-                      {formatDate(template.updated_at)}
-                    </dd>
+                </div>
+
+                <div className="flex items-center gap-3 px-5 py-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/[0.05] text-[#1C1C1C]">
+                    <CalendarClock size={16} />
+                  </span>
+                  <div className="min-w-0">
+                    <dt className="text-[11px] font-medium text-slate-400">Phiên bản ATS</dt>
+                    <dd className="truncate text-sm font-semibold text-slate-900">{template.qualification_version}</dd>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 px-5 py-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-black/[0.05] text-[#1C1C1C]">
+                    <CalendarClock size={16} />
+                  </span>
+                  <div className="min-w-0">
+                    <dt className="text-[11px] font-medium text-slate-400">Cập nhật lúc</dt>
+                    <dd className="truncate text-sm font-semibold text-slate-900">{formatDate(template.updated_at)}</dd>
+                  </div>
+                </div>
+              </dl>
+            </header>
+
+            <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+              <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs sm:p-8">
+                <h2 className="text-base font-bold text-slate-950 sm:text-lg">Chi tiết cấu hình mẫu</h2>
+                <dl className="mt-4 divide-y divide-slate-100 text-sm">
+                  <div className="flex items-center justify-between gap-4 py-3.5">
+                    <dt className="text-slate-500">Layout key</dt>
+                    <dd className="font-mono text-xs font-semibold text-slate-900">{template.layout_key}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 py-3.5">
+                    <dt className="text-slate-500">Trạng thái ATS</dt>
+                    <dd className="font-semibold text-slate-900">{template.ats_status}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 py-3.5">
+                    <dt className="text-slate-500">Phiên bản đánh giá ATS</dt>
+                    <dd className="font-semibold text-slate-900">{template.qualification_version}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 py-3.5">
+                    <dt className="text-slate-500">Cập nhật gần nhất</dt>
+                    <dd className="font-semibold text-slate-900">{formatDate(template.updated_at)}</dd>
                   </div>
                 </dl>
               </section>
 
-              <aside className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-                <h2 className="text-lg font-bold text-slate-950">Thao tác</h2>
-                <p className="mt-2 text-sm leading-6 text-slate-600">
+              <aside className="rounded-2xl border border-slate-200/70 bg-[#F5F6FA] p-6 lg:sticky lg:top-24">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">Thao tác mẫu CV</h2>
+                <p className="mt-1.5 text-xs leading-5 text-slate-500">
                   Các thay đổi trạng thái có hiệu lực ngay sau khi xác nhận.
                 </p>
-                <div className="mt-5">
+                <div className="mt-4">
                   <AdminCVTemplateActions
                     template={template}
                     onUpdated={changed}

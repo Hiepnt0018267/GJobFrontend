@@ -16,6 +16,25 @@ declare global { interface Window { google?: { accounts: { id: GoogleIdApi } } }
 
 let sdkPromise: Promise<void> | null = null
 const ignoreAuthSession: (response: LoginResponse) => void = () => undefined
+
+function extractEmailFromGoogleCredential(credential: string): string | null {
+  try {
+    const parts = credential.split('.')
+    if (parts.length < 2) return null
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/')
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')
+    const binary = atob(padded)
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0))
+    const decoded = new TextDecoder().decode(bytes)
+    const payload = JSON.parse(decoded) as { email?: unknown }
+    return typeof payload.email === 'string' && payload.email.trim()
+      ? payload.email.trim().toLowerCase()
+      : null
+  } catch {
+    return null
+  }
+}
+
 function loadGoogleSdk(): Promise<void> {
   if (window.google?.accounts.id) return Promise.resolve()
   if (sdkPromise) return sdkPromise
@@ -46,12 +65,23 @@ const googleError = (error: unknown) => {
     GOOGLE_ONBOARDING_TOKEN_USED: 'Phiên đăng ký Google đã được sử dụng.',
     GOOGLE_LINK_TOKEN_EXPIRED: 'Phiên liên kết Google đã hết hạn. Vui lòng thử lại.',
     GOOGLE_LINK_TOKEN_USED: 'Google đã được liên kết bằng phiên này.',
+    GOOGLE_LINK_ACCOUNT_MISMATCH: 'Tài khoản Google không khớp với tài khoản GJob đang đăng nhập.',
     ACCOUNT_DEACTIVATED: 'Tài khoản đã bị vô hiệu hóa.',
   }
   return messages[code] ?? 'Không thể tiếp tục với Google. Vui lòng thử lại.'
 }
 
-export default function GoogleAuthPanel({ sessionLink = false }: { sessionLink?: boolean }) {
+export default function GoogleAuthPanel({
+  sessionLink = false,
+  compact = false,
+  expectedEmail,
+  onLinked,
+}: {
+  sessionLink?: boolean
+  compact?: boolean
+  expectedEmail?: string
+  onLinked?: () => void
+}) {
   const auth = useContext(AuthContext)
   const acceptAuthSession = auth?.acceptAuthSession ?? ignoreAuthSession
   const buttonRef = useRef<HTMLDivElement>(null)
@@ -70,30 +100,93 @@ export default function GoogleAuthPanel({ sessionLink = false }: { sessionLink?:
     if (!clientId) return
     loadGoogleSdk().then(() => {
       if (!active || !buttonRef.current || !window.google) return
-      window.google.accounts.id.initialize({ client_id: clientId, callback: async ({ credential }) => {
-        if (!credential || activeCredential.current === credential) return
-        activeCredential.current = credential
-        setLoading(true); setError('')
-        try {
-          const response = await authService.google(credential)
-          if (!active) return
-          if (response.status === 'AUTHENTICATED') acceptAuthSession(response)
-          else if (response.status === 'ROLE_SELECTION_REQUIRED') {
-            setOnboarding(response); setFullName(response.profile.suggested_full_name)
-          } else if (response.status === 'GOOGLE_ACCOUNT_LINK_REQUIRED') {
-            if (sessionLink) acceptAuthSession(await authService.linkGoogleWithSession(response.link_token))
-            else setLinking(response)
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: async ({ credential }) => {
+          if (!credential || activeCredential.current === credential) return
+
+          // Prevent switching sessions when linking from Settings with a different Chrome Gmail
+          if (sessionLink && expectedEmail) {
+            const normalizedExpected = expectedEmail.trim().toLowerCase()
+            const tokenEmail = extractEmailFromGoogleCredential(credential)
+            if (tokenEmail && tokenEmail !== normalizedExpected) {
+              setError(
+                `Tài khoản Google bạn vừa chọn (${tokenEmail}) không trùng với email đang đăng nhập (${expectedEmail}). Vui lòng chọn đúng Gmail ${expectedEmail} để liên kết.`,
+              )
+              return
+            }
           }
-          else setError('Tài khoản GJob với email này cần xác minh email trước khi liên kết Google.')
-        } catch (requestError) { if (active) setError(googleError(requestError)) }
-        finally { activeCredential.current = null; if (active) setLoading(false) }
-      } })
+
+          activeCredential.current = credential
+          setLoading(true); setError('')
+          try {
+            const response = await authService.google(credential)
+            if (!active) return
+            if (response.status === 'AUTHENTICATED') {
+              if (
+                sessionLink &&
+                expectedEmail &&
+                response.user.email.trim().toLowerCase() !== expectedEmail.trim().toLowerCase()
+              ) {
+                setError(
+                  `Tài khoản Google bạn vừa chọn (${response.user.email}) không trùng với email đang đăng nhập (${expectedEmail}).`,
+                )
+                return
+              }
+              acceptAuthSession(response)
+              if (sessionLink) onLinked?.()
+            } else if (response.status === 'ROLE_SELECTION_REQUIRED') {
+              if (sessionLink && expectedEmail) {
+                setError(
+                  `Tài khoản Google này không khớp với tài khoản đang đăng nhập (${expectedEmail}). Vui lòng chọn đúng Gmail ${expectedEmail}.`,
+                )
+              } else {
+                setOnboarding(response); setFullName(response.profile.suggested_full_name)
+              }
+            } else if (response.status === 'GOOGLE_ACCOUNT_LINK_REQUIRED') {
+              if (sessionLink) {
+                acceptAuthSession(await authService.linkGoogleWithSession(response.link_token))
+                onLinked?.()
+              } else {
+                setLinking(response)
+              }
+            } else {
+              setError('Tài khoản GJob với email này cần xác minh email trước khi liên kết Google.')
+            }
+          } catch (requestError) {
+            if (active) setError(googleError(requestError))
+          } finally {
+            activeCredential.current = null
+            if (active) setLoading(false)
+          }
+        },
+      })
       buttonRef.current.replaceChildren()
-      const buttonWidth = Math.min(400, Math.floor(buttonRef.current.getBoundingClientRect().width))
-      window.google.accounts.id.renderButton(buttonRef.current, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: buttonWidth, locale: 'vi' })
+      if (compact) {
+        window.google.accounts.id.renderButton(buttonRef.current, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          shape: 'pill',
+          text: 'signin_with',
+          locale: 'vi',
+        })
+      } else {
+        const measured = Math.floor(buttonRef.current.getBoundingClientRect().width)
+        const buttonWidth = measured > 0 ? Math.min(400, measured) : 400
+        window.google.accounts.id.renderButton(buttonRef.current, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          shape: 'pill',
+          text: 'continue_with',
+          width: buttonWidth,
+          locale: 'vi',
+        })
+      }
     }).catch(() => { if (active) setError('Không thể tải dịch vụ đăng nhập Google.') })
     return () => { active = false }
-  }, [acceptAuthSession, clientId, sessionLink])
+  }, [acceptAuthSession, clientId, compact, expectedEmail, onLinked, sessionLink])
 
   async function completeRegistration() {
     if (!onboarding || !fullName.trim()) return
@@ -115,11 +208,11 @@ export default function GoogleAuthPanel({ sessionLink = false }: { sessionLink?:
     finally { setLoading(false) }
   }
 
-  return <section className="mt-4" aria-label="Đăng nhập bằng Google">
-    <div className="mb-3 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200" />{sessionLink ? 'Liên kết đăng nhập' : 'hoặc'}<span className="h-px flex-1 bg-slate-200" /></div>
-    <div className="flex min-h-11 w-full justify-center" ref={buttonRef} />
-    {loading && <p className="mt-3 flex items-center justify-center gap-2 text-sm text-slate-500"><Loader2 size={16} className="animate-spin" />Đang xác thực…</p>}
-    {!clientId && <p role="status" className="mt-3 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">Đăng nhập Google chưa được cấu hình.</p>}
+  return <section className={compact ? '' : 'mt-4'} aria-label="Đăng nhập bằng Google">
+    {!compact && <div className="mb-3 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200" />{sessionLink ? 'Liên kết đăng nhập' : 'hoặc'}<span className="h-px flex-1 bg-slate-200" /></div>}
+    <div className={compact ? 'inline-flex min-h-10 max-w-full items-center' : 'flex min-h-11 w-full justify-center'} ref={buttonRef} />
+    {loading && <p className={`mt-2 flex items-center gap-2 text-xs text-slate-500 ${compact ? 'justify-start sm:justify-end' : 'justify-center text-sm'}`}><Loader2 size={15} className="animate-spin" />Đang xác thực…</p>}
+    {!clientId && <p role="status" className="mt-2 rounded-xl bg-slate-50 px-3.5 py-2 text-xs text-slate-500">Đăng nhập Google chưa được cấu hình.</p>}
     {error && <p role="alert" className="mt-2.5 rounded-xl border border-rose-100 bg-rose-50 px-3.5 py-2.5 text-sm leading-5 text-rose-700">{error}</p>}
     {onboarding && <div className="mt-4 space-y-3 rounded-2xl border border-slate-200 p-4">
       <h3 className="font-bold text-slate-900">Hoàn tất đăng ký Google</h3>

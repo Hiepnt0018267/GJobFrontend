@@ -108,25 +108,13 @@ export default function ConnectMenuButton({ open, onOpenChange }: Props) {
 
   if (!user || !role) return null
 
-  const neutralTone = !isCandidate
-  const triggerAccentClass = neutralTone
-    ? 'focus-visible:ring-slate-950'
-    : 'focus-visible:ring-[#49BBBD]'
-  const triggerOpenClass = neutralTone
-    ? 'border-slate-300 bg-slate-950 text-white'
-    : 'border-[#49BBBD]/20 bg-[#49BBBD]/8 text-[#49BBBD]'
-  const footerLinkClass = neutralTone
-    ? 'text-slate-800 hover:bg-white focus-visible:ring-slate-950'
-    : 'text-[#49BBBD] hover:bg-white focus-visible:ring-[#49BBBD]'
-  const unreadDotClass = neutralTone
-    ? 'bg-slate-950 ring-slate-950/12'
-    : 'bg-[#49BBBD] ring-[#49BBBD]/15'
-  const unreadRowClass = neutralTone
-    ? 'bg-slate-50 hover:bg-slate-100/80'
-    : 'bg-[#49BBBD]/6 hover:bg-[#49BBBD]/10'
-  const retryActionClass = neutralTone
-    ? 'text-slate-700 hover:bg-slate-100'
-    : 'text-[#49BBBD] hover:bg-[#49BBBD]/8'
+  // Candidate & Recruiter share the same GJob cyan accent
+  const triggerAccentClass = 'focus-visible:ring-[#49BBBD]'
+  const triggerOpenClass = 'border-[#49BBBD]/20 bg-[#49BBBD]/8 text-[#49BBBD]'
+  const footerLinkClass = 'text-[#49BBBD] hover:bg-white focus-visible:ring-[#49BBBD]'
+  const unreadDotClass = 'bg-[#49BBBD] ring-[#49BBBD]/15'
+  const unreadRowClass = 'bg-[#49BBBD]/6 hover:bg-[#49BBBD]/10'
+  const retryActionClass = 'text-[#49BBBD] hover:bg-[#49BBBD]/8'
 
   const renderAvatar = (conv: ConnectConversationItem) => {
     if (isCandidate) {
@@ -147,7 +135,7 @@ export default function ConnectMenuButton({ open, onOpenChange }: Props) {
       )
     }
     return (
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold text-white">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#49BBBD]/12 text-xs font-bold text-[#2b8789]">
         {getInitials(conv.candidate.full_name)}
       </span>
     )
@@ -223,11 +211,7 @@ export default function ConnectMenuButton({ open, onOpenChange }: Props) {
               </div>
               {badge && (
                 <span
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                    neutralTone
-                      ? 'bg-slate-100 text-slate-800'
-                      : 'bg-[#49BBBD]/12 text-[#2b8789]'
-                  }`}
+                  className="rounded-full bg-[#49BBBD]/12 px-2.5 py-1 text-[11px] font-bold text-[#2b8789]"
                 >
                   {badge} mới
                 </span>

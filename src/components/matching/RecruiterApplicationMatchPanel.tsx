@@ -7,10 +7,27 @@ import { matchErrorMessage } from '../../utils/matchingError'
 import { isFeatureNotIncludedError } from '../../utils/apiError'
 import MatchResultPanel from './MatchResultPanel'
 
-type Props = { applicationId: string; candidateName: string; jobTitle: string; entitled: boolean; entitlementLoading: boolean; onEntitlementDenied: () => void }
+type Props = {
+  applicationId: string
+  candidateName: string
+  jobTitle: string
+  entitled: boolean
+  entitlementLoading: boolean
+  onEntitlementDenied: () => void
+}
 
-export default function RecruiterApplicationMatchPanel({ applicationId, candidateName, jobTitle, entitled, entitlementLoading, onEntitlementDenied }: Props) {
-  const request = useCallback((signal: AbortSignal) => matchingService.matchRecruiterApplication(applicationId, signal), [applicationId])
+export default function RecruiterApplicationMatchPanel({
+  applicationId,
+  candidateName,
+  jobTitle,
+  entitled,
+  entitlementLoading,
+  onEntitlementDenied,
+}: Props) {
+  const request = useCallback(
+    (signal: AbortSignal) => matchingService.matchRecruiterApplication(applicationId, signal),
+    [applicationId],
+  )
   const { result, error, isFetching, run } = useMatchRequest(applicationId, request)
   const normalizedError = error ? matchErrorMessage(error, 'recruiter') : null
   const staleEntitlement = isFeatureNotIncludedError(error, 'DETAILED_CV_JD_MATCH')
@@ -19,33 +36,118 @@ export default function RecruiterApplicationMatchPanel({ applicationId, candidat
     if (staleEntitlement) onEntitlementDenied()
   }, [onEntitlementDenied, staleEntitlement])
 
-  if (entitlementLoading) return <section aria-busy="true" className="h-40 animate-pulse rounded-2xl bg-slate-200" aria-label="Đang kiểm tra quyền đối chiếu CV" />
+  if (entitlementLoading) {
+    return (
+      <section
+        aria-busy="true"
+        className="h-20 animate-pulse rounded-2xl border border-slate-200/80 bg-white"
+        aria-label="Đang kiểm tra quyền đối chiếu CV"
+      />
+    )
+  }
 
-  if (!entitled || staleEntitlement) return <section aria-labelledby="recruiter-match-title" className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6">
-    <div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500"><ScanSearch size={20} aria-hidden="true" /></span><div><h2 id="recruiter-match-title" className="text-lg font-bold text-slate-950">Đối chiếu CV và công việc</h2><p className="mt-1 text-sm leading-6 text-slate-600">Phân tích chi tiết CV–JD không có trong gói hiện tại của bạn.</p><Link to="/recruiter/plans" className="mt-3 inline-flex text-sm font-semibold text-slate-950 underline underline-offset-4">Xem các gói dịch vụ</Link></div></div>
-  </section>
-
-  return <section aria-labelledby="recruiter-match-title" aria-busy={isFetching} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6">
-    <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
-      <div className="flex min-w-0 items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#1C1C1C]"><ScanSearch size={20} aria-hidden="true" /></span>
-        <div className="min-w-0">
-          <h2 id="recruiter-match-title" className="text-lg font-bold text-slate-950">Đối chiếu CV và công việc</h2>
-          <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">So khớp CV của <span className="font-semibold text-slate-800">{candidateName}</span> với vị trí <span className="font-semibold text-slate-800">{jobTitle}</span>. Các chỉ số không thay thế đánh giá tuyển dụng.</p>
+  if (!entitled || staleEntitlement) {
+    return (
+      <section
+        aria-labelledby="recruiter-match-title"
+        className="rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-2xs"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+              <ScanSearch size={18} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h2 id="recruiter-match-title" className="text-sm font-bold text-slate-900">
+                Đối chiếu CV và công việc
+              </h2>
+              <p className="text-xs text-slate-500">
+                Phân tích chi tiết CV–JD không có trong gói hiện tại của bạn.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/recruiter/plans"
+            className="shrink-0 text-xs font-semibold text-[#2b8789] underline underline-offset-4 hover:text-[#49BBBD]"
+          >
+            Xem các gói dịch vụ
+          </Link>
         </div>
+      </section>
+    )
+  }
+
+  return (
+    <section
+      aria-labelledby="recruiter-match-title"
+      aria-busy={isFetching}
+      className="rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-2xs"
+    >
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#49BBBD]/12 text-[#2b8789]">
+            <ScanSearch size={18} aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h2 id="recruiter-match-title" className="text-sm font-bold text-slate-950">
+              Phân tích độ phù hợp CV – JD
+            </h2>
+            <p className="truncate text-xs text-slate-500">
+              So khớp hồ sơ <span className="font-medium text-slate-700">{candidateName}</span> với{' '}
+              <span className="font-medium text-slate-700">{jobTitle}</span>
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => void run()}
+          disabled={isFetching}
+          className="btn-press inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#49BBBD]/40 bg-[#49BBBD]/10 px-4 py-2 text-xs font-semibold text-[#2b8789] transition-colors hover:bg-[#49BBBD] hover:text-white disabled:cursor-wait disabled:opacity-60"
+        >
+          {isFetching ? (
+            <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+          ) : (
+            <ScanSearch size={15} aria-hidden="true" />
+          )}
+          {isFetching ? 'Đang so khớp…' : result ? 'So khớp lại' : 'So khớp CV'}
+        </button>
       </div>
-      <button type="button" onClick={() => void run()} disabled={isFetching} className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1C1C1C] px-5 py-2.5 text-sm font-semibold text-white transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-black disabled:cursor-wait disabled:bg-slate-300 sm:w-auto">
-        {isFetching ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <ScanSearch size={17} aria-hidden="true" />}
-        {isFetching ? 'Đang so khớp…' : result ? 'So khớp lại' : 'So khớp CV'}
-      </button>
-    </div>
 
-    {normalizedError && <div role="alert" className="motion-error mt-5 flex flex-col gap-3 rounded-xl bg-red-50 p-4 text-sm leading-6 text-red-700 ring-1 ring-red-100 sm:flex-row sm:items-center sm:justify-between">
-      <span className="flex items-start gap-2"><AlertCircle size={17} className="mt-1 shrink-0" aria-hidden="true" />{normalizedError.message}</span>
-      <button type="button" onClick={() => void run()} disabled={isFetching} className="inline-flex min-h-11 shrink-0 items-center self-start rounded-lg px-2 font-semibold underline underline-offset-4 disabled:opacity-60 sm:self-auto">Thử lại</button>
-    </div>}
+      {normalizedError && (
+        <div
+          role="alert"
+          className="motion-error mt-4 flex flex-col gap-3 rounded-xl bg-red-50 p-3.5 text-xs leading-5 text-red-700 ring-1 ring-red-100 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span className="flex items-start gap-2">
+            <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+            {normalizedError.message}
+          </span>
+          <button
+            type="button"
+            onClick={() => void run()}
+            disabled={isFetching}
+            className="inline-flex shrink-0 items-center self-start rounded-lg px-2 font-semibold underline underline-offset-4 disabled:opacity-60 sm:self-auto"
+          >
+            Thử lại
+          </button>
+        </div>
+      )}
 
-    {result && !isFetching && <p role="status" className="sr-only">So khớp CV ứng viên và công việc đã hoàn tất.</p>}
-    {result && <MatchResultPanel baseline={result.baseline} semantic={result.semantic} computedAt={result.computed_at} isFetching={isFetching} onRetry={() => void run()} />}
-  </section>
+      {result && !isFetching && (
+        <p role="status" className="sr-only">
+          So khớp CV ứng viên và công việc đã hoàn tất.
+        </p>
+      )}
+      {result && (
+        <MatchResultPanel
+          baseline={result.baseline}
+          semantic={result.semantic}
+          computedAt={result.computed_at}
+          isFetching={isFetching}
+          onRetry={() => void run()}
+        />
+      )}
+    </section>
+  )
 }

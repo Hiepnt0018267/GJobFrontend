@@ -102,7 +102,7 @@ export default function RecruiterApplicationFilters({
           defaultValue={search}
           onChange={(event) => scheduleSearch(event.target.value)}
           placeholder="Tìm ứng viên, email, CV..."
-          className="h-9 w-full rounded-xl border border-slate-200/90 bg-white py-1.5 pl-8.5 pr-8 text-xs sm:text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 outline-none transition-all duration-150 hover:border-slate-300 focus:border-[#1C1C1C] focus:ring-2 focus:ring-black/10"
+          className="h-9 w-full rounded-xl border border-slate-200/90 bg-white py-1.5 pl-8.5 pr-8 text-xs sm:text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 outline-none transition-all duration-150 hover:border-slate-300 focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/15"
         />
         {search && (
           <button

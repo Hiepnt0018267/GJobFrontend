@@ -9,6 +9,8 @@ import type {
   PlanUpdateRequest,
   RecruiterSubscriptionResponse,
   RecruiterPlanCatalogItem,
+  RecruiterPaymentOrderListParams,
+  RecruiterPaymentOrderListResponse,
   PaymentOrder,
   SubscriptionPlan,
 } from '../types/subscription'
@@ -55,6 +57,13 @@ export const subscriptionService = {
 
   async getRecruiterPlanCatalog(signal?: AbortSignal): Promise<RecruiterPlanCatalogItem[]> {
     return (await api.get<RecruiterPlanCatalogItem[]>('/api/v1/recruiter/subscription-plans', { signal })).data
+  },
+
+  async getRecruiterPaymentOrders(
+    params: RecruiterPaymentOrderListParams = {},
+    signal?: AbortSignal,
+  ): Promise<RecruiterPaymentOrderListResponse> {
+    return (await api.get<RecruiterPaymentOrderListResponse>('/api/v1/recruiter/payment-orders', { params, signal })).data
   },
 
   async createPaymentOrder(planId: string): Promise<PaymentOrder> {

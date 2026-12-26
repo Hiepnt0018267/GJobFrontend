@@ -626,19 +626,6 @@ export const RECRUITER_HELP_CATEGORIES: HelpCategory[] = [
         ],
         keywords: ['logo công ty', 'ảnh đại diện', 'avatar nhà tuyển dụng', 'thay logo'],
       },
-      {
-        id: 'rec-comp-public-page',
-        slug: 'xem-trang-cong-ty-cong-khai',
-        title: 'Làm sao để xem Trang công ty công khai dưới góc nhìn của ứng viên?',
-        content:
-          'Nhà tuyển dụng có thể kiểm tra giao diện Trang thương hiệu doanh nghiệp bất cứ lúc nào mà không cần đăng xuất tài khoản:',
-        bullets: [
-          'Truy cập mục Hồ sơ công ty trong Recruiter Center và nhấn nút "Xem trang công ty".',
-          'Hệ thống sẽ tự động mở Trang công ty ở một tab trình duyệt mới để không làm gián đoạn công việc quản trị của bạn.',
-          'Tại đây, ứng viên có thể tìm hiểu tổng quan doanh nghiệp, xem toàn bộ tin tuyển dụng đang mở và nhấn "Theo dõi công ty".',
-        ],
-        keywords: ['xem trang công ty', 'trang doanh nghiệp', 'theo dõi công ty', 'góc nhìn ứng viên'],
-      },
     ],
   },
   {

@@ -14,11 +14,11 @@ test('recruiter company profile explains which data is public and keeps personal
   assert.match(profileSource, /được quản lý tách biệt với hồ sơ công ty/)
 })
 
-test('profile and edit pages link to the public company page by recruiter profile id', () => {
-  assert.match(profileSource, /to=\{`\/companies\/\$\{profile\.company_id\}`\}/)
-  assert.match(editSource, /to=\{`\/companies\/\$\{profile\.company_id\}`\}/)
-  assert.match(profileSource, /Xem trang công ty/)
-  assert.match(editSource, /Xem trang công ty/)
+test('profile and edit pages no longer expose public company preview links in recruiter workspace', () => {
+  assert.doesNotMatch(profileSource, /Xem trang công ty/)
+  assert.doesNotMatch(editSource, /Xem trang công ty/)
+  assert.doesNotMatch(profileSource, /\/companies\/\$\{profile\.company_id\}/)
+  assert.doesNotMatch(editSource, /\/companies\/\$\{profile\.company_id\}/)
 })
 
 test('company fields are trimmed and validated without changing the logo workflow', () => {

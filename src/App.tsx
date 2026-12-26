@@ -39,6 +39,8 @@ const CandidateJobRecommendationsPage = lazy(candidateRouteModules.recommendatio
 const CandidateConnectPage = lazy(candidateRouteModules.connect)
 const CandidateSettingsPage = lazy(candidateRouteModules.settings)
 const HelpCenterPage = lazy(candidateRouteModules.help)
+const PrivacyPolicyPage = lazy(candidateRouteModules.privacy)
+const TermsOfServicePage = lazy(candidateRouteModules.terms)
 
 // Recruiter/admin pages are split by route and prefetched from their workspace shell.
 const RecruiterDashboardPage = lazy(workspaceRouteModules.recruiterDashboard)
@@ -54,6 +56,7 @@ const RecruiterTalentsPage = lazy(workspaceRouteModules.recruiterTalents)
 const RecruiterTalentDetailPage = lazy(workspaceRouteModules.recruiterTalentDetail)
 const RecruiterConnectPage = lazy(workspaceRouteModules.recruiterConnect)
 const RecruiterPlansPage = lazy(workspaceRouteModules.recruiterPlans)
+const RecruiterPaymentHistoryPage = lazy(workspaceRouteModules.recruiterPaymentHistory)
 const RecruiterPaymentPage = lazy(workspaceRouteModules.recruiterPayment)
 const RecruiterSettingsPage = lazy(workspaceRouteModules.recruiterSettings)
 const AdminDashboardPage = lazy(workspaceRouteModules.adminDashboard)
@@ -111,6 +114,15 @@ function RedirectIfAuthenticated({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
+function BlockAdminFromPublicPortal() {
+  const { isAuthenticated, loading, user } = useAuth()
+  if (loading) return null
+  if (isAuthenticated && user?.role === 'ADMIN') {
+    return <Navigate to="/admin" replace />
+  }
+  return <Outlet />
+}
+
 function LegacyCVTemplateRedirect() {
   const { search } = useLocation()
   const params = new URLSearchParams(search)
@@ -130,10 +142,12 @@ function App() {
     <Routes>
       {/* ── Public routes with MainLayout ── */}
       <Route element={<MainLayout />}>
-        <Route path="/"         element={<HomePage />} />
-        <Route path="/jobs"     element={<JobListPage />} />
-        <Route path="/jobs/:id" element={<JobDetailPage />} />
-        <Route path="/companies/:companyId" element={<PublicCompanyPage />} />
+        <Route element={<BlockAdminFromPublicPortal />}>
+          <Route path="/"         element={<HomePage />} />
+          <Route path="/jobs"     element={<JobListPage />} />
+          <Route path="/jobs/:id" element={<JobDetailPage />} />
+          <Route path="/companies/:companyId" element={<PublicCompanyPage />} />
+        </Route>
         <Route element={<ProtectedRoute loadingVariant="candidate" />}>
           <Route element={<RoleRoute allowedRoles={['CANDIDATE']} />}>
             <Route path="/candidate" element={<Navigate to="/" replace />} />
@@ -159,10 +173,12 @@ function App() {
         </Route>
       </Route>
 
-      {/* ── Standalone Help Centers (Candidate & Recruiter separated, minimalist layout) ── */}
+      {/* ── Standalone Help Centers & Legal Pages (minimalist dedicated layout) ── */}
       <Route element={<Suspense fallback={<CandidateRouteFallback />}><Outlet /></Suspense>}>
         <Route path="/help" element={<HelpCenterPage />} />
         <Route path="/help/recruiter" element={<HelpCenterPage audience="recruiter" />} />
+        <Route path="/privacy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms" element={<TermsOfServicePage />} />
       </Route>
 
       {/* ── Standalone AI CV Template Wizard & GJob Connect (Candidate, no Footer/QuickDock) ── */}
@@ -226,6 +242,7 @@ function App() {
             <Route path="/recruiter/talents/:candidateId" element={<RecruiterTalentDetailPage />} />
             <Route path="/recruiter/settings" element={<RecruiterSettingsPage />} />
             <Route path="/recruiter/plans" element={<RecruiterPlansPage />} />
+            <Route path="/recruiter/payments" element={<RecruiterPaymentHistoryPage />} />
             <Route path="/recruiter/payments/:orderId" element={<RecruiterPaymentPage />} />
             <Route path="/recruiter/notifications" element={<NotificationCenterPage />} />
           </Route>
